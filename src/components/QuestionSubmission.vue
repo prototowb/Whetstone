@@ -115,6 +115,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import type { Category } from '../lib/sanity';
+import { submitQuestion } from '../lib/data';
 
 interface Props {
   categories: Category[];
@@ -201,27 +202,19 @@ async function onSubmit() {
   }
   submitting.value = true;
   try {
-    const res = await fetch('/api/submit-question', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        title: form.title,
-        question: form.question,
-        options: form.options,
-        correctAnswers: form.correctAnswers,
-        explanation: form.explanation || undefined,
-        categoryId: form.categoryId,
-        difficulty: form.difficulty,
-        tags: form.tags,
-        submitterName: form.submitterName || undefined,
-        submitterEmail: form.submitterEmail || undefined,
-        website: form.website
-      })
+    await submitQuestion({
+      title: form.title,
+      question: form.question,
+      options: form.options,
+      correctAnswers: form.correctAnswers,
+      explanation: form.explanation || undefined,
+      categoryId: form.categoryId,
+      difficulty: form.difficulty,
+      tags: form.tags,
+      submitterName: form.submitterName || undefined,
+      submitterEmail: form.submitterEmail || undefined,
+      website: form.website
     });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      throw new Error(data.message || 'Submission failed. Please try again later.');
-    }
     successMessage.value = 'Thanks! Your question was submitted for review.';
     // Reset most fields
     form.title = '';

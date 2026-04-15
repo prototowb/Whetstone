@@ -1,5 +1,3 @@
-export const prerender = false;
-
 
 interface SubmitVoteBody {
   questionId: string;

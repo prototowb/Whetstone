@@ -190,6 +190,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import type { Question, Category } from '../lib/sanity';
+import { fetchQuestions as fetchQuestionsApi, submitVote } from '../lib/data';
 
 // Props from parent component
 interface Props {
@@ -251,12 +252,7 @@ async function onVoteClick(question: Question, targetValue: 1 | -1) {
   persistVotes();
 
   try {
-    const res = await fetch('/api/submit-vote', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questionId: question._id, value: next, sessionId: sessionId.value })
-    });
-    if (!res.ok) throw new Error('Vote failed');
+    await submitVote(question._id, next, sessionId.value);
   } catch {
     // Revert on failure
     applyVoteLocally(question, next, current);
@@ -307,38 +303,37 @@ const filteredQuestions = computed(() => {
   return filtered;
 });
 
-async function fetchQuestions(reset = false) {
+async function fetchQuestionsPage(reset = false) {
   if (isLoading.value) return;
   isLoading.value = true;
   try {
-    const params = new URLSearchParams();
-    params.set('offset', String(reset ? 0 : offset.value));
-    params.set('limit', String(limit));
-    if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
-    if (searchQuery.value.trim()) params.set('search', searchQuery.value.trim());
-    if (selectedPool.value !== 'all') params.set('pool', selectedPool.value);
-    const res = await fetch(`/api/questions?${params.toString()}`);
-    const data = await res.json();
+    const data = await fetchQuestionsApi({
+      offset: reset ? 0 : offset.value,
+      limit,
+      categoryId: selectedCategory.value || undefined,
+      search: searchQuery.value.trim() || undefined,
+      pool: selectedPool.value,
+    });
     if (reset) questions.value = [];
     questions.value = [...questions.value, ...data.items];
     offset.value = (reset ? 0 : offset.value) + data.items.length;
-    hasMore.value = Boolean(data.hasMore);
+    hasMore.value = data.hasMore;
   } finally {
     isLoading.value = false;
   }
 }
 
 function loadMore() {
-  fetchQuestions(false);
+  fetchQuestionsPage(false);
 }
 
 watch([selectedCategory, searchQuery, selectedPool], () => {
   offset.value = 0;
   hasMore.value = true;
-  fetchQuestions(true);
+  fetchQuestionsPage(true);
 });
 
 onMounted(() => {
-  fetchQuestions(true);
+  fetchQuestionsPage(true);
 });
 </script>

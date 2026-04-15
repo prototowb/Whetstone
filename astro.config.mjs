@@ -16,15 +16,19 @@ if (!process.env.VERCEL) {
 // Check if we're building for production (Vercel)
 const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL;
 
+// Check if we're building for mobile (Capacitor)
+const isMobile = process.env.BUILD_TARGET === 'mobile';
+
 // Enable Sanity Studio only when explicitly requested
 const enableStudio = process.env.ENABLE_SANITY_STUDIO === 'true';
-console.log('Studio enabled:', enableStudio); // Debug log
+console.log('Studio enabled:', enableStudio);
+console.log('Build target:', isMobile ? 'mobile (static)' : 'web (server)');
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'server',
-  // Only use adapter for production builds
-  adapter: isProduction ? vercel({
+  output: isMobile ? 'static' : 'server',
+  // Only use adapter for production web builds
+  adapter: (!isMobile && isProduction) ? vercel({
     functionPerRoute: false,
     maxDuration: 60,
     webAnalytics: {

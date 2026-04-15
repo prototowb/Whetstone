@@ -113,6 +113,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { Question } from '../lib/sanity';
+import { generateExam } from '../lib/data';
 
 const isStarted = ref(false);
 const isComplete = ref(false);
@@ -149,18 +150,7 @@ const formattedTimeLeft = computed(() => {
 async function start() {
   loading.value = true;
   try {
-    await fetch('/api/generate-final-exam', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ size: Number(size.value), minVotes: 0, minRatio: 0, balanced: true, pool: selectedPool.value })
-    });
-    let res = await fetch('/api/generate-final-exam');
-    if (!res.ok) {
-      // Redirect to 404 page if no paper exists yet
-      window.location.href = '/404';
-      return;
-    }
-    const paper = await res.json();
+    const paper = await generateExam({ size: Number(size.value), pool: selectedPool.value });
     const items = Array.isArray(paper?.questions) ? paper.questions : [];
     if (items.length === 0) {
       window.location.href = '/404';

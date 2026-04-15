@@ -1,5 +1,3 @@
-export const prerender = false;
-
 
 export async function POST({ request }: { request: Request }) {
   try {

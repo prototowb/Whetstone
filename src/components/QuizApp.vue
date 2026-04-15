@@ -303,6 +303,7 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { Question, Category } from '../lib/sanity';
+import { fetchQuestions as fetchQuestionsApi } from '../lib/data';
 
 // Props from parent component
 interface Props {
@@ -368,17 +369,14 @@ const startQuiz = async () => {
   if (props.questions && props.questions.length > 0) {
     pool = [...props.questions];
   } else {
-    // Fetch from API when not provided
+    // Fetch via data layer (works in both web and native)
     try {
-      const params = new URLSearchParams();
-      params.set('limit', '50');
-      if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
-      if (selectedPool.value !== 'all') params.set('pool', selectedPool.value);
-      const res = await fetch(`/api/questions?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        pool = Array.isArray(data?.items) ? data.items : [];
-      }
+      const data = await fetchQuestionsApi({
+        limit: 50,
+        categoryId: selectedCategory.value || undefined,
+        pool: selectedPool.value,
+      });
+      pool = data.items;
     } catch {
       // ignore and fall through with empty pool
     }
