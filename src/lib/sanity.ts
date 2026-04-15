@@ -1,11 +1,6 @@
-import { createClient } from '@sanity/client';
-
-export const sanityClient = createClient({
-  projectId: 'z5tty2va', // Replace with your Sanity project ID
-  dataset: 'production', // Replace with your dataset name
-  useCdn: true, // Set to false if statically generating pages, using ISR, or if you need the freshest data
-  apiVersion: '2024-10-01', // Use a valid API version date (YYYY-MM-DD)
-});
+// Local questions adapter (Sanity-free for local development)
+// @ts-expect-error - questions.js is a plain JS module
+import questionsRaw from '../../questions.js';
 
 // Define types for our data structures
 export interface Question {
@@ -61,62 +56,103 @@ export interface BlogPost {
     image?: string;
   };
 }
-
-// Queries
-export const queries = {
-  allQuestions: `*[_type == "question"] | order(_createdAt desc) {
-    _id,
-    title,
-    question,
-    options,
-    correctAnswers,
-    isMultipleChoice,
-    explanation,
-    category->{
-      _id,
-      name,
-      slug,
-      color
-    },
-    difficulty,
-    tags,
-    "upvotes": count(*[_type == 'vote' && value == 1 && references(^._id)]),
-    "downvotes": count(*[_type == 'vote' && value == -1 && references(^._id)]),
-    "voteScore": count(*[_type == 'vote' && value == 1 && references(^._id)]) - count(*[_type == 'vote' && value == -1 && references(^._id)])
-  }`,
-  
-  questionsByCategory: `*[_type == "question" && category._ref == $categoryId] | order(_createdAt desc) {
-    _id,
-    title,
-    question,
-    options,
-    correctAnswers,
-    isMultipleChoice,
-    explanation,
-    difficulty,
-    tags,
-    "upvotes": count(*[_type == 'vote' && value == 1 && references(^._id)]),
-    "downvotes": count(*[_type == 'vote' && value == -1 && references(^._id)]),
-    "voteScore": count(*[_type == 'vote' && value == 1 && references(^._id)]) - count(*[_type == 'vote' && value == -1 && references(^._id)])
-  }`,
-  
-  allCategories: `*[_type == "category"] | order(name asc) {
-    _id,
-    name,
-    slug,
-    description,
-    icon,
-    color,
-    "questionCount": count(*[_type == "question" && references(^._id)])
-  }`,
-  
-  allBlogPosts: `*[_type == "post"] | order(publishedAt desc) {
-    _id,
-    title,
-    slug,
-    excerpt,
-    publishedAt,
-    author
-  }`
+type RawQuestion = {
+  title?: string;
+  answers?: Array<{ text?: string; response?: boolean }>;
+  explanation?: string;
+  resources?: string[];
 };
+
+const DEFAULT_CATEGORY: Category = {
+  _id: 'cat-general',
+  _type: 'category',
+  name: 'General',
+  slug: { current: 'general' },
+  description: 'Local questions',
+  icon: 'book',
+  color: '#3b82f6'
+};
+
+const rawQuestions = (Array.isArray(questionsRaw) ? questionsRaw : []) as RawQuestion[];
+
+export const localQuestions: Question[] = rawQuestions.map((q, idx) => {
+  const options = Array.isArray(q.answers) ? q.answers.map((a) => String(a?.text ?? '').trim()) : [];
+  const correctAnswers = Array.isArray(q.answers)
+    ? q.answers.reduce((acc: number[], a, i) => {
+        if (a?.response) acc.push(i);
+        return acc;
+      }, [])
+    : [];
+  const title = String(q?.title ?? '').trim() || `Question ${idx + 1}`;
+  return {
+    _id: `q_${idx + 1}`,
+    _type: 'question',
+    title,
+    question: title,
+    options,
+    correctAnswers,
+    isMultipleChoice: correctAnswers.length > 1,
+    explanation: q?.explanation ? String(q.explanation).trim() : undefined,
+    category: { ...DEFAULT_CATEGORY },
+    difficulty: 'beginner',
+    tags: Array.isArray(q?.resources) ? q.resources.filter(Boolean).slice(0, 10) : [],
+    upvotes: 0,
+    downvotes: 0,
+    voteScore: 0
+  };
+});
+
+export const localCategories: Category[] = [
+  {
+    ...DEFAULT_CATEGORY,
+    questionCount: localQuestions.length
+  }
+];
+
+export function getAllQuestions(): Question[] {
+  return localQuestions;
+}
+
+export function getAllCategories(): Category[] {
+  return localCategories;
+}
+
+export function queryQuestions(params: {
+  offset: number;
+  limit: number;
+  categoryId?: string;
+  search?: string;
+  pool?: 'all' | 'with-explanation' | 'without-explanation';
+}): { items: Question[]; total: number } {
+  const { offset, limit, categoryId, search, pool } = params;
+  let filtered = localQuestions;
+  if (categoryId) filtered = filtered.filter((q) => q.category?._id === categoryId);
+  if (pool === 'with-explanation') filtered = filtered.filter((q) => Boolean(q.explanation && q.explanation.trim()));
+  if (pool === 'without-explanation') filtered = filtered.filter((q) => !q.explanation || !q.explanation.trim());
+  if (search && search.trim()) {
+    const term = search.toLowerCase();
+    filtered = filtered.filter((q) =>
+      q.title.toLowerCase().includes(term)
+      || q.question.toLowerCase().includes(term)
+      || q.options.some((opt) => opt.toLowerCase().includes(term))
+    );
+  }
+  const total = filtered.length;
+  const items = filtered.slice(offset, offset + limit);
+  return { items, total };
+}
+
+export function pickRandomQuestions(size: number, categoryId?: string, pool?: 'all' | 'with-explanation' | 'without-explanation'): Question[] {
+  let candidates = categoryId ? localQuestions.filter((q) => q.category?._id === categoryId) : [...localQuestions];
+  if (pool === 'with-explanation') candidates = candidates.filter((q) => Boolean(q.explanation && q.explanation.trim()));
+  if (pool === 'without-explanation') candidates = candidates.filter((q) => !q.explanation || !q.explanation.trim());
+  const poolList = candidates;
+  for (let i = poolList.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = poolList[i];
+    poolList[i] = poolList[j];
+    poolList[j] = tmp;
+  }
+  return poolList.slice(0, Math.max(0, size));
+}
 

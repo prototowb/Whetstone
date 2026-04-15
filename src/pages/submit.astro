@@ -2,9 +2,9 @@
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import QuestionSubmission from '../components/QuestionSubmission.vue';
-import { sanityClient, queries } from '../lib/sanity';
+import { getAllCategories } from '../lib/sanity';
 
-const categories = await sanityClient.fetch(queries.allCategories);
+const categories = getAllCategories();
 ---
 
 <Layout title="Submit a Question - AEM Ace">

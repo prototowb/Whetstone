@@ -2,11 +2,10 @@
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import QuizApp from '../components/QuizApp.vue';
-import { sanityClient } from '../lib/sanity';
-import { queries } from '../lib/sanity';
+import { getAllCategories } from '../lib/sanity';
 
 // Fetch only categories for setup; questions loaded by component or via Final Exam API
-const categories = await sanityClient.fetch(queries.allCategories);
+const categories = getAllCategories();
 ---
 
 <Layout title="Interactive Quiz - AEM Ace">

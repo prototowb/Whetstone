@@ -2,11 +2,10 @@
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
 import QACatalog from '../components/QACatalog.vue';
-import { sanityClient } from '../lib/sanity';
-import { queries } from '../lib/sanity';
+import { getAllCategories } from '../lib/sanity';
 
 // Fetch only categories server-side; questions are loaded lazily on client
-const categories = await sanityClient.fetch(queries.allCategories);
+const categories = getAllCategories();
 ---
 
 <Layout title="Q&A Catalog - AEM Ace">

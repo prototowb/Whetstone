@@ -31,9 +31,9 @@
       </div>
     </div>
 
-    <!-- Search -->
+    <!-- Search & Pool Filter -->
     <div class="mb-8">
-      <div class="max-w-md mx-auto">
+      <div class="max-w-3xl mx-auto grid gap-4 md:grid-cols-2">
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -46,6 +46,17 @@
             placeholder="Search questions..."
             class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
           />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700 mb-2">Question Pool</label>
+          <select
+            v-model="selectedPool"
+            class="block w-full px-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+          >
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
         </div>
       </div>
     </div>
@@ -188,6 +199,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const selectedCategory = ref<string | null>(null);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
 const searchQuery = ref('');
 const questions = ref<Question[]>([]);
 const offset = ref(0);
@@ -275,6 +287,13 @@ const filteredQuestions = computed(() => {
   if (selectedCategory.value) {
     filtered = filtered.filter(q => q.category._id === selectedCategory.value);
   }
+
+  if (selectedPool.value === 'with-explanation') {
+    filtered = filtered.filter(q => Boolean(q.explanation && q.explanation.trim()));
+  }
+  if (selectedPool.value === 'without-explanation') {
+    filtered = filtered.filter(q => !q.explanation || !q.explanation.trim());
+  }
   
   if (searchQuery.value.trim()) {
     const query = searchQuery.value.toLowerCase();
@@ -297,6 +316,7 @@ async function fetchQuestions(reset = false) {
     params.set('limit', String(limit));
     if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
     if (searchQuery.value.trim()) params.set('search', searchQuery.value.trim());
+    if (selectedPool.value !== 'all') params.set('pool', selectedPool.value);
     const res = await fetch(`/api/questions?${params.toString()}`);
     const data = await res.json();
     if (reset) questions.value = [];
@@ -312,7 +332,7 @@ function loadMore() {
   fetchQuestions(false);
 }
 
-watch([selectedCategory, searchQuery], () => {
+watch([selectedCategory, searchQuery, selectedPool], () => {
   offset.value = 0;
   hasMore.value = true;
   fetchQuestions(true);

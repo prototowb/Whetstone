@@ -14,6 +14,15 @@
           </select>
         </div>
 
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-3">Question Pool</label>
+          <select v-model="selectedPool" class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-primary focus:border-primary">
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
+        </div>
+
         <button @click="start" :disabled="loading" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
           <span v-if="loading">Preparing...</span>
           <span v-else>Start Final Exam</span>
@@ -109,6 +118,7 @@ const isStarted = ref(false);
 const isComplete = ref(false);
 const loading = ref(false);
 const size = ref(20);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
 const questions = ref<Question[]>([]);
 const index = ref(0);
 const selected = ref<number[]>([]);
@@ -139,15 +149,12 @@ const formattedTimeLeft = computed(() => {
 async function start() {
   loading.value = true;
   try {
+    await fetch('/api/generate-final-exam', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ size: Number(size.value), minVotes: 0, minRatio: 0, balanced: true, pool: selectedPool.value })
+    });
     let res = await fetch('/api/generate-final-exam');
-    if (res.status === 404) {
-      await fetch('/api/generate-final-exam', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ size: Number(size.value), minVotes: 0, minRatio: 0, balanced: true })
-      });
-      res = await fetch('/api/generate-final-exam');
-    }
     if (!res.ok) {
       // Redirect to 404 page if no paper exists yet
       window.location.href = '/404';

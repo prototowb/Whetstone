@@ -61,6 +61,21 @@
           </select>
         </div>
 
+        <!-- Question Pool -->
+        <div class="mb-8">
+          <label class="block text-sm font-medium text-gray-700 mb-3">
+            Question Pool
+          </label>
+          <select
+            v-model="selectedPool"
+            class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+          >
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
+        </div>
+
         <button
           @click="startQuiz"
           :disabled="loading"
@@ -312,6 +327,7 @@ const questionTimes = ref<number[]>([]);
 const selectedCategory = ref('');
 const selectedDifficulty = ref('');
 const numberOfQuestions = ref(10);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
 
 // Data
 const quizQuestions = ref<Question[]>([]);
@@ -357,6 +373,7 @@ const startQuiz = async () => {
       const params = new URLSearchParams();
       params.set('limit', '50');
       if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
+      if (selectedPool.value !== 'all') params.set('pool', selectedPool.value);
       const res = await fetch(`/api/questions?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
@@ -373,6 +390,12 @@ const startQuiz = async () => {
   }
   if (selectedDifficulty.value) {
     pool = pool.filter(q => q.difficulty === selectedDifficulty.value);
+  }
+  if (selectedPool.value === 'with-explanation') {
+    pool = pool.filter(q => Boolean(q.explanation && q.explanation.trim()));
+  }
+  if (selectedPool.value === 'without-explanation') {
+    pool = pool.filter(q => !q.explanation || !q.explanation.trim());
   }
 
   // Shuffle and take requested number of questions
