@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'AEM Ace',
   webDir: 'dist',
   server: {
+    androidScheme: 'https',
     // In production builds, all assets are bundled locally — no external server needed.
     // For dev, you can temporarily set url to your local dev server:
     // url: 'http://10.0.2.2:4321'  // Android emulator → host machine

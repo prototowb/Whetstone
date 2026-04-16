@@ -27,6 +27,8 @@ console.log('Build target:', isMobile ? 'mobile (static)' : 'web (server)');
 // https://astro.build/config
 export default defineConfig({
   output: isMobile ? 'static' : 'server',
+  // For mobile: output quiz.html (not quiz/index.html) so Capacitor WebView resolves correctly
+  ...(isMobile ? { build: { format: 'file' }, trailingSlash: 'never' } : {}),
   // Only use adapter for production web builds
   adapter: (!isMobile && isProduction) ? vercel({
     functionPerRoute: false,

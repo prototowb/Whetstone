@@ -88,12 +88,12 @@
     </div>
 
     <!-- Quiz Interface -->
-    <div v-else-if="!isQuizComplete" class="max-w-3xl mx-auto">
+    <div v-else-if="!isQuizComplete" class="max-w-3xl mx-auto px-1 sm:px-0">
       <!-- Progress Bar -->
-      <div class="mb-8">
-        <div class="flex justify-between text-sm text-gray-600 mb-2">
-          <span>Question {{ currentQuestionIndex + 1 }} of {{ quizQuestions.length }}</span>
-          <span>{{ Math.round(((currentQuestionIndex + 1) / quizQuestions.length) * 100) }}% Complete</span>
+      <div class="mb-4 sm:mb-8">
+        <div class="flex justify-between text-xs sm:text-sm text-gray-600 mb-2">
+          <span class="font-medium">Question {{ currentQuestionIndex + 1 }}/{{ quizQuestions.length }}</span>
+          <span>{{ Math.round(((currentQuestionIndex + 1) / quizQuestions.length) * 100) }}%</span>
         </div>
         <div class="w-full bg-gray-200 rounded-full h-2">
           <div 
@@ -104,25 +104,22 @@
       </div>
 
       <!-- Current Question -->
-      <div class="card">
-                  <div class="mb-6">
-          <div class="flex justify-between items-start mb-4">
-            <h2 class="text-xl font-heading font-semibold text-gray-900">
+      <div class="card !p-4 sm:!p-6">
+        <div class="mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
+            <h2 class="text-lg sm:text-xl font-heading font-semibold text-gray-900 leading-snug">
               {{ currentQuestion.title }}
-              <span v-if="currentQuestion.isMultipleChoice" class="ml-2 text-sm text-blue-600 font-normal">
-                (Select Multiple)
-              </span>
             </h2>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-1.5 flex-shrink-0">
               <span
                 v-if="currentQuestion.isMultipleChoice"
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
               >
                 {{ currentQuestion.correctAnswers.length }} correct
               </span>
               <span
                 :class="[
-                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
+                  'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
                   currentQuestion.difficulty === 'beginner' ? 'bg-green-100 text-green-800' :
                   currentQuestion.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' :
                   'bg-red-100 text-red-800'
@@ -132,14 +129,13 @@
               </span>
             </div>
           </div>
-          <p class="text-gray-700 text-lg">{{ currentQuestion.question }}</p>
-          <p v-if="currentQuestion.isMultipleChoice" class="text-sm text-blue-600 mt-2">
-            💡 This question has multiple correct answers. Select all that apply.
+          <p v-if="currentQuestion.isMultipleChoice" class="text-sm text-blue-600 mt-1">
+            💡 Select all correct answers.
           </p>
         </div>
 
         <!-- Answer Options -->
-        <div class="space-y-3 mb-6">
+        <div class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
           <button
             v-for="(option, index) in currentQuestion.options"
             :key="index"
@@ -197,29 +193,29 @@
         </div>
 
         <!-- Navigation -->
-        <div class="flex justify-between">
+        <div class="quiz-nav-sticky flex items-center justify-between gap-2">
           <button
             v-if="currentQuestionIndex > 0"
             @click="previousQuestion"
-            class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            class="px-3 py-2.5 text-gray-600 hover:text-gray-900 active:text-gray-900 transition-colors text-sm sm:text-base font-medium"
           >
-            ← Previous
+            ← Back
           </button>
-          <div></div>
+          <div v-else></div>
           <button
             v-if="!isAnswered && selectedAnswers.length > 0"
             @click="submitAnswer"
-            class="btn-primary mr-4"
+            class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0"
           >
             Submit Answer
           </button>
           <button
             v-if="isAnswered"
             @click="nextQuestion"
-            class="btn-primary"
+            class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0"
           >
             <span v-if="currentQuestionIndex < quizQuestions.length - 1">
-              Next Question →
+              Next →
             </span>
             <span v-else>
               Finish Quiz
@@ -271,7 +267,7 @@
         </div>
 
         <!-- Score Breakdown -->
-        <div class="grid md:grid-cols-3 gap-4 mb-8">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <div class="bg-green-50 p-4 rounded-lg">
             <div class="text-2xl font-bold text-green-600">{{ correctAnswers }}</div>
             <div class="text-sm text-green-700">Correct</div>

@@ -1,39 +1,39 @@
 <template>
   <div>
     <!-- Category Filter -->
-    <div class="mb-8">
-      <div class="flex flex-wrap gap-4 justify-center">
+    <div class="mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div class="filter-scroll justify-start sm:justify-center sm:flex-wrap">
+        <button
+          @click="selectedCategory = null"
+          :class="[
+            'px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 whitespace-nowrap',
+            selectedCategory === null
+              ? 'bg-primary text-white'
+              : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+          ]"
+        >
+          All
+        </button>
         <button
           v-for="category in props.categories"
           :key="category._id"
           @click="selectedCategory = category._id"
           :class="[
-            'px-4 py-2 rounded-lg font-medium transition-colors duration-200',
+            'px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 whitespace-nowrap',
             selectedCategory === category._id
               ? 'bg-primary text-white'
               : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
           ]"
         >
           {{ category.name }}
-          <span class="ml-2 text-sm opacity-75">({{ category.questionCount }})</span>
-        </button>
-        <button
-          @click="selectedCategory = null"
-          :class="[
-            'px-4 py-2 rounded-lg font-medium transition-colors duration-200',
-            selectedCategory === null
-              ? 'bg-primary text-white'
-              : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
-          ]"
-        >
-          All Questions
+          <span class="ml-1 opacity-75">({{ category.questionCount }})</span>
         </button>
       </div>
     </div>
 
     <!-- Search & Pool Filter -->
-    <div class="mb-8">
-      <div class="max-w-3xl mx-auto grid gap-4 md:grid-cols-2">
+    <div class="mb-6 sm:mb-8">
+      <div class="max-w-3xl mx-auto flex flex-col gap-3 sm:grid sm:grid-cols-2 sm:gap-4">
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -44,14 +44,13 @@
             v-model="searchQuery"
             type="text"
             placeholder="Search questions..."
-            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
+            class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary text-base"
           />
         </div>
         <div>
-          <label class="block text-sm font-medium text-gray-700 mb-2">Question Pool</label>
           <select
             v-model="selectedPool"
-            class="block w-full px-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary"
+            class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-base"
           >
             <option value="all">All Questions</option>
             <option value="with-explanation">With Explanation</option>
@@ -62,15 +61,15 @@
     </div>
 
     <!-- Questions Grid -->
-    <div class="grid gap-6">
+    <div class="grid gap-4 sm:gap-6">
       <div
         v-for="question in filteredQuestions"
         :key="question._id"
-        class="card"
+        class="card !p-4 sm:!p-6"
       >
-        <div class="flex justify-between items-start mb-4">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
           <div>
-            <h3 class="text-lg font-heading font-semibold text-gray-900 mb-2">
+            <h3 class="text-base sm:text-lg font-heading font-semibold text-gray-900 mb-1.5 leading-snug">
               {{ question.title }}
               <span v-if="question.isMultipleChoice" class="ml-2 text-sm text-blue-600 font-normal">
                 (Multiple Answers)
@@ -131,8 +130,6 @@
         </div>
 
         <div class="mb-4">
-          <p class="text-gray-700 mb-4">{{ question.question }}</p>
-          
           <div class="space-y-2">
             <div
               v-for="(option, index) in question.options"

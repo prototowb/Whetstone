@@ -20,11 +20,11 @@ import '../styles/global.css';
     <title>{title}</title>
   </head>
   <body>
-    <header class="bg-white shadow-sm border-b border-gray-200">
+    <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
       <nav class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between items-center h-16">
+        <div class="flex justify-between items-center h-14 sm:h-16">
           <div class="flex items-center">
-            <a href="/" class="text-2xl font-heading font-bold text-primary">
+            <a href="/" class="text-xl sm:text-2xl font-heading font-bold text-primary">
               AEM Ace
             </a>
           </div>
@@ -51,21 +51,39 @@ import '../styles/global.css';
           
           <!-- Mobile menu button -->
           <div class="md:hidden">
-            <button id="mobile-menu-btn" type="button" class="bg-gray-50 p-2 rounded-md text-gray-900 hover:text-primary focus:outline-none focus:ring-2 focus:ring-primary" aria-controls="mobile-menu" aria-expanded="false">
-              <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <button id="mobile-menu-btn" type="button" class="p-2 rounded-md text-gray-900 hover:text-primary hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary active:bg-gray-100" aria-controls="mobile-menu" aria-expanded="false">
+              <svg id="menu-icon-open" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+              <svg id="menu-icon-close" class="h-6 w-6 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
               </svg>
             </button>
           </div>
         </div>
         <!-- Mobile menu panel -->
-        <div id="mobile-menu" class="md:hidden hidden border-t border-gray-200 py-3">
-          <div class="flex flex-col space-y-1">
-            <a href="/" class="block px-3 py-2 text-gray-900 hover:text-primary">Home</a>
-            <a href="/catalog" class="block px-3 py-2 text-gray-900 hover:text-primary">Q&A Catalog</a>
-            <a href="/submit" class="block px-3 py-2 text-gray-900 hover:text-primary">Submit Question</a>
-            <a href="/quiz" class="block px-3 py-2 text-white bg-primary rounded-md mx-3 text-center">Take Quiz</a>
-            <a href="/final-exam" class="block px-3 py-2 text-gray-900 hover:text-primary">Final Exam</a>
+        <div id="mobile-menu" class="md:hidden mobile-menu-enter border-t border-gray-200">
+          <div class="flex flex-col py-2">
+            <a href="/" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              Home
+            </a>
+            <a href="/catalog" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+              Q&A Catalog
+            </a>
+            <a href="/submit" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Submit Question
+            </a>
+            <a href="/quiz" class="flex items-center gap-3 px-3 py-3 text-white bg-primary rounded-md mx-1 my-1 text-base font-medium active:bg-primary/80">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+              Take Quiz
+            </a>
+            <a href="/final-exam" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+              <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+              Final Exam
+            </a>
           </div>
         </div>
       </nav>
@@ -76,13 +94,13 @@ import '../styles/global.css';
     </main>
 
     <footer class="bg-primary text-white">
-      <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div class="text-center">
-          <h3 class="text-lg font-heading font-semibold mb-4">AEM Ace</h3>
-          <p class="text-gray-300 mb-4">
+          <h3 class="text-lg font-heading font-semibold mb-3">AEM Ace</h3>
+          <p class="text-gray-300 mb-3 text-sm sm:text-base">
             Master the Adobe AEM Site Developer Professional Exam
           </p>
-          <p class="text-gray-400 text-sm">
+          <p class="text-gray-400 text-xs sm:text-sm">
             Built with Astro, Vue, and Tailwind CSS
           </p>
         </div>
@@ -90,14 +108,57 @@ import '../styles/global.css';
     </footer>
 
     <script is:inline>
+      // Capacitor navigation: rewrite clean URLs to .html files
+      (function() {
+        var isNative = typeof window.Capacitor !== 'undefined';
+        if (!isNative) return;
+        document.addEventListener('click', function(e) {
+          var anchor = e.target.closest('a');
+          if (!anchor) return;
+          var href = anchor.getAttribute('href');
+          if (!href || href.startsWith('http') || href.startsWith('#') || href.startsWith('mailto:')) return;
+          // Skip if already has extension
+          if (/\.[a-z]+$/i.test(href)) return;
+          // Root path stays as-is
+          if (href === '/') return;
+          // Append .html
+          e.preventDefault();
+          var target = href.replace(/\/$/, '') + '.html';
+          window.location.href = target;
+        }, true);
+      })();
+    </script>
+
+    <script is:inline>
       const btn = document.getElementById('mobile-menu-btn');
       const menu = document.getElementById('mobile-menu');
+      const iconOpen = document.getElementById('menu-icon-open');
+      const iconClose = document.getElementById('menu-icon-close');
       if (btn && menu) {
         btn.addEventListener('click', () => {
-          const isHidden = menu.classList.contains('hidden');
-          menu.classList.toggle('hidden');
-          btn.setAttribute('aria-expanded', String(isHidden));
+          const isOpen = menu.classList.contains('mobile-menu-open');
+          if (isOpen) {
+            menu.classList.remove('mobile-menu-open');
+            iconOpen && iconOpen.classList.remove('hidden');
+            iconClose && iconClose.classList.add('hidden');
+          } else {
+            menu.classList.add('mobile-menu-open');
+            iconOpen && iconOpen.classList.add('hidden');
+            iconClose && iconClose.classList.remove('hidden');
+          }
+          btn.setAttribute('aria-expanded', String(!isOpen));
         }, { passive: true });
+
+        // Close menu when a link is clicked
+        const links = menu.querySelectorAll('a');
+        links.forEach(link => {
+          link.addEventListener('click', () => {
+            menu.classList.remove('mobile-menu-open');
+            iconOpen && iconOpen.classList.remove('hidden');
+            iconClose && iconClose.classList.add('hidden');
+            btn.setAttribute('aria-expanded', 'false');
+          });
+        });
       }
     </script>
   </body>
