@@ -1,6 +1,7 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
+import ProgressDashboard from '../components/ProgressDashboard.vue';
 ---
 
 <Layout title="AEM Ace - Master the Adobe AEM Site Developer Exam">
@@ -82,6 +83,9 @@ import Layout from '../layouts/Layout.astro';
         </div>
       </div>
     </div>
+
+    <!-- Progress Dashboard -->
+    <ProgressDashboard client:load />
 
     <!-- CTA Section -->
     <div class="bg-gray-50 py-10 sm:py-16">

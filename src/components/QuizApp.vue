@@ -7,7 +7,29 @@
           Choose Your Quiz Settings
         </h2>
         
-        
+        <!-- Quiz Mode -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-3">
+            Quiz Mode
+          </label>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <button
+              v-for="m in quizModes"
+              :key="m.value"
+              @click="selectedMode = m.value"
+              :class="[
+                'px-3 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors',
+                selectedMode === m.value
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 text-gray-600 hover:border-gray-300'
+              ]"
+            >
+              <span class="block text-base mb-0.5">{{ m.icon }}</span>
+              {{ m.label }}
+              <span v-if="m.count !== null" class="block text-xs opacity-70">{{ m.count }} Qs</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Category Selection -->
         <div class="mb-6">
@@ -284,6 +306,9 @@
 
         <!-- Actions -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button @click="startQuizFromMistakes" v-if="mistakeCount > 0" class="bg-red-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-600 transition-colors">
+            Review {{ mistakeCount }} Mistakes
+          </button>
           <button @click="resetQuiz" class="btn-primary">
             Take Another Quiz
           </button>
@@ -297,9 +322,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import type { Question, Category } from '../lib/sanity';
 import { fetchQuestions as fetchQuestionsApi } from '../lib/data';
+import { recordAttempts, getLastIncorrectIds, getWeakestIds, getUnseenIds, loadProgress, type QuestionAttempt } from '../lib/progress';
 
 // Props from parent component
 interface Props {
@@ -325,11 +351,35 @@ const selectedCategory = ref('');
 const selectedDifficulty = ref('');
 const numberOfQuestions = ref(10);
 const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
+const selectedMode = ref<'random' | 'mistakes' | 'weakest' | 'unseen'>('random');
 
 // Data
 const quizQuestions = ref<Question[]>([]);
 const loading = ref(false);
-// final exam functionality removed; handled on a separate page
+
+// Progress-aware counts for quiz mode buttons
+const mistakeIds = ref<string[]>([]);
+const weakestIds = ref<string[]>([]);
+const unseenIds = ref<string[]>([]);
+
+const quizModes = computed(() => [
+  { value: 'random' as const, label: 'Random', icon: '🎲', count: null },
+  { value: 'mistakes' as const, label: 'Mistakes', icon: '❌', count: mistakeIds.value.length },
+  { value: 'weakest' as const, label: 'Weakest', icon: '📉', count: weakestIds.value.length },
+  { value: 'unseen' as const, label: 'Unseen', icon: '🆕', count: unseenIds.value.length },
+]);
+const mistakeCount = computed(() => mistakeIds.value.length);
+
+function refreshProgressCounts() {
+  mistakeIds.value = getLastIncorrectIds();
+  weakestIds.value = getWeakestIds(50);
+  // We need all question IDs — fetch them once
+  fetchQuestionsApi({ limit: 1000 }).then(d => {
+    unseenIds.value = getUnseenIds(d.items.map(q => q._id));
+  }).catch(() => {});
+}
+
+onMounted(refreshProgressCounts);
 
 // No sample data needed - using props
 
@@ -394,7 +444,23 @@ const startQuiz = async () => {
 
   // Shuffle and take requested number of questions
   const shuffled = pool.sort(() => Math.random() - 0.5);
-  quizQuestions.value = shuffled.slice(0, Math.min(Number(numberOfQuestions.value), shuffled.length));
+
+  // Mode-based filtering
+  if (selectedMode.value === 'mistakes') {
+    const ids = new Set(mistakeIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else if (selectedMode.value === 'weakest') {
+    const ids = new Set(weakestIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else if (selectedMode.value === 'unseen') {
+    const ids = new Set(unseenIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else {
+    quizQuestions.value = shuffled.slice(0, Math.min(Number(numberOfQuestions.value), shuffled.length));
+  }
   
   if (quizQuestions.value.length === 0) {
     alert('No questions available for the selected criteria. Please try different settings.');
@@ -451,6 +517,21 @@ const nextQuestion = () => {
     hasSubmittedAnswer.value = false;
     startTime.value = Date.now();
   } else {
+    // Record all attempts to progress tracker
+    const attempts: QuestionAttempt[] = quizQuestions.value.map((q, i) => {
+      const ua = userAnswers.value[i] ?? [];
+      const cs = new Set(q.correctAnswers);
+      const us = new Set(ua);
+      return {
+        questionId: q._id,
+        selectedAnswers: ua,
+        correct: cs.size === us.size && [...cs].every(x => us.has(x)),
+        timestamp: new Date().toISOString(),
+        source: 'quiz' as const,
+      };
+    });
+    recordAttempts(attempts);
+    refreshProgressCounts();
     isQuizComplete.value = true;
   }
 };
@@ -479,6 +560,14 @@ const resetQuiz = () => {
   questionTimes.value = [];
   hasSubmittedAnswer.value = false;
   quizQuestions.value = [];
+  refreshProgressCounts();
+};
+
+const startQuizFromMistakes = () => {
+  selectedMode.value = 'mistakes';
+  resetQuiz();
+  // Small delay so the setup screen re-renders then auto-start
+  setTimeout(() => startQuiz(), 50);
 };
 
 // Categories are now available via props

@@ -113,6 +113,7 @@
 import { ref, computed } from 'vue';
 import type { Question } from '../lib/sanity';
 import { generateExam } from '../lib/data';
+import { recordAttempts, type QuestionAttempt } from '../lib/progress';
 
 const isStarted = ref(false);
 const isComplete = ref(false);
@@ -201,6 +202,20 @@ function next() {
     selected.value = [];
     answered.value = false;
   } else {
+    // Record all attempts to progress tracker
+    const attempts: QuestionAttempt[] = questions.value.map((q, i) => {
+      const ua = userAnswers.value[i] ?? [];
+      const cs = new Set(q.correctAnswers);
+      const us = new Set(ua);
+      return {
+        questionId: q._id,
+        selectedAnswers: ua,
+        correct: cs.size === us.size && [...cs].every(x => us.has(x)),
+        timestamp: new Date().toISOString(),
+        source: 'final-exam' as const,
+      };
+    });
+    recordAttempts(attempts);
     isComplete.value = true;
   }
 }
