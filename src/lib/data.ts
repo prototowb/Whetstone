@@ -2,16 +2,22 @@
  * Data access layer that works in both web (API) and mobile (local) modes.
  *
  * In Capacitor / offline mode the data functions run entirely in the browser
- * using the bundled questions.  On the web the same functions call the server
- * API routes so that Sanity (or any future backend) can be swapped back in.
+ * against the bundled questions. On the web the same functions call the server
+ * API routes so Sanity (or any future backend) can be swapped back in.
+ *
+ * Every function is exam-scoped. Callers may pass `examId` explicitly; when
+ * they don't, it is resolved from the URL (`/cca-f/quiz` -> `cca-f`), which is
+ * what keeps the Vue components exam-agnostic.
  */
 
-import type { Question, Category } from './sanity';
+import type { Question, Category, Pool } from './content';
 import {
   queryQuestions as localQuery,
   pickRandomQuestions as localPick,
-  getAllCategories as localCategories,
-} from './sanity';
+  pickWeightedQuestions as localPickWeighted,
+  getCategories as localCategories,
+} from './content';
+import { getExam, resolveExamId } from './exams';
 
 /* ------------------------------------------------------------------ */
 /*  Environment detection                                              */
@@ -41,11 +47,12 @@ function useLocal(): boolean {
 /* ------------------------------------------------------------------ */
 
 export interface FetchQuestionsParams {
+  examId?: string;
   offset?: number;
   limit?: number;
   categoryId?: string;
   search?: string;
-  pool?: 'all' | 'with-explanation' | 'without-explanation';
+  pool?: Pool;
 }
 
 export interface FetchQuestionsResult {
@@ -58,6 +65,7 @@ export async function fetchQuestions(
   params: FetchQuestionsParams = {},
 ): Promise<FetchQuestionsResult> {
   const {
+    examId = resolveExamId(),
     offset = 0,
     limit = 20,
     categoryId,
@@ -66,12 +74,12 @@ export async function fetchQuestions(
   } = params;
 
   if (useLocal()) {
-    const { items, total } = localQuery({ offset, limit, categoryId, search, pool });
+    const { items, total } = await localQuery(examId, { offset, limit, categoryId, search, pool });
     return { items, total, hasMore: offset + items.length < total };
   }
 
-  // Web: call server API
   const qs = new URLSearchParams();
+  qs.set('exam', examId);
   qs.set('offset', String(offset));
   qs.set('limit', String(limit));
   if (categoryId) qs.set('categoryId', categoryId);
@@ -83,14 +91,17 @@ export async function fetchQuestions(
   return res.json();
 }
 
-export async function getCategories(): Promise<Category[]> {
-  // Categories are always local (static data)
-  return localCategories();
+export async function getCategories(examId: string = resolveExamId()): Promise<Category[]> {
+  // Categories come from the exam manifest — always available locally.
+  return localCategories(examId);
 }
 
 export interface GenerateExamParams {
+  examId?: string;
   size?: number;
-  pool?: 'all' | 'with-explanation' | 'without-explanation';
+  pool?: Pool;
+  /** Mirror the blueprint's domain weights instead of drawing uniformly. */
+  weighted?: boolean;
 }
 
 export interface ExamPaper {
@@ -100,28 +111,29 @@ export interface ExamPaper {
   questions: Question[];
 }
 
-export async function generateExam(
-  params: GenerateExamParams = {},
-): Promise<ExamPaper> {
-  const { size = 50, pool = 'all' } = params;
+export async function generateExam(params: GenerateExamParams = {}): Promise<ExamPaper> {
+  const { examId = resolveExamId(), pool = 'all', weighted = true } = params;
+  const exam = getExam(examId);
+  const size = params.size ?? exam.format.examSize;
 
   if (useLocal()) {
-    const picked = localPick(size, undefined, pool);
+    const picked = weighted
+      ? await localPickWeighted(examId, size, pool)
+      : await localPick(examId, size, undefined, pool);
     return {
-      _id: `local-${Date.now()}`,
-      title: `Practice Exam`,
+      _id: `local-${examId}-${Date.now()}`,
+      title: `${exam.code} Practice Exam`,
       generatedAt: new Date().toISOString(),
       questions: picked,
     };
   }
 
-  // Web: call server API
   await fetch('/api/generate-final-exam', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ size, minVotes: 0, minRatio: 0, balanced: true, pool }),
+    body: JSON.stringify({ exam: examId, size, minVotes: 0, minRatio: 0, weighted, pool }),
   });
-  const res = await fetch('/api/generate-final-exam');
+  const res = await fetch(`/api/generate-final-exam?exam=${encodeURIComponent(examId)}`);
   if (!res.ok) throw new Error('Failed to fetch exam');
   return res.json();
 }
@@ -152,7 +164,7 @@ export async function submitQuestion(data: Record<string, unknown>): Promise<{ i
   const res = await fetch('/api/submit-question', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(data),
+    body: JSON.stringify({ examId: resolveExamId(), ...data }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));

@@ -6,6 +6,13 @@ export interface Props {
 
 const { title, description = "Sharpen your edge before the exam — interactive quizzes, a curated Q&A catalog and timed practice exams." } = Astro.props;
 import '../styles/global.css';
+import { getExam, resolveExamId } from '../lib/exams';
+
+// Nav is exam-scoped: every study link stays inside the exam you're studying.
+// "/" is the exam picker, so it is the one link that is not prefixed.
+const examId = resolveExamId(Astro.url.pathname);
+const exam = getExam(examId);
+const base = `/${examId}`;
 ---
 
 <!doctype html>
@@ -27,6 +34,14 @@ import '../styles/global.css';
             <a href="/" class="text-xl sm:text-2xl font-heading font-bold text-primary">
               Whetstone
             </a>
+            <a
+              href="/"
+              title="Switch exam"
+              class="ml-3 hidden sm:inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 hover:bg-gray-200 transition-colors"
+            >
+              {exam.code}
+              <svg class="w-3 h-3 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l4-4 4 4m0 6l-4 4-4-4"/></svg>
+            </a>
           </div>
           
           <div class="hidden md:block">
@@ -34,16 +49,16 @@ import '../styles/global.css';
               <a href="/" class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
                 Home
               </a>
-              <a href="/catalog" class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
+              <a href={`${base}/catalog`} class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
                 Q&A Catalog
               </a>
-              <a href="/submit" class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
+              <a href={`${base}/submit`} class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
                 Submit Question
               </a>
-              <a href="/quiz" class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors">
+              <a href={`${base}/quiz`} class="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary/90 transition-colors">
                 Take Quiz
               </a>
-              <a href="/final-exam" class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
+              <a href={`${base}/final-exam`} class="text-gray-900 hover:text-primary px-3 py-2 rounded-md text-sm font-medium transition-colors">
                 Final Exam
               </a>
             </div>
@@ -68,19 +83,19 @@ import '../styles/global.css';
               <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
               Home
             </a>
-            <a href="/catalog" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+            <a href={`${base}/catalog`} class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
               <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
               Q&A Catalog
             </a>
-            <a href="/submit" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+            <a href={`${base}/submit`} class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
               <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
               Submit Question
             </a>
-            <a href="/quiz" class="flex items-center gap-3 px-3 py-3 text-white bg-primary rounded-md mx-1 my-1 text-base font-medium active:bg-primary/80">
+            <a href={`${base}/quiz`} class="flex items-center gap-3 px-3 py-3 text-white bg-primary rounded-md mx-1 my-1 text-base font-medium active:bg-primary/80">
               <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
               Take Quiz
             </a>
-            <a href="/final-exam" class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
+            <a href={`${base}/final-exam`} class="flex items-center gap-3 px-3 py-3 text-gray-900 hover:bg-gray-50 active:bg-gray-100 rounded-md text-base font-medium">
               <svg class="w-5 h-5 text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
               Final Exam
             </a>

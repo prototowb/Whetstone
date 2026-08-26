@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+import QuizApp from '../../components/QuizApp.vue';
+import { getCategories } from '../../lib/content';
+import { examPaths, getExam } from '../../lib/exams';
+
+export const getStaticPaths = examPaths;
+
+const { examId } = Astro.props;
+const exam = getExam(examId);
+// Categories come from the exam manifest's domains; questions load client-side.
+const categories = await getCategories(examId);
+---
+
+<Layout title={`Interactive Quiz — ${exam.code} — Whetstone`}>
+  <div class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-heading font-bold text-gray-900 mb-4">
+          Interactive Quiz
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+          Test your knowledge with interactive multiple-choice questions from the
+          {exam.name} exam. Pick a domain or take a mixed quiz across all of them.
+        </p>
+      </div>
+      
+      <QuizApp client:load questions={[]} categories={categories} />
+    </div>
+  </div>
+</Layout>

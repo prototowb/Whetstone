@@ -1,0 +1,31 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+import FinalExamComponent from '../../components/FinalExam.vue';
+import { examPaths, getExam } from '../../lib/exams';
+
+export const getStaticPaths = examPaths;
+
+const { examId } = Astro.props;
+const exam = getExam(examId);
+const weighted = exam.domains.length > 1;
+---
+
+<Layout title={`Final Exam — ${exam.code} — Whetstone`}>
+  <div class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-heading font-bold text-gray-900 mb-4">
+          Final Exam
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+          A curated {exam.code} paper, {exam.format.examSize} questions at
+          {exam.format.minutesPerQuestion} minutes each.
+          {weighted ? ' Drawn to the blueprint domain weights.' : ''}
+        </p>
+      </div>
+      <FinalExamComponent client:load />
+    </div>
+  </div>
+</Layout>
+

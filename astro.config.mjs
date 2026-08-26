@@ -27,6 +27,15 @@ console.log('Build target:', isMobile ? 'mobile (static)' : 'web (server)');
 // https://astro.build/config
 export default defineConfig({
   output: isMobile ? 'static' : 'server',
+  // Legacy single-exam URLs, from before routes were exam-scoped. Kept so shared
+  // links and the installed PWA keep working. Must match DEFAULT_EXAM_ID in
+  // src/lib/exams/index.ts.
+  redirects: {
+    '/quiz': '/ad0-e128/quiz',
+    '/catalog': '/ad0-e128/catalog',
+    '/final-exam': '/ad0-e128/final-exam',
+    '/submit': '/ad0-e128/submit',
+  },
   // For mobile: output quiz.html (not quiz/index.html) so Capacitor WebView resolves correctly
   ...(isMobile ? { build: { format: 'file' }, trailingSlash: 'never' } : {}),
   // Only use adapter for production web builds

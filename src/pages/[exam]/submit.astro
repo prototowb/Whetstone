@@ -1,13 +1,19 @@
 ---
 export const prerender = true;
-import Layout from '../layouts/Layout.astro';
-import QuestionSubmission from '../components/QuestionSubmission.vue';
-import { getAllCategories } from '../lib/sanity';
+import Layout from '../../layouts/Layout.astro';
+import QuestionSubmission from '../../components/QuestionSubmission.vue';
+import { getCategories } from '../../lib/content';
+import { examPaths, getExam } from '../../lib/exams';
 
-const categories = getAllCategories();
+export const getStaticPaths = examPaths;
+
+const { examId } = Astro.props;
+const exam = getExam(examId);
+
+const categories = await getCategories(examId);
 ---
 
-<Layout title="Submit a Question - Whetstone">
+<Layout title={`Submit a Question — ${exam.code} — Whetstone`}>
   <div class="py-12">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center mb-12">

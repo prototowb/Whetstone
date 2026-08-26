@@ -1,104 +1,84 @@
 ---
 export const prerender = true;
 import Layout from '../layouts/Layout.astro';
-import ProgressDashboard from '../components/ProgressDashboard.vue';
+import { listExams } from '../lib/exams';
+import { getQuestions } from '../lib/content';
+
+// One card per registered exam. Adding an exam to the registry adds it here.
+const exams = await Promise.all(
+  listExams().map(async (exam) => {
+    const pool = await getQuestions(exam.id);
+    return {
+      exam,
+      total: pool.length,
+      withExplanation: pool.filter((q) => q.explanation).length,
+    };
+  }),
+);
 ---
 
-<Layout title="Whetstone - Master the Adobe AEM Site Developer Exam">
-  <div class="relative overflow-hidden">
-    <!-- Hero Section -->
-    <div class="bg-gradient-to-br from-primary to-primary/80 text-white">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-24">
-        <div class="text-center">
-          <h1 class="text-3xl sm:text-4xl md:text-6xl font-heading font-bold mb-4 sm:mb-6">
-            Master the AEM<br />
-            <span class="text-accent">Developer Exam</span>
-          </h1>
-          <p class="text-base sm:text-xl md:text-2xl text-gray-200 mb-6 sm:mb-8 max-w-3xl mx-auto">
-            Ace the Adobe AEM Site Developer Professional Exam (AD0-E128) with our comprehensive quiz platform and Q&A catalog.
-          </p>
-          <div class="flex flex-col sm:flex-row gap-4 justify-center">
-            <a href="/quiz" class="btn-secondary">
-              Start Quiz
-            </a>
-            <a href="/catalog" class="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-200">
-              Browse Q&A
-            </a>
-            <a href="/submit" class="bg-white/90 text-primary px-6 py-3 rounded-lg font-medium hover:bg-gray-100 transition-colors duration-200">
-              Submit a Question
-            </a>
-          </div>
-        </div>
-      </div>
+<Layout title="Whetstone — sharpen your edge before the exam">
+  <div class="bg-gradient-to-br from-primary to-primary/80 text-white">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-20 text-center">
+      <h1 class="text-3xl sm:text-4xl md:text-6xl font-heading font-bold mb-4 sm:mb-6">
+        Sharpen your edge<br />
+        <span class="text-accent">before the exam</span>
+      </h1>
+      <p class="text-base sm:text-xl text-gray-200 max-w-2xl mx-auto">
+        Interactive quizzes, a browsable Q&A catalog and timed practice papers.
+        Pick your certification to begin.
+      </p>
     </div>
+  </div>
 
-    <!-- Features Section -->
-    <div class="py-12 sm:py-24">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="text-center mb-10 sm:mb-16">
-          <h2 class="text-2xl sm:text-3xl md:text-4xl font-heading font-bold text-gray-900 mb-3">
-            Everything You Need to Succeed
-          </h2>
-          <p class="text-base sm:text-xl text-gray-600 max-w-2xl mx-auto">
-            Comprehensive study materials designed specifically for the AEM Site Developer Professional certification.
-          </p>
-        </div>
+  <div class="py-12 sm:py-20">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl sm:text-3xl font-heading font-bold text-gray-900 mb-8 text-center">
+        Choose your exam
+      </h2>
 
-        <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-8">
-          <div class="card text-center !p-4 sm:!p-6">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <svg class="w-8 h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-              </svg>
+      <div class="grid gap-6 sm:grid-cols-2">
+        {exams.map(({ exam, total, withExplanation }) => (
+          <a
+            href={`/${exam.id}`}
+            class="card !p-6 flex flex-col hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200 group"
+          >
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div>
+                <p class="text-xs font-medium uppercase tracking-wide text-gray-500">{exam.vendor}</p>
+                <h3 class="text-lg sm:text-xl font-heading font-semibold text-gray-900 group-hover:text-primary transition-colors">
+                  {exam.shortName}
+                </h3>
+              </div>
+              <span class="shrink-0 rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
+                {exam.code}
+              </span>
             </div>
-            <h3 class="text-lg sm:text-xl font-heading font-semibold mb-3">Q&A Catalog</h3>
-            <p class="text-gray-600 text-sm sm:text-base">
-              Browse and study individual Q&A pairs from the exam's comprehensive question pool.
-            </p>
-          </div>
 
-          <div class="card text-center !p-4 sm:!p-6">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <svg class="w-6 h-6 sm:w-8 sm:h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path>
-              </svg>
+            <p class="text-gray-600 text-sm sm:text-base mb-4 flex-1">{exam.blurb}</p>
+
+            {exam.domains.length > 1 && (
+              <div class="mb-4 space-y-1.5">
+                {exam.domains.map((d) => (
+                  <div class="flex items-center gap-2 text-xs text-gray-600">
+                    <span class="h-2 w-2 shrink-0 rounded-full" style={`background-color:${d.color ?? '#9CA3AF'}`}></span>
+                    <span class="flex-1 truncate">{d.name}</span>
+                    <span class="tabular-nums text-gray-400">{Math.round(d.weight * 100)}%</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            <div class="flex items-center justify-between border-t border-gray-100 pt-3 text-sm">
+              <span class="text-gray-500">
+                {total === 0
+                  ? 'Question pool in progress'
+                  : `${total} questions · ${withExplanation} explained`}
+              </span>
+              <span class="font-medium text-primary">Study →</span>
             </div>
-            <h3 class="text-lg sm:text-xl font-heading font-semibold mb-3">Interactive Quizzes</h3>
-            <p class="text-gray-600 text-sm sm:text-base">
-              Take multiple-choice quizzes organized by AEM sections with automatic scoring.
-            </p>
-          </div>
-
-          <div class="card text-center !p-4 sm:!p-6">
-            <div class="w-12 h-12 sm:w-16 sm:h-16 bg-accent/10 rounded-full flex items-center justify-center mx-auto mb-4 sm:mb-6">
-              <svg class="w-6 h-6 sm:w-8 sm:h-8 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
-              </svg>
-            </div>
-            <h3 class="text-lg sm:text-xl font-heading font-semibold mb-3">Smart Learning</h3>
-            <p class="text-gray-600 text-sm sm:text-base">
-              Detailed explanations and categorized content to accelerate your learning journey.
-            </p>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Progress Dashboard -->
-    <ProgressDashboard client:load />
-
-    <!-- CTA Section -->
-    <div class="bg-gray-50 py-10 sm:py-16">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <h2 class="text-2xl sm:text-3xl font-heading font-bold text-gray-900 mb-3">
-          Ready to Get Started?
-        </h2>
-        <p class="text-base sm:text-xl text-gray-600 mb-6 sm:mb-8">
-          Join thousands of developers who have successfully passed their AEM certification.
-        </p>
-        <a href="/quiz" class="btn-primary">
-          Start Your First Quiz
-        </a>
+          </a>
+        ))}
       </div>
     </div>
   </div>
