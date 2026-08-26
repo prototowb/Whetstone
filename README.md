@@ -1,4 +1,4 @@
-# AEM Ace - Adobe AEM Site Developer Exam Prep
+# Whetstone - Adobe AEM Site Developer Exam Prep
 
 A comprehensive quiz platform and Q&A catalog to help developers ace the Adobe AEM Site Developer Professional Exam (AD0-E128).
 

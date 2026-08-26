@@ -1,7 +1,7 @@
 # Sanity Studio Setup and Configuration
 
 ## Overview
-Sanity Studio provides a customizable content management interface for the AEM Ace application. This guide covers setup, configuration, and troubleshooting.
+Sanity Studio provides a customizable content management interface for the Whetstone application. This guide covers setup, configuration, and troubleshooting.
 
 ## Architecture
 
@@ -38,8 +38,8 @@ import { structureTool } from 'sanity/structure'
 import { schemas } from './sanity-schema.js'
 
 export default defineConfig({
-  name: 'aem-ace',
-  title: 'AEM Ace',
+  name: 'whetstone',
+  title: 'Whetstone',
   projectId: 'z5tty2va',
   dataset: 'production',
   plugins: [structureTool()],

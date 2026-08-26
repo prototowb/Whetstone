@@ -1,4 +1,4 @@
-# AEM Ace – Project Overview
+# Whetstone – Project Overview
 
 ## Project Details & Innovation
 
@@ -54,8 +54,8 @@
 
 ## Resources & Deployment
 
-- SharePoint URL of Uploaded Code as Zip file: [Add link](`https://your-sharepoint-site/.../AEM-Ace.zip`)
-- SharePoint URL of Uploaded Video Recording: [Add link](`https://your-sharepoint-site/.../AEM-Ace-Demo.mp4`)
+- SharePoint URL of Uploaded Code as Zip file: [Add link](`https://your-sharepoint-site/.../Whetstone.zip`)
+- SharePoint URL of Uploaded Video Recording: [Add link](`https://your-sharepoint-site/.../Whetstone-Demo.mp4`)
 - Deployed App URL (Azure App Service or Lovable Publish): [Add link](`https://your-deployment-url`)
   - Local dev: `npm run dev` (default `http://localhost:4321`)
 

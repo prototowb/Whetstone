@@ -1,7 +1,7 @@
 {
-  "name": "AEM Ace",
-  "short_name": "AEM Ace",
-  "description": "Master the Adobe AEM Site Developer Professional Exam",
+  "name": "Whetstone",
+  "short_name": "Whetstone",
+  "description": "Sharpen your edge before the exam — quizzes, Q&A catalog and timed practice exams",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

@@ -1,5 +1,5 @@
 {
-  "name": "aem-ace",
+  "name": "whetstone",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
@@ -11,7 +11,9 @@
     "cap:sync": "npx cap sync android",
     "cap:open": "npx cap open android",
     "mobile": "npm run build:mobile && npm run cap:sync",
-    "mobile:open": "npm run mobile && npm run cap:open"
+    "mobile:open": "npm run mobile && npm run cap:open",
+    "apk": "npm run mobile && cd android && ./gradlew assembleDebug",
+    "apk:path": "echo android/app/build/outputs/apk/debug/app-debug.apk"
   },
   "dependencies": {
     "@astrojs/react": "^4.3.0",

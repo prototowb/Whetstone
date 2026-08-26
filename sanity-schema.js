@@ -1,4 +1,4 @@
-// Sanity Schema Configuration for AEM Ace
+// Sanity Schema Configuration for Whetstone
 // Copy this schema to your Sanity Studio project
 
 export const categorySchema = {

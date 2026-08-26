@@ -1,8 +1,8 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.aemace.app',
-  appName: 'AEM Ace',
+  appId: 'com.whetstone.app',
+  appName: 'Whetstone',
   webDir: 'dist',
   server: {
     androidScheme: 'https',
