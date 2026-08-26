@@ -82,7 +82,7 @@ keyword match. Each is optional; skip any that doesn't earn its place.
 - **Proto Gear version**: n/a
 - **Last release**: n/a
 - **Capabilities installed**: 7 skills, 17 workflows, 4 commands
-- **Generated**: 2026-08-27 01:06
+- **Generated**: 2026-08-27 01:49
 
 <!-- proto-gear:agent-context end -->
 

@@ -96,7 +96,7 @@ ticket_prefix: "WHET"  # e.g., "PROJ", "MCP", etc.
 
 | ID | Title | Type | Status | Branch | Assignee |
 |----|-------|------|--------|--------|----------|
-| WHET-001 | Multi-exam support + CCA-F (Claude Certified Architect Foundations) | feature | PENDING | feature/whet-001-multi-exam-support-cca-f-claude-certifie |  |
+| WHET-001 | Multi-exam support + CCA-F (Claude Certified Architect Foundations) | feature | IN_PROGRESS | feature/whet-001-multi-exam-support-cca-f-claude-certifie |  |
 _No active tickets yet._
 
 **Example**:
