@@ -178,6 +178,10 @@ at build time and the PDFs never enter the bundle or the repo.
 
 ### Migration plan
 
+> **Status (2026-08-27):** phases 0, 1, 3, 4, 5 and 6 have shipped. Phase 2 (AEM
+> domain tagging) and phase 7 (CMS `exam` refs + APK size check) are open. The
+> CCA-F pool is live with 100 questions; human review of them is still pending.
+
 Ordered so that no step depends on a later one, and no step loses user data:
 
 - **Phase 0 — Freeze AEM IDs.** Mint `ad0-e128:0001…NNNN` in the *current*
@@ -255,7 +259,9 @@ Ordered so that no step depends on a later one, and no step loses user data:
    the Vercel project/domain, and the working directory name (proto-gear derives the
    agent-context project name from it, so it still reads `AEM-Ace`).
 2. **CCA-F exam format** — question count, duration and passing score are *not* stated
-   in `sources/`. Needed for `format` in the manifest; do not guess.
+   in `sources/`. The manifest currently mirrors the AEM convention (50 questions,
+   2 min each) and omits `passingScore` rather than invent one. Still needs the
+   official guide.
 3. **Domain 2 weight** — 18% is inferred by subtraction. Confirm against the official
    guide.
 4. **AEM domain tagging** — the 5272-line pool is untagged. Categorise it, or leave AEM

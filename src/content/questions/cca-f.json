@@ -1,1 +1,3029 @@
-[]
+[
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.1",
+    "question": "A support agent finishes simple requests correctly but sometimes hands back a half-completed reply on complex ones. Its loop decides the work is over as soon as the first content block of a response is text. Which change actually removes the premature exit?",
+    "options": [
+      "Cap the loop at a fixed number of iterations so that partial work is at least bounded.",
+      "Force tool_choice to \"any\" so the model always emits a tool call instead of prose.",
+      "Branch on the response's stop_reason: keep looping while it reports tool_use, and finish on end_turn.",
+      "Scan the assistant's text content for a completion phrase such as \"all done\" or \"task complete\" before leaving the loop."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Claude can emit an explanatory sentence in the same response as a tool_use block, so inspecting content types tells you nothing about completion; stop_reason is the deterministic signal and is unaffected by which content types appear. An iteration cap bounds a runaway loop but does nothing for an exit that fires too early - this loop would still quit on its very first turn. Forcing tool_choice to \"any\" removes the model's ability to signal that it is finished and turns the bug into a loop that never ends. Phrase matching re-introduces exactly the ambiguity stop_reason exists to eliminate, since a preamble can mention being done before any work has happened.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 6
+      }
+    ],
+    "id": "cca-f:0001"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.1",
+    "question": "A loop has just executed the tool that Claude requested. Before the next Messages API request goes out, what has to be added to the conversation for the model to act on that outcome?",
+    "options": [
+      "A user message with a tool_result block keyed to the matching tool_use id, leaving the tool_use block intact.",
+      "A rewritten system prompt that restates the tool's output in plain language ahead of the next loop iteration.",
+      "Nothing at all - the runtime replays the tool's output to the model on the following request.",
+      "A trimmed assistant message in which the tool_use block is replaced by a short summary of the result."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The pairing of the assistant's tool_use block with a user tool_result block that references the same id is what lets the model connect what it asked for to what came back. This appending step is the single place agentic loops most often break: if the result never lands in the history, the model has no fresh information to work from and simply repeats itself. Restating the output in the system prompt loses the id linkage and the exact data. There is no mechanism by which the model re-reads a tool's output on its own - it only ever sees the conversation you send. Replacing the tool_use block with a summary rewrites one half of the pair and produces erratic behaviour on later turns.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 1
+      },
+      {
+        "set": "nuggets",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 4
+      }
+    ],
+    "id": "cca-f:0002"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.1",
+    "question": "A loop built strictly around the two-value model branches only on tool_use and on end_turn. In production, after the agent invokes a long-running server-side tool, a response arrives whose stop_reason is pause_turn, and the loop raises an unhandled error. What is the correct handling?",
+    "options": [
+      "Reset the conversation and re-issue the original request against a clean history.",
+      "Send the conversation, including the response just received, back so the paused turn can continue.",
+      "Treat it as the equivalent of end_turn and present whatever has been produced so far as the final answer.",
+      "Raise the max_tokens ceiling and retry the request from the previous message onwards."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "pause_turn means a long-running server-side tool reached its internal iteration limit; the work completed so far is already in the response, and resending the conversation resumes from that point rather than restarting. Note the divergence between guide and product: the published exam guide (v1.0) recognises only tool_use and end_turn, whereas the live Messages API can also return refusal, stop_sequence, max_tokens, model_context_window_exceeded and pause_turn - so a production loop should treat anything other than end_turn as an unfinished turn whose cause needs establishing, rather than assuming tool_use. Resetting the conversation discards completed work and is the recommended response to a refusal, not a pause. Treating it as end_turn ships a partial answer. max_tokens governs output truncation and has its own stop_reason.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 1
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      },
+      {
+        "set": "nuggets",
+        "page": 2
+      }
+    ],
+    "id": "cca-f:0003"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.1",
+    "question": "A developer removes the model's tool selection and hard-codes the order instead: always call the lookup tool, then the pricing tool, then the formatter. On the exam's framing of model-driven decision-making, what is the principal cost?",
+    "options": [
+      "Tool results no longer have to be appended to history, so the model can no longer cite what it retrieved.",
+      "The loop can never terminate, because a scripted sequence does not produce a stop_reason at all.",
+      "The workflow gives up deterministic compliance guarantees, which only model-driven tool selection can provide.",
+      "Situations nobody mapped out - a failing first call, an odd result - cannot be re-planned mid-run."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "An agentic loop earns its name because the model reads the current context, judges which of the available tools fits, and picks the next action - so it can absorb an error or a surprising result and change course mid-run. Hard-coding the order produces a workflow rather than an agent and gives up exactly that adaptability. The exam generally favours model-driven selection, with one memorable exception: where a business rule needs deterministic compliance - money, security, regulation - programmatic enforcement overrides the flexibility. The distractors fail on mechanics: tool results still have to be appended either way; stop_reason comes back on every API response regardless of who chose the tool; a hard-coded sequence is if anything more deterministic than model choice, not less; and context growth comes from accumulating tool round-trips rather than from the sequence being fixed.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      }
+    ],
+    "id": "cca-f:0004"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.2",
+    "question": "An engineer proposes letting the document-analysis subagent pass its findings straight to the synthesis subagent, skipping the coordinator, to save a round trip. On the exam's model of hub-and-spoke orchestration, why is this the wrong answer?",
+    "options": [
+      "Subagents cannot parse one another's output formats unless a shared schema registry is configured first.",
+      "Central routing preserves observability, one error-handling policy, and control over what each spoke sees.",
+      "Direct exchanges would double token cost, since both subagents would hold the full findings in context at once.",
+      "Only the coordinator may carry a system prompt, so one subagent has no way to address another subagent."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The coordinator is the one place where every message can be logged, where one uniform recovery policy applies, and where a decision is made about what context each spoke receives; direct spoke-to-spoke traffic dissolves all three, which is why the exam treats it as wrong regardless of the efficiency argument offered. The rule holds however the shortcut is justified - fewer hops, lower latency, convenience - because each of those gains is bought by giving up one of the three properties centralisation exists to provide. The distractors invent constraints: no schema registry exists in this architecture, token duplication is not the stated objection, and every subagent definition carries its own system prompt.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 7
+      }
+    ],
+    "id": "cca-f:0005"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.2",
+    "question": "A research system is asked to report on renewable energy technologies. The coordinator assigns two subagents: one covering solar panel efficiency, the other wind turbine aerodynamics. Both return thorough, well-sourced work and the synthesis reads cleanly, but geothermal, tidal and biomass never appear anywhere in the report. Where does the failure originate?",
+    "options": [
+      "In the coordinator's decomposition: subtopics nobody was assigned could not be researched by anyone.",
+      "In the search subagents' queries, which stayed too tightly scoped to the keyword lists they were handed.",
+      "In the synthesis subagent, which dropped whole categories while compressing the findings.",
+      "In the number of subagents: two spokes cannot cover a field with this many distinct branches."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "What is missing here is breadth rather than depth - each assigned branch was covered thoroughly - and that points straight at the decomposition step. Each search agent covered its assignment thoroughly, and the synthesis agent combined everything it was given - neither could invent a branch that was never delegated. The queries were not too narrow; they matched assignments that were themselves too narrow. The synthesis agent did not drop the missing categories because they were never in its input. Adding more spokes is the trap the exam names explicitly: a coordinator with narrow decomposition logic simply hands out more narrow assignments. The fix is a decomposition that spans every major branch of the field.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 9
+      }
+    ],
+    "id": "cca-f:0006"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.2",
+    "question": "A coordinator is wired as a fixed pipeline: every request goes to search, then analysis, then synthesis, then report generation. Users complain that asking what year a company was founded takes about as long as commissioning a market study. What does the exam identify as the design fault?",
+    "options": [
+      "The pipeline stages should run concurrently instead of one after another.",
+      "Report generation should be folded into the synthesis subagent to remove one hop.",
+      "The subagents should cache prior results so that repeated lookups can skip the pipeline.",
+      "The coordinator should read the request and invoke only the subagents it actually needs."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Dynamic subagent selection is one of the coordinator's core responsibilities: it analyses what the query requires and routes accordingly, so a single fact lookup touches one spoke rather than a full research chain. Sending each request down the whole chain burns time and tokens for no gain. Concurrency is not the answer because analysis depends on search output, and parallelising unnecessary work still performs unnecessary work. Merging two agents trims one hop but still runs synthesis and report generation over a one-line answer. Caching cannot help a first-time question, and subagents have no common store to cache into anyway.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 8
+      }
+    ],
+    "id": "cca-f:0007"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.2",
+    "question": "A coordinator receives the synthesis subagent's draft and judges that one branch of the topic is thin and one claim is contested. Which coordinator behaviour does the exam expect next?",
+    "options": [
+      "Return the draft with the weak branch flagged, on the basis that synthesis is the last stage of the pipeline.",
+      "Re-run the synthesis subagent over the same findings, instructing it to expand the thin section.",
+      "Assign narrower follow-up work to the analysis and search spokes, then run synthesis again over the enlarged findings.",
+      "Spawn a second synthesis subagent and merge its draft with the first to widen coverage."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Orchestration is expected to be iterative, not single-shot: the coordinator grades the synthesis draft against the original goal, identifies what is thin or missing, sends narrower queries back to the analysis and search spokes, and re-invokes synthesis once those extra findings are in hand, repeating until coverage is adequate. Flagging the gap and shipping abandons the quality lever the coordinator exists to pull. Re-running synthesis over the same inputs cannot produce information that was never gathered. A second synthesis subagent starts from the same inputs and inherits the same gap, and adding agents is the exam's standard non-fix for a coverage problem.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 8
+      }
+    ],
+    "id": "cca-f:0008"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.3",
+    "question": "Two subagents are registered, each with its own description and system prompt, and the coordinator's prompt describes delegating to them in detail. At run time the coordinator only narrates the delegation in prose and never actually spawns anything. What is the most likely cause?",
+    "options": [
+      "The subagents' tool restriction lists are too narrow for the work they have been given.",
+      "The subagents were not granted the Task tool themselves, so they cannot be spawned.",
+      "The coordinator's allowedTools list omits Task, so it has no way to emit a spawn call.",
+      "The two descriptions overlap too heavily, so routing cannot choose between them."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Including Task in the coordinator's allowedTools is a binary gate on spawning: lacking that entry, the agent may narrate handing work off in fluent prose and still issue no tool call at all, which is precisely the symptom here. Current Claude Code renamed this tool to Agent and keeps Task as an alias, but the exam answer is Task. Narrow subagent tool lists would show up as a subagent struggling inside its own run, not as zero spawns. Adding Task to a subagent's own list does nothing about the missing entry on the coordinator, which is where the spawn has to originate. Colliding descriptions degrade which subagent gets picked, but a spawn would still occur.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      }
+    ],
+    "id": "cca-f:0009"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.3",
+    "question": "A coordinator invokes the same web-search subagent twice: first for regulatory filings, then for press coverage, with the second prompt saying \"build on what you already found.\" The second run behaves as though the first never happened. Why?",
+    "options": [
+      "The subagent's context was compacted between the two invocations, discarding the findings from the first.",
+      "Each invocation starts empty; nothing carries over unless the coordinator writes it into the new prompt.",
+      "The two invocations overlapped, so the first had not finished by the time the second was issued.",
+      "The subagent's tool restrictions stop it from re-reading its own earlier transcript."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Subagent context is isolated by design. A spawned subagent sees only what the coordinator puts in its prompt - not the coordinator's system prompt, not the coordinator's prior messages, not other subagents' results, and not its own earlier invocations. No common store exists for it to consult, so \"build on what you already found\" is an instruction with no referent. Compaction is not the mechanism, because there was never any retained state to compact. Nothing in the scenario implies overlapping calls, and overlap would not explain amnesia in any case. Tool restrictions are beside the point: no stored transcript exists for the subagent to fetch.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 4
+      },
+      {
+        "set": "workbook",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0010"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.3",
+    "question": "A coordinator has a web-search assignment and a document-analysis assignment that do not depend on each other. Today it spawns one, waits for the result, then spawns the other, and end-to-end latency is roughly twice what it needs to be. Which pattern does the exam consider correct?",
+    "options": [
+      "Emit both Task calls inside a single coordinator response so they execute concurrently.",
+      "Fork the session so that each assignment proceeds inside its own independent branch.",
+      "Combine the two assignments into one subagent so that only a single spawn is required.",
+      "Raise the coordinator's max_tokens so that both spawn calls fit into one response."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Parallel spawning means the coordinator issues several Task calls inside one response; the platform then runs them side by side, and every result is back in hand before the coordinator takes another turn. Options that mention a single response or simultaneous execution are the exam's tell for this pattern. fork_session answers a different question - branching one completed analysis into divergent lines of exploration - and does not run independent assignments concurrently. Merging the two assignments discards the role specialisation and per-agent tool scoping that justify subagents, and the work still proceeds serially inside one agent. Token limits are not what serialises spawns; issuing them on separate turns is.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 8
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      }
+    ],
+    "id": "cca-f:0011"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.3",
+    "question": "In a three-agent research system, the search and document-analysis subagents both return results carrying URLs, document titles and page numbers. The synthesis subagent's report is well argued but contains no citations at all. Which change addresses the root cause?",
+    "options": [
+      "Rewrite the synthesis subagent's system prompt so that it demands a citation for every claim it makes.",
+      "Give the synthesis subagent its own search tool so that it can locate the sources itself.",
+      "Add a validation step that rejects the synthesis output whenever citations are absent.",
+      "Have the coordinator pass each finding as structured data pairing the claim with its source metadata."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "The coordinator forwarded content but stripped the metadata, so the synthesis agent held no attribution data it could cite; passing findings as structured records - the claim together with its page number, originating document and URL - restores attribution. This is a deliberate trace-to-origin question: the synthesis agent is working correctly and cannot cite what it never received, so a stronger prompt changes nothing. Handing it direct tool access makes it repeat upstream work and breaks the division of labour the architecture depends on. A validation gate would reject output indefinitely, because the missing input is still missing - it detects the symptom without supplying the data.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 7
+      },
+      {
+        "set": "workbook",
+        "page": 12
+      }
+    ],
+    "id": "cca-f:0012"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.4",
+    "question": "Production logs show a support agent issuing refunds without confirming account ownership in about 8% of runs, and money has reached the wrong accounts. The system prompt already instructs the agent to verify identity before any refund. What does the exam expect?",
+    "options": [
+      "Add few-shot examples to the prompt demonstrating identity verification before each refund is issued.",
+      "Add a code gate that will not let process_refund run until a verified customer id exists for the session.",
+      "Put a routing classifier in front of the agent so refund requests reach a verification-first agent.",
+      "Restate the verification instruction more forcefully and repeat it at the end of the system prompt."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A single failure here costs real money, which is the exam's trigger for deterministic programmatic enforcement. A prerequisite gate is ordinary code: unless the verification step has already yielded a verified id, the refund call is refused with an explanatory error, so the incorrect ordering becomes impossible rather than merely unlikely. Few-shot examples and a firmer instruction both improve a probabilistic system - an 8% failure might fall to 3-4% - but neither reaches zero, and both are the options the exam plants whenever the stakes are high. A routing classifier only decides which agent receives a request; this violation happens inside that agent's own tool sequence, where classification has no reach.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 10
+      },
+      {
+        "set": "workbook",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0013"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.4",
+    "question": "An agent escalates an unresolved billing dispute to a human colleague who will have no access to the chat transcript. Select all that apply: which items belong in the structured handoff summary?",
+    "options": [
+      "The customer or case id together with the current state of that account.",
+      "A link to the conversation transcript so the colleague can read the exchange.",
+      "The agent's root cause analysis of the underlying problem.",
+      "The session identifier of the agent's own conversation, for audit purposes.",
+      "The specific next action that the agent recommends the colleague take."
+    ],
+    "correctAnswers": [
+      0,
+      2,
+      4
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "Everything the receiving colleague knows arrives inside this one payload, so it has to stand alone: the customer id plus the state of that account, a summary of what was asked and what has been tried, the root cause as the agent understands it, the exact monetary figure where one applies, and a recommended next action. Each of the three keyed options is independently required by that standard. A transcript link contradicts the premise - the colleague cannot read the conversation, and pointing at chat history is precisely the defect the exam flags in weak handoffs. An internal session identifier is an engineering artefact that does nothing for someone who must act on a customer account quickly. Omitting the customer id or the recommended action forces the human to make the customer repeat everything.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 19
+      }
+    ],
+    "id": "cca-f:0014"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.4",
+    "question": "A customer writes in with three things at once: the wrong item shipped, the delivery is three days late, and they want their membership cancelled at the next billing date. Which handling does the exam treat as correct?",
+    "options": [
+      "Answer the shipping error first, and invite the customer to raise separate tickets for the remaining two items.",
+      "Hand the whole message to a human, since compound requests exceed what one agent should attempt.",
+      "Split it into three items, investigate them off one shared account context, then answer all three in one reply.",
+      "Work the three items across three consecutive conversations so that each gets an undivided context."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The expected pattern for a multi-concern request is decompose, investigate in parallel over shared context, then synthesise a single unified resolution. A single account record underpins every one of the three items, so working them together is cheaper and more coherent than repeating the same lookups. Answering the most prominent item and inviting new tickets is the naive failure the exam calls out - the customer simply reopens the case. Escalating is unwarranted: nothing here needs a human policy decision. Splitting into consecutive separate conversations discards the shared context and produces three partial answers instead of one complete response.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 19
+      }
+    ],
+    "id": "cca-f:0015"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.4",
+    "question": "A billing subagent occasionally returns results that do not match the schema the coordinator expects. The architect wants the subagent to keep working until its output conforms, rather than letting a malformed result reach the coordinator at all. Which mechanism does that?",
+    "options": [
+      "A SubagentStop hook that returns a block decision with a reason, sending the subagent back to continue working.",
+      "A SubagentStart hook that validates the expected output schema at the moment the subagent is spawned.",
+      "A PostToolUse hook, bound to the Agent tool call, that rewrites the returned result into the expected shape.",
+      "A line in the subagent's system prompt requiring it to self-check its output before returning anything."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "SubagentStop fires as a subagent completes and hands its results upward; it sees that subagent's id and closing message, and it can withhold completion by returning a block decision plus a reason, which puts the subagent back to work instead of letting it finish. SubagentStart is purely observational - it can log the spawn and inject extra context, yet it has no power to deny or alter the invocation, and at spawn time there is no output to inspect anyway. A PostToolUse hook bound to the Agent tool call can replace what the coordinator reads, via updatedToolOutput, but that reshapes a result rather than making the subagent do more work. A prompt instruction is probabilistic, which is the mechanism being replaced here. One related detail: Stop hooks declared in a subagent's own frontmatter become SubagentStop events automatically at run time.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 11
+      },
+      {
+        "set": "workbook",
+        "page": 17
+      }
+    ],
+    "id": "cca-f:0016"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.5",
+    "question": "A pricing subagent can call approve_discount, and company policy requires a manager's sign-off for any discount above 20%. Where should that requirement be enforced so the call cannot go through without it?",
+    "options": [
+      "In a PostToolUse hook that inspects the applied discount and raises an alert whenever it exceeded the threshold.",
+      "In the system prompt, as an explicit rule that any discount over the threshold must be escalated for sign-off.",
+      "In a SubagentStop hook that checks the discount amount once the pricing subagent has finished its work.",
+      "In a PreToolUse hook that reads approve_discount's arguments and pauses the call, routing it to the approval queue."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "PreToolUse runs ahead of execution and can allow, block, modify or redirect a call, so an oversized discount is never applied and the request lands in the manager approval queue instead. Offering PostToolUse as a way to stop a policy violation is the hook trap the exam repeats most often: once it fires, the tool has run and the discount is already sitting on the quote, so an alert is a post-mortem rather than a control. A prompt rule is probabilistic and cannot guarantee a hard commercial threshold. SubagentStop gates a subagent's completion, which is later still and never intercepts the individual tool call.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 14
+      },
+      {
+        "set": "workbook",
+        "page": 16
+      }
+    ],
+    "id": "cca-f:0017"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.5",
+    "question": "An agent draws on three MCP tools: one returns Unix epoch timestamps with numeric status codes, one returns ISO 8601 strings with English statuses, and one returns DD/MM/YYYY dates with single-letter codes. The agent intermittently swaps day and month, and mistakes the single letter P for \"processed\" where the tool means \"pending\". What is the fix the exam wants?",
+    "options": [
+      "Add a section to the system prompt documenting each tool's date and status conventions.",
+      "Intercept the outgoing calls and rewrite their arguments so each tool is asked for a canonical format.",
+      "Normalise every tool result into one canonical date and status representation before it reaches the model.",
+      "Move to a model with a larger context window so all three conventions stay in view at once."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A PostToolUse hook runs once the tool has returned and before anything reaches the model, which is the right place to convert every timestamp to one date format and every status into a human-readable string. The model then reasons over uniform data no matter which backend produced it, and the misinterpretation failure mode disappears. A prompt section leaves the conversion to the model on every single iteration, which is exactly the inconsistency being observed. PreToolUse acts on the outgoing call and cannot change what a third-party tool chooses to return. Context size is irrelevant: the ambiguity is in the formats, not in how much text fits.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 15
+      },
+      {
+        "set": "workbook",
+        "page": 16
+      }
+    ],
+    "id": "cca-f:0018"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.5",
+    "question": "A team is deciding which rules to lift out of the system prompt and implement as hooks. Select all that apply: which of these rules require a hook rather than prompt guidance?",
+    "options": [
+      "Replies should stay under roughly two hundred words wherever that is practical.",
+      "No write operation may touch a production configuration path.",
+      "Responses should be formatted as markdown, with headings and bullet points.",
+      "An international transfer may not proceed until the AML check has returned a pass.",
+      "The assistant should adopt a warm, informal tone with retail customers."
+    ],
+    "correctAnswers": [
+      1,
+      3
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "Apply the single-failure test: if a single violation would cost real money, open a security hole or break a regulation, the rule needs deterministic enforcement. A write into a production configuration path is a security and data-loss event, and a transfer that skips its AML check is a regulatory violation, so both belong in hooks - each fails that test independently of the other. Length, markdown formatting and tone are preferences whose occasional violation carries no business consequence, so prompt guidance is appropriate and a hook is unnecessary machinery to maintain. The question is not which mechanism is more reliable in the abstract; it is how costly a single violation would be.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 15
+      },
+      {
+        "set": "nuggets",
+        "page": 14
+      },
+      {
+        "set": "labs",
+        "page": 42
+      }
+    ],
+    "id": "cca-f:0019"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.5",
+    "question": "A PreToolUse hook denies a tool call. Beyond preventing the action, what should a well-designed gate also do, and why?",
+    "options": [
+      "End the run, so that a denied action cannot be retried in a different form later in the session.",
+      "Surface the denial reason where the model will read it, so the agent can reroute on its next turn.",
+      "Record the denial in an audit log only, keeping the refusal out of the agent's context so it stays on task.",
+      "Strip the offending tool from the agent's allowedTools for the rest of the session, so the call cannot recur."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "A gate that explains itself is more useful than one that merely obstructs. When the hook denies a call, the reason travels back to where the agent will read it - as additional context or a system message - so the model learns why and can adapt on the following turn, very often by escalating to a human, without that branch ever being written into the prompt. The same interception point is not limited to refusal: it can also rewrite the arguments of a call, or ask a human to confirm it. Ending the run is heavier than the situation requires and throws away work in progress. An audit-log-only block leaves the agent blind: it retries the identical call and appears broken. Removing the tool outright is cruder than the scenario needs, since it also blocks that tool's compliant uses for the remainder of the session, and it still tells the model nothing.",
+    "sources": [
+      {
+        "set": "nuggets",
+        "page": 13
+      },
+      {
+        "set": "labs",
+        "page": 41
+      },
+      {
+        "set": "cert-guide",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0020"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.6",
+    "question": "A review agent works through fourteen files in one sweep. The first five get line-level findings, the middle group is noticeably thinner, and the last group misses an obvious null dereference and an injection flaw. A loop called out as wasteful in file 3 draws no comment at all when identical code turns up in file 11. What does the exam identify, and what fixes it?",
+    "options": [
+      "A context limit; the later files were truncated out of the request, so a larger window is required.",
+      "An instruction problem; a more detailed review rubric in the prompt will even the depth out.",
+      "Attention dilution; split the sweep so each file gets its own pass, then reconcile findings in a final pass over all of them.",
+      "A capability limit; a stronger model will hold consistent depth across all fourteen files."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Declining depth over the sequence plus inconsistent judgements on identical code are the textbook symptoms of attention dilution: attention is divided across everything in context, so the earliest items are over-attended while the ones at the end get skimmed. The fix is architectural: give each file a pass of its own with the whole attention budget, then add one integration pass that looks only at cross-cutting concerns such as data flow and pattern consistency. Truncation would drop files outright rather than yield shallow-but-present feedback, and a bigger window still spreads attention over everything inside it. Better prompts raise average quality without changing attention allocation. A stronger model dilutes attention the same way, because the cause is the shape of the pass.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 18
+      },
+      {
+        "set": "workbook",
+        "page": 22
+      }
+    ],
+    "id": "cca-f:0021"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.6",
+    "question": "Which of these workloads calls for dynamic adaptive decomposition rather than a fixed sequential pipeline?",
+    "options": [
+      "Pulling a fixed set of fields out of several thousand supplier invoices.",
+      "Finding the root cause of a performance regression in a system nobody on the team knows.",
+      "Running the quarterly compliance checklist across a set of signed contracts.",
+      "Reviewing a twenty-file pull request for local defects and then for cross-file consistency."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "With an unfamiliar system, what needs doing only becomes visible as findings accumulate: the plan emerges from the work and is revised as dependencies and dead ends appear, which is what dynamic adaptive decomposition provides. The other three are predictable and structured, so a fixed pipeline's consistency, debuggability and monitorability are worth more than adaptability. Invoice extraction has predetermined fields and formats. A compliance checklist is a known, ordered set of checks where repeatability is the point. Multi-file review decomposes cleanly into per-file passes followed by an integration pass. Reaching for whichever pattern sounds more sophisticated is itself a flagged trap - fit the choice to what the task actually looks like.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 17
+      },
+      {
+        "set": "workbook",
+        "page": 21
+      }
+    ],
+    "id": "cca-f:0022"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.6",
+    "question": "Two designs both put a single agent in the middle fanning work out to workers. In the first, the subtasks are written down before any input arrives; in the second, the central agent reads the input and only then decides what the subtasks are. What distinguishes them?",
+    "options": [
+      "The first is parallelization, with the hub as dispatcher; the second is orchestrator-workers, deciding subtasks at run time.",
+      "The first is orchestrator-workers; the second is evaluator-optimizer, because deciding on subtasks amounts to a critique step.",
+      "The first is routing, because a dispatcher classifies its input; the second is parallelization using sectioning.",
+      "They are one pattern; the only real difference is whether the workers happen to run concurrently or in sequence."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "The two are topologically identical, and the distinction is when the subtasks get decided. Parallelization works from pre-defined subtasks - sectioning splits distinct aspects across calls, voting repeats one task for confidence - and its centre is only a dispatcher. Orchestrator-workers decomposes at run time from the input it just read, which is what lets it absorb work of a shape nobody could have specified up front. Evaluator-optimizer is a generator-critic loop that iterates on quality, not a decomposition step. Routing classifies an input and dispatches it to one specialised handler rather than fanning out to many. Concurrency is orthogonal: either pattern can run its workers at the same time.",
+    "sources": [
+      {
+        "set": "nuggets",
+        "page": 15
+      },
+      {
+        "set": "labs",
+        "page": 44
+      }
+    ],
+    "id": "cca-f:0023"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.6",
+    "question": "A team splits a 30-file review into six batches of five and reviews each batch on its own. Per-file depth becomes consistent, but the review still fails to notice that a helper renamed inside one batch is still invoked under its former name in another. What is missing?",
+    "options": [
+      "Smaller batches; three files per batch would leave enough attention for cross-file relationships.",
+      "A stronger model for the batch passes, which would recognise the rename across batch boundaries.",
+      "Concurrent execution of the six batches, so their findings are visible to one another during the pass.",
+      "A separate integration pass over all the findings that looks only for cross-file concerns."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Batching addresses attention dilution inside a batch, but nothing in that design ever looks across batch boundaries, so cross-cutting issues go undetected. The two-layer architecture needs per-item local passes and then one dedicated cross-item pass for data flow, dependency chains and pattern consistency. Shrinking the batches sharpens local depth further and still leaves every cross-batch relationship invisible. Model strength cannot help when the two relevant call sites were never examined together. Running batches at the same time does not merge their contexts, and reasoning over the combined findings is exactly the job the integration pass exists to do.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 19
+      },
+      {
+        "set": "workbook",
+        "page": 21
+      }
+    ],
+    "id": "cca-f:0024"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.7",
+    "question": "A developer spent yesterday having an agent analyse a 50-file service, then fixed three of those files overnight. Resuming this morning, the agent recommends changes that are already in place and gives inconsistent answers about one file's current contents. What is the best remedy?",
+    "options": [
+      "Stay in the resumed session and have it re-read the three modified files before answering again.",
+      "Fork the resumed session so that the corrected analysis develops inside a branch of its own.",
+      "Start a new session, inject a summary of prior findings, and name the three changed files for re-analysis.",
+      "Start a new session and have the agent re-read all fifty files, so nothing cached remains in play."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Resuming restores the whole history, including every tool result, so yesterday's file contents are still present and still shaping the model's reasoning. A clean session seeded with a structured summary keeps the durable conclusions and leaves the outdated snapshots behind, and naming the changed files keeps the re-read targeted. Telling a resumed session to re-read helps, but the exam is explicit that it is not the strongest option: those outdated results remain in the history and can still steer tangential conclusions. Forking copies that history, so the branch inherits the same stale results. Re-reading all fifty files discards work on the forty-seven that did not change and that the summary already covers.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 21
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0025"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.7",
+    "question": "An engineer has finished a careful analysis of a module and now wants to develop two competing refactoring designs, each starting from that same analysis, with neither able to see the other's work. Which session mechanism fits?",
+    "options": [
+      "fork_session, which branches into independent lines that share the analysis baseline.",
+      "--resume, run twice against the same named session so that both designs continue it.",
+      "The continue flag, which reopens whichever conversation in this directory was used last.",
+      "Two fresh sessions, each seeded with a written summary of the analysis performed."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Forking is the mechanism for divergence from one common baseline: each branch proceeds independently, neither sees the other's results, and the original remains untouched and separately resumable. Resume continues one line of investigation, so the second design would be built on top of the first rather than beside it. Continue is simply resume-the-most-recent with nothing to track and offers no branching at all. Two summary-seeded sessions arrive somewhere similar but throw away the exact analysis and reasoning that a fork preserves at no cost; the exam reserves fresh-start-plus-summary for stale context. Note that a fork branches the conversation only - file edits in one branch are visible to the other.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 20
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0026"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "agentic-architecture",
+    "taskStatement": "1.7",
+    "question": "After a week away, a developer finds that many files and several dependencies have changed since a long investigative session. A colleague suggests forking that session, so the earlier state is preserved while work continues in the branch. Why does the exam reject this?",
+    "options": [
+      "A fork can only be taken while its parent session is still open, so a week-old session cannot be branched.",
+      "The branch opens with a duplicate of the old history, so every outdated tool result comes across with it.",
+      "The fork and its parent share one session record, so continuing in the branch would overwrite the earlier state.",
+      "Both branches draw on one shared context window, which the branch would exhaust before finishing."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Forking is a divergence tool, not a cleanup tool: the new branch opens holding a duplicate of the conversation so far, which carries every stale tool result forward, so the branch reasons from the same outdated snapshots that caused the problem. Many changed files plus shifted dependencies is the canonical fresh-start-plus-summary case - begin clean, inject the durable findings, and re-analyse only what actually changed. The distractors misdescribe forking: branches are created from stored session history and need no live parent, each fork gets its own session record while the original stays untouched, and every session keeps its own history rather than drawing on one shared window.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 23
+      },
+      {
+        "set": "workbook",
+        "page": 25
+      }
+    ],
+    "id": "cca-f:0027"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.1",
+    "question": "A support agent has two tools: get_customer, described only as retrieving customer information, and lookup_order, described only as retrieving order details. When a user writes \"check my order #12345\", the agent calls get_customer. What is the most appropriate first step to correct the routing?",
+    "options": [
+      "Put worked examples in the system prompt that demonstrate, request by request, which of the two tools to reach for.",
+      "Put a routing classifier ahead of the toolkit that maps each incoming request to a tool name.",
+      "Rewrite both descriptions with the identifiers each accepts, what each returns, and when not to use it.",
+      "Merge the two into a single customer_lookup tool that branches on a mode argument supplied by the model."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Both descriptions are too thin to separate the tools, so the model has nothing to route on. Rewriting them with the accepted identifiers, the fields returned, and an explicit boundary pointing at the sibling tool removes the ambiguity at its source for almost no effort. Few-shot examples spend tokens treating the symptom while the underlying ambiguity remains. A routing classifier is disproportionate as an opening move and discards the model's own language understanding. Merging behind a mode argument is a legitimate long-term architecture but far more work than editing two strings.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 4
+      }
+    ],
+    "id": "cca-f:0028"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.1",
+    "question": "A toolkit's find_account and get_invoice tools have been rewritten with detailed, mutually exclusive descriptions, yet the agent still routes invoice-number queries to find_account. Where is the most likely remaining cause?",
+    "options": [
+      "The input schemas: an unmarked required field is pushing the model toward the more familiar tool.",
+      "The ordering of the tools array: the tool listed first carries more weight during selection.",
+      "The tool_choice setting: leaving it on auto lets the model select tools without constraint.",
+      "The system prompt: a standing instruction keyed on \"account\" quietly outranks the descriptions."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Keyword-sensitive standing instructions create tool associations that override even well-written descriptions: an instruction to always confirm the account first drags anything account-shaped toward find_account. That is why the prompt should be re-read after any description change. Schemas govern how arguments are generated, not which tool is picked. Position in the tools array is not the selection mechanism, so reordering changes nothing. Leaving tool_choice on auto is the normal configuration and is not the fault here: the model is choosing freely, but it is choosing under a conflicting instruction.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      }
+    ],
+    "id": "cca-f:0029"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.1",
+    "question": "A toolkit contains analyze_document, described as analysing a document and returning results. Agents call it for summaries, for field extraction and for claim checking, and the shape of what comes back differs every time. Which redesign best resolves this?",
+    "options": [
+      "Replace it with three narrow tools for extraction, summarisation and claim checking, each with a defined output.",
+      "Keep the single tool and add an operation parameter constrained to the three behaviours that callers actually need.",
+      "Keep the single tool and list its three supported use cases as example queries inside the existing description.",
+      "Keep the single tool and force it with tool_choice so that at least its invocation becomes predictable."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A tool with a broad remit and a vague description makes the model guess which behaviour it will get, and the return shape varies per call. Splitting it into extraction, summarisation and claim-verification tools gives each one a narrow purpose and a defined contract, so selection follows directly from what the user asked for. Adding an operation parameter recreates the omnibus pattern and pushes complex branching back onto the model. Listing use cases in a single description still leaves one unpredictable return shape. Forcing the call guarantees invocation, not the correct behaviour.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 21
+      },
+      {
+        "set": "nuggets",
+        "page": 4
+      }
+    ],
+    "id": "cca-f:0030"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.2",
+    "question": "A customer lookup tool returned an empty array. The agent retried three times and then escalated to a human. Review showed the database query had executed correctly each time and the account had simply never existed. How should the tool's response have been shaped?",
+    "options": [
+      "isError true with errorCategory validation, so the agent reformats the email address and tries the lookup again.",
+      "isError false with a match count of zero and text confirming the query ran successfully and found nothing.",
+      "isError true with isRetryable false, so the agent abandons its retry loop after the very first attempt.",
+      "A short generic failure message, with the retry budget inside the agent's own loop reduced to one attempt."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The query succeeded and matched nothing, so the response has to read as a success: isError false, an explicit zero count, and text stating the lookup executed and found no match. The agent then answers \"no such customer\" instead of looping. Labelling it a validation error invites the agent to mangle a perfectly good email address. Setting isError true with isRetryable false does stop the retries, but it still reports a successful query as a failure, so the agent describes an outage rather than giving an accurate answer. A generic message with a smaller retry budget hides the same ambiguity more cheaply.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0031"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.2",
+    "question": "Two tool failures both carry isRetryable true: one is categorised transient, the other validation. An engineer argues that the shared flag makes the two responses interchangeable for recovery purposes. What actually distinguishes them?",
+    "options": [
+      "Nothing of substance: the category is a reporting label and the recovery path is identical in both cases.",
+      "The transient response permits unlimited further attempts, while the validation response permits exactly one.",
+      "The transient response is retried inside the tool itself, the validation response by the calling application.",
+      "Transient calls can be resent unchanged once the system recovers; validation calls succeed only after the input is fixed."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "isRetryable answers one question only: could any retry ever succeed. The category then tells the agent how. A transient failure means the request was valid and the dependency was briefly unreachable, so the identical call can be resent after a short delay. A validation failure means the request itself was malformed, so the agent must repair the input, such as reformatting an order reference, before retrying. The flag is therefore not a licence to resend blindly. Neither category implies an attempt limit, neither dictates who performs the retry, and the two are plainly not interchangeable.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 7
+      }
+    ],
+    "id": "cca-f:0032"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.2",
+    "question": "A refund tool is asked to issue GBP 750 when the automatic refund ceiling is GBP 500 and anything above it needs manager sign-off. Which error envelope should the tool return?",
+    "options": [
+      "errorCategory transient with isRetryable true, telling the agent the service is busy and to attempt the refund shortly.",
+      "errorCategory validation with isRetryable true, telling the agent to resubmit the refund at an amount below the ceiling.",
+      "errorCategory business with isRetryable false, naming the ceiling and directing the agent to escalate for approval.",
+      "errorCategory permission with isRetryable false, telling the agent to retry using a credential with a wider scope."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "A refund above the automatic threshold is a policy conflict rather than a malfunction: the request is well-formed and the system is healthy, but the rule blocks it every single time, so no retry helps. That makes it a business error with isRetryable false, and the description should name the ceiling and route the agent to manager approval. Transient is wrong because nothing is temporarily broken. Validation is wrong because the input was valid, and quietly shrinking the amount changes what the customer asked for. Permission is wrong because the obstacle is the policy, not the caller's credentials.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 4
+      },
+      {
+        "set": "workbook",
+        "page": 23
+      }
+    ],
+    "id": "cca-f:0033"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.2",
+    "question": "A search subagent is asked to gather material from five sources. Three respond, and two continue to time out after the subagent has retried them locally. What should it hand back to the coordinator?",
+    "options": [
+      "The three sets of results it did obtain, plus a note of which two sources failed and what it already attempted.",
+      "An empty result set, so the coordinator treats the whole research step as unsatisfied and plans again.",
+      "A hard failure that terminates the research workflow before any partial report can be assembled.",
+      "Only the failure detail for the two timed-out sources, holding the other results until all five have succeeded."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Subagents recover locally first and propagate only what they cannot resolve, and an escalation is useful only if it carries what was gathered and what was tried. Returning the three successful sets alongside the two failures lets the coordinator decide whether to proceed, re-delegate or narrow the report. An empty result set disguises a partial failure as an empty success, leaving the coordinator unable to separate a search that came back empty from a search that never ran. Aborting the workflow discards everything over two sources. Withholding good results until all five succeed throws away completed work for no gain.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 9
+      }
+    ],
+    "id": "cca-f:0034"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.3",
+    "question": "A single agent has accumulated 18 tools, and its selection accuracy has fallen steadily as each new tool was added. What is the most effective change?",
+    "options": [
+      "Keep the toolkit intact and order the array so the most frequently used tools appear at the top.",
+      "Split the work across role-specific agents, each holding four or five tools relevant to its own job.",
+      "Keep the toolkit intact and set tool_choice to any, so the model always commits to calling something.",
+      "Keep the toolkit intact and add a system prompt section that describes the purpose of each tool in turn."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Selection reliability degrades as a toolkit grows, because every additional tool is another decision the model has to get right. The remedy is architectural: roughly four or five tools per agent, each relevant to that agent's role, with the remaining work distributed to other agents. Reordering the array does not reduce the number of choices. Forcing a call with any makes the model commit, but it must still commit to the correct one out of eighteen. A longer prompt enumerating all eighteen adds context cost without shrinking the decision space, and relevance matters as much as raw count.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 7
+      },
+      {
+        "set": "workbook",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0035"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.3",
+    "question": "An extraction service handles invoices, receipts and contracts, and nothing reveals which kind a file is until its contents have been read. Three tools exist, one per schema. In production the model sometimes replies with a prose summary instead of calling any of them. Which tool_choice setting fixes this?",
+    "options": [
+      "auto, because the model should retain the freedom to select whichever schema fits the document in front of it.",
+      "Forced selection naming the invoice extractor, because that guarantees a tool call on every single request.",
+      "none, because it stops the model producing conversational replies and makes it return data instead.",
+      "any, because it compels a tool call while still letting the model choose among the three available schemas."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Under auto the model may legitimately answer in prose, which is exactly the observed failure. Setting tool_choice to any guarantees a tool call while leaving the schema choice to the model, which is the right fit when the document type is not known in advance. Forced selection would guarantee a call but pin every document to the invoice schema regardless of what it actually is. And none forbids tool calls altogether, so it would produce exactly the prose the team is trying to eliminate rather than structured data.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 8
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      },
+      {
+        "set": "nuggets",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0036"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.3",
+    "question": "A document-analysis subagent only ever needs to pull PDFs from an approved documentation host, but its toolkit includes fetch_url, which will retrieve any address it is handed. Which change best applies least privilege to this toolkit?",
+    "options": [
+      "Keep fetch_url and add a system prompt rule listing the hosts that this particular subagent is allowed to contact.",
+      "Keep fetch_url and note inside its description that only document URLs should ever be requested through it.",
+      "Replace fetch_url with a load_document tool that accepts and validates document URLs and nothing else.",
+      "Remove fetch_url and have the subagent ask the coordinator to retrieve every document on its behalf."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Least privilege applies to tool design as much as to credentials: give the subagent a tool that can only do what its role requires. A load_document tool that validates document URLs prevents arbitrary retrieval, makes the tool's purpose specific rather than generic, and removes a class of unintended side effect. A system prompt allowlist is a promise rather than a constraint, and the broad capability remains present. A note in the description has the same weakness. Routing every fetch through the coordinator does remove the capability, but it reintroduces round trips for an operation this subagent performs constantly.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 12
+      }
+    ],
+    "id": "cca-f:0037"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.3",
+    "question": "In a research system the synthesis agent checks short factual claims constantly while drafting. Every check is currently sent to the coordinator, which passes it to the search agent and relays the reply back: two or three extra hops, and around 40% more latency. About 85% of the checks are trivial lookups. What is the best redesign?",
+    "options": [
+      "The synthesis agent gets a narrow verify_fact tool for simple lookups; multi-source checks stay on the coordinator route.",
+      "Add the search agent's full web search toolkit to the synthesis agent so it can verify anything without assistance.",
+      "Have the synthesis agent buffer its claims and send one combined verification batch to the coordinator per section.",
+      "Place a shared cache in front of the coordinator so that repeated claims skip the delegation hops entirely."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Most of the traffic is trivial, so handle the common case locally with a narrow, scoped verify_fact tool and keep multi-source or judgement-heavy verification on the coordinator path. That removes the extra hops for the roughly 85% simple case while the 15% complex case still uses the full pipeline. Handing over the entire search toolkit gives the synthesis agent capabilities that fall outside its remit, and it is then liable to launch searches of its own rather than working from material already passed to it. Batching still pays the delegation cost and stalls drafting. Caching helps only on repeats, and most claims are new.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 8
+      },
+      {
+        "set": "workbook",
+        "page": 12
+      }
+    ],
+    "id": "cca-f:0038"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.4",
+    "question": "A tech lead configures the team's GitHub and Jira MCP servers, confirms both work locally, and announces them. No other developer sees the new tools. The definitions live in the lead's ~/.claude.json. What resolves this?",
+    "options": [
+      "Have each teammate copy the lead's ~/.claude.json file into their own home directory and restart the client.",
+      "Move the definitions into a .mcp.json at the repository root and commit it, so everyone who pulls picks them up.",
+      "Leave the definitions where they are and add a session-start step in which each developer registers both servers.",
+      "Package the two servers and have every teammate install them globally on their own workstation instead."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "A user-level configuration file sits in one developer's home directory, is not version-controlled, and is never shared, so teammates see nothing. Servers the whole team needs belong instead in a project-level .mcp.json at the repository root, which travels with the repository so anyone who clones or pulls receives identical definitions. Copying one person's personal file around produces as many drifting copies as there are developers. There is also no per-session registration step: once a server is listed and can be contacted, the client picks up its tools as soon as it connects. Installing the server binaries globally distributes software, not configuration.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 11
+      },
+      {
+        "set": "workbook",
+        "page": 13
+      }
+    ],
+    "id": "cca-f:0039"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.4",
+    "question": "A project-level .mcp.json at a repository root defines the team's GitHub and database servers and supplies their credentials as ${GITHUB_TOKEN} and ${DATABASE_URL}. Which statements about this arrangement are correct? Select all that apply.",
+    "options": [
+      "Teammates who pull the repository receive the same server definitions, and the tools appear without a per-session activation step.",
+      "Rotating either token requires editing the committed configuration and pushing the updated file out to the team.",
+      "The file is safe to keep under version control, because it records the variable names rather than the secret values.",
+      "Each developer's calls authenticate with credentials that they supply from their own local environment.",
+      "Because the file contains no values, developers need no local setup at all before the servers will connect."
+    ],
+    "correctAnswers": [
+      0,
+      2,
+      3
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "Referencing variable names instead of values is what keeps the file committable: the definitions travel with the repository and reach anyone who pulls, and the tools of a configured, reachable server are discovered at connection time rather than switched on per session. Each developer's calls run under credentials they provide from their own environment. Rotating a token is therefore a purely local change that needs no edit or commit to the configuration, so that option is wrong. And because the file carries only names, every developer must still set those variables locally: the expansion removes secrets from the repository, not the setup step.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 11
+      },
+      {
+        "set": "workbook",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0040"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.4",
+    "question": "A team wants its agents to read and update Jira issues. An engineer proposes a two-sprint project to build a custom MCP server for it, and no unusual team-specific workflow has been described. What is the most appropriate first move?",
+    "options": [
+      "Build the custom server, because only code the team owns should hold credentials for the issue tracker.",
+      "Build the custom server, because community servers cannot expose readable context alongside callable tools.",
+      "Skip MCP for now and wrap the Jira REST API as a single general-purpose tool in the agents' toolkit.",
+      "Evaluate the maintained community Jira server first, and build custom only if team workflows exceed it."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Jira is a standard integration with a maintained community server, so the proportionate first move is to evaluate what already exists, which saves both development time and ongoing maintenance. A custom build is justified only where team-specific workflows, embedded business logic or proprietary internal systems genuinely cannot be served. Ownership of the code is not the deciding factor, since credentials are supplied through environment variables either way. Community servers are not restricted to tools alone. Wrapping the REST API as one general-purpose tool recreates the vague omnibus problem and forfeits the reuse a server provides.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 15
+      }
+    ],
+    "id": "cca-f:0041"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.4",
+    "question": "An MCP server exposes a search_codebase tool whose description reads simply \"Searches code\". In practice the agent keeps reaching for the built-in Grep tool, even for intent-based searches where search_codebase is clearly stronger. What explains this, and what fixes it?",
+    "options": [
+      "The built-in tool's description is far richer and wins on that basis; expand the MCP description to cover indexing, outputs, and when to prefer it.",
+      "Built-in tools are always evaluated ahead of MCP tools during selection, so the only real fix is to remove Grep from this agent's toolkit.",
+      "The server is reachable but its tools require explicit activation each session; enable search_codebase and the agent will begin selecting it.",
+      "Selection is decided from the input schema rather than the description, so adding more properties to search_codebase will raise its ranking."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Tools are chosen on the strength of their descriptions, and a built-in search tool is documented in far more detail than two words. The fix is to make the MCP tool's description carry its weight: how it indexes, what it returns, and explicitly when it should be preferred over the built-in alternative. No ordering rule ranks built-ins above MCP tools, and deleting Grep would remove a genuinely useful capability. Configured servers expose their tools at connection time with no per-session activation. And schema properties describe arguments, not the circumstances in which the tool is the better choice.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 26
+      }
+    ],
+    "id": "cca-f:0042"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.5",
+    "question": "You must locate every file that calls the deprecated processLegacyOrder function and every test file that exercises it, including tests that only reach it indirectly through a wrapper such as applyLegacyOrder. Which sequence finds all of them?",
+    "options": [
+      "Glob for test-file paths first, then search inside only those files for the function name and its wrappers.",
+      "Read every file under the source directory, then note which of them reference the function or one of its wrappers.",
+      "Grep for the function name, Glob for the sibling test file of each caller, then Grep again for the wrapper names.",
+      "Grep three times: once for the function, once for its wrappers, and once for filenames containing \"test\"."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Content search comes first: searching for the function name surfaces every file that references it, including tests that import it directly. Path matching then pulls in each caller's sibling test file by naming convention, catching tests that exercise the function only through its source module. A final content search for wrapper names finds tests that cover it transitively under a different name. Starting with path patterns cannot tell you which files are callers, so there is nothing to pair tests against. Reading every source file first spends the context budget on irrelevant files. And locating files by naming pattern is a path question, not a content one.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "workbook",
+        "page": 19
+      }
+    ],
+    "id": "cca-f:0043"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.5",
+    "question": "An Edit call fails because the text supplied as old_string occurs in three places in the file. What is the correct next step?",
+    "options": [
+      "Load the file with Read and rewrite it in full with Write, since the anchor cannot be made unique.",
+      "Widen the anchor with nearby lines until only one spot matches, or set replace_all to update every one.",
+      "Issue the identical Edit call three times in sequence so that each occurrence is handled on its own pass.",
+      "Shorten the anchor to one distinctive token so the matcher has less text to compare against the file."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A non-unique match is a safety refusal rather than a defect: the tool will not guess which occurrence was meant. The documented recovery stays on the same tool, either widening the anchor with surrounding context until exactly one location matches, or setting replace_all when every occurrence genuinely should be updated. Both cost almost no extra context. Reading the whole file and writing it back does work, but it pays for the entire file in tokens to make what is usually a one-line change, and it is the last resort rather than the next step. Repeating the same call fails identically. Shortening the anchor makes the match less unique, not more.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 14
+      },
+      {
+        "set": "workbook",
+        "page": 17
+      }
+    ],
+    "id": "cca-f:0044"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "tool-design-mcp",
+    "taskStatement": "2.5",
+    "question": "A developer needs every file that calls calculateTaxRate and runs Glob with the pattern **/calculateTaxRate*. Nothing comes back, even though several files call the function. What is the correct explanation?",
+    "options": [
+      "The pattern is too narrow; widening it to **/*calculateTaxRate*.* would have surfaced the calling files.",
+      "Glob was the right tool but must be run from the repository root before it will descend into nested directories.",
+      "Glob reports matches only for files changed in the working tree, so unmodified callers were skipped entirely.",
+      "Glob matches file paths rather than file contents, so locating call sites is a job for Grep instead."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Path patterns match file names and directory structure and cannot see inside a file, so no glob expression will ever locate a call site: finding references to a function is a content search, which is what Grep is for. Widening the pattern or appending an extension only matches files whose names happen to contain the identifier, which is not how caller files are named. Running from a different working directory does not change what dimension the tool inspects. And path matching is not restricted to files modified in the working tree; the limitation is what is being searched, not which files are considered.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 13
+      },
+      {
+        "set": "workbook",
+        "page": 16
+      }
+    ],
+    "id": "cca-f:0045"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.1",
+    "question": "A backend team's Claude Code sessions have followed their naming and error-handling standards for months. A newly hired engineer clones the same repository, checks out the same branch, and immediately gets output that ignores those standards. What is the most likely cause?",
+    "options": [
+      "The standards were written into the long-serving engineer's home-directory configuration, which git never carries into a clone.",
+      "The new engineer has not run /memory yet, so the repository's configuration files are still inactive in their sessions.",
+      "The repository keeps its CLAUDE.md at the root rather than inside .claude/, and only the .claude/ path survives a clone.",
+      "The new engineer needs a CLAUDE.md in each package directory before any project-wide standard takes effect."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "This is the classic scoping mistake: instructions parked at user level sit in a home-directory file that no repository contains, so version control never touches them and a fresh clone never carries them. Moving them to project level (either .claude/CLAUDE.md or a root CLAUDE.md) fixes it. Option B inverts how loading works, since configuration is discovered automatically and /memory only reports what is already loaded. Option C is false because both the root path and the .claude/ path are valid project-level locations. Option D is unnecessary; directory-level files exist for package-specific deviations, not to switch on project-wide rules.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      }
+    ],
+    "id": "cca-f:0046"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.1",
+    "question": "A platform team has one requirement that must hold on absolutely every run: a specific formatter has to be applied before any file is written. They are arguing over which CLAUDE.md level to put it at. What is the correct guidance?",
+    "options": [
+      "Put it in the directory-level CLAUDE.md closest to the code, because the most specific scope takes precedence over broader ones.",
+      "Put it in the home-directory CLAUDE.md, because user-level instructions override project-level ones whenever the two disagree.",
+      "No CLAUDE.md level can guarantee it; encode the requirement in settings.json or a hook, which the client applies regardless of what the model decides.",
+      "Put it in a CLAUDE.local.md at the repository root, because being appended last makes it binding for everyone on the team."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Every applicable memory file is stacked into the same context window instead of replacing what came before, and when two rules disagree there is no guarantee which one the model follows, so no level of CLAUDE.md is an enforcement layer. Requirements that must always hold belong in settings.json, which has a real precedence chain and is applied by the client, or in a hook that fires at a fixed lifecycle point. Options A and B are the two precedence paraphrases the guide explicitly calls out as invented. Option D fails twice: the .local file is personal and gitignored by convention, so it never reaches the team, and its position in the load order still does not make anything mandatory.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 7
+      }
+    ],
+    "id": "cca-f:0047"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.1",
+    "question": "An 800-line project CLAUDE.md is broken into eight files of roughly 100 lines each, with the main file referencing them by @ path lines. What happens to the context consumed per session?",
+    "options": [
+      "It falls to roughly one eighth, because only the referenced file relevant to the current task gets pulled in.",
+      "It falls only if each reference uses the @import keyword rather than a bare @ path.",
+      "It rises, because each referenced file is read once for the main file and again for every subdirectory CLAUDE.md.",
+      "It stays the same, because each referenced file's text is folded in at load time."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Path references resolve eagerly: the target file's text is folded into the parent as the parent is read, so nothing is deferred and the split buys maintainability rather than token savings. Option A describes conditional loading, which is what path-scoped files in .claude/rules/ provide, not what @ references do. Option B is a naming trap, since the directive is a bare @ followed by a path and the keyword form does not exist at all, despite turning up in plenty of secondary write-ups. Option C invents a duplication effect that the loading model does not produce.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 9
+      }
+    ],
+    "id": "cca-f:0048"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.1",
+    "question": "Two developers on the same repository see different behaviour from Claude Code. One of them runs /memory to investigate. What does that command actually do for them?",
+    "options": [
+      "Loads any configuration files that were missed at session start, activating them for the remainder of the session.",
+      "Clears accumulated conversation history while leaving configuration files in place.",
+      "Reports which memory files the current session has loaded, so they can check whether the expected ones are present.",
+      "Copies the other developer's personal configuration into the repository so both machines behave identically."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "It is a diagnostic mirror, not a switch: the files are picked up on their own according to where they sit in the hierarchy, and this command simply reveals which of them made it into the session. That is exactly what you want when behaviour drifts between teammates. Option A is the most common misconception, treating a reporting command as an activation step. Option B describes context compaction or clearing, a different concern altogether. Option D invents a sync capability that does not exist, and would in any case violate the boundary that keeps home-directory configuration personal.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 8
+      }
+    ],
+    "id": "cca-f:0049"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.2",
+    "question": "An engineer saves a review checklist as .claude/skills/review.md, restarts Claude Code, and finds that typing /review does nothing. What explains it?",
+    "options": [
+      "Skill files are ignored unless their frontmatter declares a name field matching the intended command.",
+      "That directory only takes effect at user level, so the file belongs in the home-directory skills folder instead.",
+      "Repository-defined commands are discovered only once --add-dir has been pointed at the .claude/ directory.",
+      "A skill has to be a directory holding a SKILL.md entrypoint; a loose Markdown file only becomes a command under .claude/commands/."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Both project-scoped locations produce the same slash command, but the file shapes differ: a skill is a folder carrying a required SKILL.md entrypoint, whereas a command is a single Markdown file and the name of that file is what you type. A stray flat file inside the skills folder is picked up by neither convention. Option A blames frontmatter, which is optional and not what registers the command. Option B is wrong because the repository path is the project-scoped one, and the home-directory equivalent would make the command personal rather than shared. Option C misreads a flag whose job is to widen which directories may be read and edited; it has no bearing on which configuration files get discovered.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 4
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      }
+    ],
+    "id": "cca-f:0050"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.2",
+    "question": "A team wants to be certain their /audit skill cannot run shell commands while it is active. Their SKILL.md frontmatter lists Read, Grep and Glob under allowed-tools and deliberately omits Bash. Does that achieve the goal?",
+    "options": [
+      "Yes, because the tools named under allowed-tools are the complete set available while the skill runs.",
+      "No, because that field only waives prompts for what it names; Bash stays callable, so they need disallowed-tools or a deny rule.",
+      "Yes, provided context: fork is also set, so the skill runs in a sub-agent that inherits no tools.",
+      "No, because frontmatter cannot influence tool availability at all, leaving global machine settings as the only option."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Pre-approval and restriction are different mechanisms. Naming a tool only means the session will not stop to ask about it; anything left unnamed is still reachable and still subject to whatever permission rules already apply. The real boundary is the deny side: name the tool under disallowed-tools or add a deny rule. Options A and C read the field as an allowlist, which is the trap the guide warns about, and forking a skill isolates its output rather than stripping its tool pool. Option D overcorrects: frontmatter does affect the permission experience, and the deny-side fields work there too, so no global change is required.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 15
+      }
+    ],
+    "id": "cca-f:0051"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.2",
+    "question": "A /map-module skill walks the repository and returns sprawling directory trees alongside dozens of code snippets. Developers notice that everything they ask after running it gets noticeably weaker answers. Which frontmatter setting addresses this?",
+    "options": [
+      "argument-hint, so the developer narrows the scope before the skill begins work.",
+      "allowed-tools limited to read-oriented tools, which keeps the transcript short.",
+      "context: fork, so the skill runs inside a separate sub-agent and its noise never reaches the main conversation.",
+      "disable-model-invocation: true, so the skill only ever runs when a developer asks for it."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The symptom is context pollution: sprawling exploratory output lands in the main thread and occupies budget that the answers after it need. Forking the skill keeps that noise inside a sub-agent and returns only what matters. Option A improves how inputs are supplied but does nothing about output volume. Option B pre-approves tools to avoid prompts; read-only tools can still emit enormous output. Option D controls who or what may trigger the skill, so the same flood happens whenever a developer does invoke it.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0052"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.3",
+    "question": "A repository keeps every test file beside the module it exercises, spread over more than 60 directories. The team wants one set of test conventions applied automatically whenever any of those files is edited, with no per-directory upkeep, and without those conventions occupying context while unrelated files are being edited. What should they set up?",
+    "options": [
+      "A CLAUDE.md in every directory that holds tests, each copy carrying the same conventions.",
+      "A single copy in the root CLAUDE.md, which carries the conventions and loads at the start of every session.",
+      "A file in .claude/rules/ whose frontmatter lists globs such as **/*.test.ts, matching test files wherever they sit.",
+      "A skill in .claude/skills/ that developers invoke before they start editing a test file."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Glob-scoped rule files are built for exactly this shape: a single file with a pattern list reaches every matching test at any depth, with nothing to duplicate. Option A is the maintenance disaster the guide describes, with dozens of duplicated copies that drift apart and a new copy needed for every new test directory. Option B fails the second requirement: a root file loads at the start of every session, so the test conventions would still occupy context while someone edits an unrelated component. Option D depends on a human remembering to invoke it, whereas path-scoped rules apply as background guidance without any invocation step.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 17
+      }
+    ],
+    "id": "cca-f:0053"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.3",
+    "question": "A team moves its Terraform conventions out of the root CLAUDE.md into .claude/rules/terraform.md, expecting them to stop consuming context during frontend work. The conventions still show up in every session. What did they miss?",
+    "options": [
+      "Files in that directory are only read when a CLAUDE.md references them with an @ path line.",
+      "A rule file with no paths frontmatter loads for all sessions; the glob patterns are what make loading conditional.",
+      "Conditional loading requires the file to live under .claude/skills/ rather than .claude/rules/.",
+      "Rule files load conditionally only after /memory has been run in the session."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Location alone changes nothing about when a rule file loads. Frontmatter is what decides: with path globs the file appears only for matching work, and with no frontmatter at all it behaves like always-on context in every session. Option A confuses two separate mechanisms, since rule files are discovered on their own and @ lines are for inlining text into a CLAUDE.md. Option C would turn always-on conventions into an on-demand workflow, which is the wrong tool for background guidance. Option D again treats a diagnostic command as though it activated configuration.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0054"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.3",
+    "question": "A team adds .claude/rules/testing.md with the frontmatter field paths set to the globs **/*.test.ts and **/*.spec.ts. Which statements describe how that file behaves? Select all that apply.",
+    "options": [
+      "Its contents enter context when Claude works on a matching file, and stay out otherwise.",
+      "One copy covers matching files anywhere in the repository, however deeply nested.",
+      "Compared with keeping the same text in the root CLAUDE.md, it leaves per-session context use unchanged.",
+      "It takes effect without any @ path line in a CLAUDE.md pointing at it.",
+      "Its conventions apply only after a developer invokes it, the way an on-demand task workflow is invoked."
+    ],
+    "correctAnswers": [
+      0,
+      1,
+      3
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "Path-scoped rules are conditional, repository-wide and self-registering: they surface when matching files are in play, one pattern set reaches matching files at any depth, and the file is discovered from its location rather than by being referenced. Option C is the opposite of the stated benefit, since loading only on a match is exactly what keeps unrelated conventions out of a session, unlike a root file that arrives every time. Option E confuses rules with skills; rules stay resident as passive guidance that shapes every matching edit, while skills load on demand through explicit invocation or an intent match.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 16
+      }
+    ],
+    "id": "cca-f:0055"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.4",
+    "question": "A ticket reads: \"Split the reporting monolith into three independently deployable services.\" Which approach fits, and at what point should it be chosen?",
+    "options": [
+      "Begin in direct execution and switch to plan mode as soon as unexpected dependencies surface.",
+      "Direct execution throughout, since the target architecture is already named in the ticket.",
+      "Plan mode for the first service, then direct execution for the other two by analogy.",
+      "Plan mode from the outset, since the request itself already states the scale and the architectural decisions."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "When the request itself announces restructuring work, the complexity is known rather than speculative, so exploration and design come first. Option A is the trap of letting complexity announce itself later: by the time dependencies bite, changes are already on disk and rework is expensive. Option B mistakes a stated goal for a known implementation; service boundaries and contracts are exactly the decisions planning exists to settle. Option C leaves the two later services without the dependency mapping that made the first one tractable, and the boundaries between them are interdependent decisions rather than repeatable ones.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 14
+      },
+      {
+        "set": "workbook",
+        "page": 21
+      }
+    ],
+    "id": "cca-f:0056"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.4",
+    "question": "A stack trace points at one function in one file, the cause is understood, and the remedy is a single added conditional. Which mode fits the work?",
+    "options": [
+      "Direct execution, because the problem, its location and the fix are all already known.",
+      "Plan mode, because any change to production code warrants a written strategy first.",
+      "Plan mode with the Explore subagent, to confirm nothing else calls the function.",
+      "Direct execution, but only after a plan-mode pass has ruled out alternative designs."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The deciding factor is ambiguity, not difficulty. Here there is no design decision left to make, so a planning pass would cost time and surface nothing new. Option B turns planning into a blanket ritual, which the guide explicitly lists as a misuse for a single-file fix with a clear trace. Option C spends an isolated discovery pass on a question the trace has already answered. Option D pays the planning cost anyway; there are no competing designs to evaluate when the change is one conditional in one known function.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 19
+      }
+    ],
+    "id": "cca-f:0057"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.4",
+    "question": "A team must swap one HTTP client library for another across roughly 40 files. Working out how the two APIs differ throws off long dependency listings and code excerpts that crowd the main conversation. Which way of working matches the task?",
+    "options": [
+      "Direct execution file by file, adjusting the approach whenever a file turns out to behave differently.",
+      "Plan mode for the entire task, file edits included, so the strategy and the changes stay together.",
+      "Plan mode with the Explore subagent for the mapping work, then direct execution to apply the agreed pattern.",
+      "Direct execution with the Explore subagent alongside, summarising each edit as it lands."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Large migrations are a plan-then-execute pair, not a choice between the two: work out how the two APIs diverge and settle on one conversion recipe first, then apply that recipe file by file with the approach already fixed. Delegating the noisy discovery to an isolated subagent returns summaries and leaves the main window clear for the implementation. Option A risks applying the migration inconsistently and discovering constraints after the edits. Option B misunderstands the mode, which is for exploration and design without touching files. Option D isolates the wrong phase, since it is discovery that is verbose, not the edits.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 13
+      },
+      {
+        "set": "workbook",
+        "page": 20
+      }
+    ],
+    "id": "cca-f:0058"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.5",
+    "question": "A developer keeps describing the same mechanical return-type refactor in prose. They know exactly what the result should look like, but each run interprets the description a little differently. What should they do next?",
+    "options": [
+      "Rewrite the description with tighter, more precise wording.",
+      "Supply two or three before-and-after pairs showing exactly what the transformation should produce.",
+      "Ask Claude to interview them about the refactor's requirements before it edits anything.",
+      "Restate the description in the project CLAUDE.md so it loads automatically in every session."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Inconsistent interpretation is the signature case for concrete examples: two or three exact pairs pin the mapping down, and generalising from a demonstrated pattern is steadier than re-reading a description. Option A is the named trap, because a sharper description is still something that has to be construed. Option C is the right tool for a different problem, namely a domain where the developer does not know which considerations matter; here they know precisely what they want. Option D changes where the wording lives without removing the ambiguity in it, and a mechanical one-off transformation is not an always-on team standard.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 15
+      },
+      {
+        "set": "workbook",
+        "page": 23
+      }
+    ],
+    "id": "cca-f:0059"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.5",
+    "question": "An engineer with no caching background is asked to put a cache in front of an internal API. They know the outcome they want but not which decisions the design turns on. Which refinement technique fits best?",
+    "options": [
+      "Ask Claude to question them about what the design must satisfy and where it could fail, before any code is written.",
+      "Hand over two or three input and output examples showing the shape of a cached response.",
+      "Write failing tests for the cache first and share the failures.",
+      "Break the request into independent messages, one per cache concern, and iterate through them."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "In an unfamiliar domain the risk is not misinterpretation but omission, so inverting the direction of questioning surfaces what a specialist would raise unprompted, such as how stale entries get cleared out and what should happen when the cache itself is unreachable. Option B assumes the developer already knows the exact transformation, which is the other technique's use case. Option C needs a definition of expected behaviour the engineer cannot yet write. Option D sequences feedback about concerns they have not identified, so the gaps stay hidden either way.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "workbook",
+        "page": 22
+      }
+    ],
+    "id": "cca-f:0060"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.5",
+    "question": "Reviewing generated code, a developer finds three things to change: error responses need an error-code field, the structured logs need to carry that code, and the client SDK types need to expose it. How should the feedback be delivered?",
+    "options": [
+      "As three messages in sequence, checking the result after each so every instruction stays unambiguous.",
+      "As one message per file touched, keeping each piece of feedback next to the code it refers to.",
+      "As a single message, but only once the same three points have been added to the project CLAUDE.md.",
+      "As one message covering all three, since they hinge on the same new field and must be reconciled together."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The test is whether the fixes interact. These three all hinge on the same new field, so delivering them together lets the model reconcile them in a single pass. Sequencing them, as in option A, invites a first fix that a later one has to undo; sequential iteration is for genuinely independent issues such as a naming convention and an indentation width. Option B slices by file rather than by dependency, splitting one interlocking change across messages. Option C confuses always-on standards with feedback on a specific piece of work, and delays the fix for no benefit.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0061"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.6",
+    "question": "A pipeline step invokes claude \"Check this diff for security problems\". The job never finishes, and the last line of the log shows Claude waiting for input. Which change fixes it?",
+    "options": [
+      "Export CLAUDE_HEADLESS=true in the job's environment before the call is made.",
+      "Add --batch so the run is queued for processing rather than handled interactively.",
+      "Redirect the command's stdin from /dev/null so nothing is left waiting on a read.",
+      "Add the -p (--print) flag, which switches the run to print mode: answer to stdout, then exit."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Interactive mode is the default, and a runner has no keyboard, so the job waits forever for input that never arrives. Print mode is the documented way to run without a human present: it takes the prompt, writes an answer to stdout and terminates. Options A and B name switches that do not exist at all. Option C suppresses the input stream without changing the mode the process is running in, so it does not properly address the interactive behaviour.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 18
+      },
+      {
+        "set": "workbook",
+        "page": 25
+      }
+    ],
+    "id": "cca-f:0062"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.6",
+    "question": "A team runs two automated Claude Code review jobs: a pre-merge gate that developers wait on before merging, and a scheduled weekly technical-debt audit that is read the following working day. Which pairing of API modes is correct?",
+    "options": [
+      "Both on the Message Batches API, to take the 50% discount across the board.",
+      "The pre-merge gate on real-time synchronous calls, and the weekly audit on the Message Batches API.",
+      "Both on real-time calls, so each job returns inside a predictable window.",
+      "The pre-merge gate on the Message Batches API with a turn cap, and the weekly audit on real-time calls."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The dividing line is whether anyone is waiting. Batch processing halves the cost, but a job can sit in the queue for as long as a full day and carries no latency guarantee, which is unusable for a blocking gate that holds up a merge. A weekly audit read the next day is latency-tolerant, so it should take the discount. Options A and D both put a blocking check behind an unbounded queue, and capping turns limits work done rather than queue time. Option C throws away the saving on a job nobody is waiting for; predictable latency is worth paying for only where something is blocked on it.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 22
+      },
+      {
+        "set": "workbook",
+        "page": 32
+      }
+    ],
+    "id": "cca-f:0063"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.6",
+    "question": "An automated pull request review posts the same five comments on every push, and the team has stopped reading them. Several of those comments concern issues the author looked at and deliberately chose to leave. The review currently runs by continuing the session that generated the code. Which change addresses both problems?",
+    "options": [
+      "Continue the generation session, but cap the agentic turns so that each push produces a shorter, more focused set of comments.",
+      "Review in a fresh invocation with no sight of the generation session, and pass it the previous findings, asking only for new or still-open issues.",
+      "Review in a fresh invocation on every push with no prior findings attached, so each run judges the diff purely on its own merits.",
+      "Continue the generation session and publish only findings above a severity threshold, keeping the quieter ones in the job log where they add no noise."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Two separate defects are in play. A session that wrote the code arrives with its rationale already built and is disinclined to challenge choices it has defended once, so review belongs in an independent invocation. Separately, a review with no memory of earlier runs reconstructs the same list of problems on each run and cannot distinguish a consciously accepted issue from a new one, so prior findings must be supplied together with an instruction to raise only genuinely new problems and ones that remain open. Options A and D leave the self-review bias intact and merely hide output, which reduces signal without restoring trust. Option C fixes the isolation problem but keeps regenerating duplicate comments on every push.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 19
+      },
+      {
+        "set": "workbook",
+        "page": 29
+      }
+    ],
+    "id": "cca-f:0064"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "claude-code-config",
+    "taskStatement": "3.6",
+    "question": "A CI job runs claude -p with --output-format json and --json-schema, and a downstream script reads the top-level result field of the JSON output, expecting the schema-shaped findings. The script's parser keeps failing. What is the fix?",
+    "options": [
+      "Read the structured_output field of that JSON output, which is where the schema-validated payload lands.",
+      "Drop --output-format json, since --json-schema already makes the whole output schema-conforming.",
+      "Switch to stream-json output, the only format that carries schema-validated data.",
+      "Validate in a second, interactive run instead, because schema validation does not apply in print mode."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The two flags do different jobs. One puts the whole run inside a JSON wrapper that also reports the session identifier along with cost and usage figures; the other checks the agent's final answer against a schema, and the checked payload gets its own field inside that wrapper, so consumers should read structured_output instead of the top level. Option B removes the envelope the pipeline needs to parse. Option C invents a restriction; the schema flag is not tied to the streaming shape. Option D inverts the real constraint, because schema validation is a print-mode feature in the first place.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 19
+      },
+      {
+        "set": "workbook",
+        "page": 26
+      }
+    ],
+    "id": "cca-f:0065"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.1",
+    "question": "A CI/CD pipeline runs automated code review whose system prompt asks the model to look over the code carefully, stay conservative, and surface only findings it feels sure about. Precision is poor and the findings vary from run to run on the same file. Which revision addresses the root cause?",
+    "options": [
+      "Have the model attach a self-reported confidence value to every finding and suppress anything that scores below 0.8.",
+      "Keep the existing wording and add a line asking the model to apply its best judgement on borderline constructs.",
+      "Name the categories to report and the categories to skip, plus the concrete pattern that makes a comment worth writing.",
+      "Lower the sampling temperature to zero so the model's judgement stops drifting from one invocation to the next."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The prompt supplies no decision boundary. Words like conservative and sure-about describe a mood rather than a testable category, so the model settles on its own definition of a finding each time it runs. Naming which categories are in scope, which are out of scope, and what concrete pattern makes a comment worth writing turns the specification into something two runs can apply identically. Option A fails because a model's own certainty estimate tracks accuracy badly: it can be emphatic about a finding that is wrong and hesitant about one that is right, so the filter keeps the wrong half. Certainty scores earn a place in routing, never as the primary gate. Option B restates the same vagueness. Option D targets sampling randomness, but the drift here comes from an under-specified prompt.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 1
+      },
+      {
+        "set": "workbook",
+        "page": 3
+      },
+      {
+        "set": "nuggets",
+        "page": 2
+      }
+    ],
+    "id": "cca-f:0066"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.1",
+    "question": "An AI review bot ships four finding categories. Findings in its documentation-mismatch category are wrong roughly 40% of the time, while its security findings run at about 98% accuracy. Developers have started ignoring the bot's comments altogether, security ones included. What is the recommended first move?",
+    "options": [
+      "Leave every category enabled and publish a note to the team telling developers which category is currently the least reliable.",
+      "Raise the reporting bar across the board so that only critical-severity findings from any of the four categories reach developers.",
+      "Have the model score each documentation finding for certainty and publish only the highest-scoring ones, leaving the category live.",
+      "Switch the documentation-mismatch category off, rework its prompt against concrete code examples, and re-enable it once precision recovers."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Developers do not keep a separate credibility ledger per category: once one stream is noisy, dismissal spreads to the accurate streams too. The remedy feels backwards - silence the noisy category so the categories that already perform regain credibility straight away, and rework the broken prompt in isolation against concrete code examples before switching it back on. A warning note (option A) does not stop developers dismissing the whole channel. A blanket severity gate (option B) discards accurate findings and leaves the noisy category's precision untouched. Scoring findings for certainty (option C) is unreliable, because that estimate tracks accuracy badly and the confident false positives sail straight through.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 1
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      },
+      {
+        "set": "labs",
+        "page": 3
+      }
+    ],
+    "id": "cca-f:0067"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.1",
+    "question": "Two runs of the same review prompt against the same unchanged file disagree about whether an issue is critical or minor. Which way of specifying severity produces the most consistent classification across invocations?",
+    "options": [
+      "Prose definitions per level, for example that critical means an issue which could cause system failure or data loss.",
+      "A one-line definition for each level together with a short code snippet that is classified at that level.",
+      "A numeric risk score produced by the model, bucketed into critical, major and minor by fixed cut-offs.",
+      "Letting the model propose its own severity scale on the first run and reusing that scale on later runs."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Labels such as critical and minor slide between runs while nothing pins them to something the model cannot reinterpret. Pairing each level with an actual code pattern - unsanitised user input interpolated into a SQL query as critical, inconsistent naming within one module as minor - removes the interpretation step, so independent runs classify the same construct the same way. Prose definitions (option A) still force the model to decide what could cause a system failure. A model-generated risk score (option C) reintroduces the poorly calibrated self-assessment problem. Letting the model set its own scale (option D) guarantees exactly the drift the question is trying to eliminate.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 28
+      },
+      {
+        "set": "nuggets",
+        "page": 2
+      }
+    ],
+    "id": "cca-f:0068"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.2",
+    "question": "A document extraction service handles tabular invoices well but returns empty fields when the same figures are written into narrative paragraphs. The prompt already contains a long, detailed specification of every field. What is the most effective next step?",
+    "options": [
+      "Add two to four examples showing correct extraction from narrative passages as well as from a table.",
+      "Extend the field specification with further instructions describing all the places in prose where a value may appear.",
+      "Mark the affected fields as required in the schema so the model is not permitted to leave them empty.",
+      "Make the affected fields nullable so the model can honestly report the absence of a value rather than guess."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Empty fields for information that demonstrably exists in the document - usually because it sits in an unexpected structure - is one of the named triggers for few-shot examples. Showing the extraction on both shapes teaches the model to handle structural variety, and has the side effect of reducing fabricated values. Piling on instructions (option B) is the classic trap: once a thorough specification is already in place and results are still wrong, more prose does not close the gap. Making the fields required (option C) pressures the model into inventing values, which is worse than an empty field. Nullability (option D) is the right defence when a document genuinely lacks the data, but here the values are present, so it legitimises the gap instead of closing it.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 6
+      },
+      {
+        "set": "labs",
+        "page": 9
+      }
+    ],
+    "id": "cca-f:0069"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.2",
+    "question": "A support agent's prompt contains a single few-shot example: the input \"check my order #12345\" paired with the selected tool lookup_order, and nothing else. In production the agent now routes any message containing a number to lookup_order and handles unfamiliar phrasings badly. What is the main defect in how that example was written?",
+    "options": [
+      "The example belongs in the system prompt rather than in a user turn, so the model treated it as an ordinary piece of conversation.",
+      "The count is the only problem: a pattern does not stabilise below eight worked cases, so the fix is simply more examples of the same form.",
+      "It gives the answer without the reasoning, so the model copied a surface cue instead of the rule that specific identifiers select specific lookup tools.",
+      "It was drawn from an ambiguous input; examples should demonstrate clean, unmistakable cases so that the pattern cannot possibly be misread later."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "An example reduced to an input and an output teaches surface mimicry. Stating why lookup_order beat the plausible alternative of a general customer lookup - the presence of a specific order identifier - teaches the decision principle, which is what lets the model generalise to phrasings it has never seen. Placement (option A) is not the defect here. Option B is wrong twice over: eight cases overshoots the 2-4 range, beyond which extra examples cost tokens without proportional benefit, and adding more pairs of the same shape repeats the original mistake rather than fixing it. Option D inverts the guidance: easy, unambiguous cases are wasted examples, because the high-leverage ones sit exactly on the decision boundaries where prose instructions fail.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 7
+      },
+      {
+        "set": "labs",
+        "page": 7
+      }
+    ],
+    "id": "cca-f:0070"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.2",
+    "question": "Select all that apply. Which symptoms indicate that adding few-shot examples is the right next intervention, rather than a different technique?",
+    "options": [
+      "A thorough prompt already fixes the output format, yet each invocation returns a differently shaped result.",
+      "The model calls the same construct critical in one file but minor in the next.",
+      "The response occasionally fails to parse because of a trailing comma or a conversational preamble.",
+      "Fields come back empty although the values are present, split across several paragraphs of the document.",
+      "Extracted line items add up to a figure that disagrees with the total printed on the document."
+    ],
+    "correctAnswers": [
+      0,
+      1,
+      3
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "The three deployment triggers are inconsistent formatting despite detailed instructions, inconsistent judgement on ambiguous cases, and empty fields for data that is present but sits in an unexpected structure - options A, B and D. The other two symptoms belong to different fixes: unparseable output is a structural problem solved by a tool call with a JSON schema, not by examples, and a sum that disagrees with the stated total is a semantic error a schema cannot catch, so it belongs to a validation-retry loop. Choosing few-shot examples for either of those leaves the actual failure mode in place.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 3
+      },
+      {
+        "set": "workbook",
+        "page": 9
+      },
+      {
+        "set": "cert-guide",
+        "page": 5
+      }
+    ],
+    "id": "cca-f:0071"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.3",
+    "question": "An extraction service receives a mixed stream of invoices, receipts and contracts, and the type of each incoming document is unknown. Three extraction tools are defined, one per document type, and every request must come back as structured data. Which configuration meets that requirement?",
+    "options": [
+      "Leave tool_choice at its default of \"auto\" and let the model select the tool that matches the document.",
+      "Set tool_choice to {\"type\": \"any\"}, so the model must call one of the tools but chooses which one.",
+      "Set tool_choice to {\"type\": \"tool\", \"name\": \"extract_invoice\"} and widen that one schema to cover all three shapes.",
+      "Define no tools at all and instruct the model in the prompt to reply with JSON matching whichever of the three schemas fits."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "\"any\" is the mode that combines a guarantee with flexibility: the model is obliged to call a tool, but it picks which schema fits the document it was handed - exactly the unknown-document-type case. \"auto\" (option A) is the default and permits a plain text response instead of a tool call, so structured output is not guaranteed. Forcing one named tool (option C) removes the selection the scenario needs and distorts the schema. Prompt-based JSON (option D) sits at the bottom of the reliability hierarchy: no structural guarantee, and periodic unparseable output in production. Current API versions add a native structured-output path as well, but the hierarchy still places a schema-backed tool call above prompt-based JSON.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 12
+      },
+      {
+        "set": "nuggets",
+        "page": 6
+      }
+    ],
+    "id": "cca-f:0072"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.3",
+    "question": "A team replaces prompt-based JSON extraction with a forced tool call whose input schema declares every field, type and required key. Which class of failure should they still expect to see in production?",
+    "options": [
+      "Responses that contain trailing commas or unquoted keys and therefore break the JSON parser downstream.",
+      "Objects that silently omit one or more of the fields that the schema explicitly lists as required.",
+      "Numbers that arrive as bare strings in positions where the schema clearly declares a numeric type.",
+      "Line items that do not reconcile with the stated total, or a value placed in the wrong field."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A schema constrains structure, not meaning. Malformed JSON, missing required keys and wrong types (options A, B and C) are syntax-level failures that a schema-backed tool call eliminates. What survives is semantic: sums that do not reconcile, a date dropped into an amount field where both are typed as strings, and invented values for required fields the source never supplied. Those need business-rule validation and a retry loop as a separate stage. Server-side strict schema enforcement and SDK-level parsing change nothing here - the platform still guarantees only shape, so the semantic layer remains yours.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      },
+      {
+        "set": "cert-guide",
+        "page": 12
+      }
+    ],
+    "id": "cca-f:0073"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.3",
+    "question": "Some invoices in a corpus carry no purchase-order number at all, but the extraction schema declares purchase_order as a required string. Reviewers keep finding realistic-looking PO numbers in the output that appear nowhere in the source documents. Which change fixes this at the schema level?",
+    "options": [
+      "Add a sentence to the prompt telling the model never to invent a value it cannot locate in the source.",
+      "Keep the field required, check each PO number against a pattern, and retry whenever that check fails.",
+      "Allow null as a valid type for the field and remove it from the list of required keys.",
+      "Convert the field into an enum that lists every purchase-order prefix the business currently issues."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The model treats a required key as an obligation it must discharge, so when the source is silent it supplies something believable rather than break the contract. Making the type nullable and dropping it from the required list converts \"I do not have this\" from a contract violation into a legitimate output, which is the primary structural defence against fabrication. A prompt instruction (option A) does not remove the structural pressure the schema applies. Pattern-checking and retrying (option B) burns requests on information that is genuinely absent, which no retry can create. An enum of prefixes (option D) still demands a value and would simply produce a well-formed invention.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 7
+      },
+      {
+        "set": "workbook",
+        "page": 13
+      },
+      {
+        "set": "nuggets",
+        "page": 8
+      }
+    ],
+    "id": "cca-f:0074"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.3",
+    "question": "A classifier writes into an enum of five document categories. An audit shows that documents belonging to none of the five were quietly assigned the nearest available value, so the misclassifications are invisible to everything downstream. Which schema change surfaces them?",
+    "options": [
+      "Extend the enum with \"other\" and \"unclear\", plus a nullable detail string describing what the model saw.",
+      "Drop the enum entirely and accept whatever free-text category string the model chooses to produce.",
+      "Set additionalProperties to false so the model cannot introduce properties the schema never declared at all.",
+      "Add a format normalisation rule to the prompt so every category value returns lower-cased and singular."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A closed enum with no escape hatch forces the model to pick the nearest listed value, so a wrong label arrives wearing exactly the same shape as a right one. Extending the enum with \"other\" and \"unclear\" plus a freeform detail field lets the model classify confidently when the taxonomy fits and degrade honestly when it does not - and every populated detail string becomes a candidate for extending the taxonomy. Free text (option B) throws away the taxonomy and the downstream contract. Setting additionalProperties to false (option C) is genuinely recommended, but it catches undeclared extra properties rather than gaps inside a declared enum. A prompt-level normalisation rule (option D) only tidies the formatting of a value that is already wrong.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 7
+      },
+      {
+        "set": "labs",
+        "page": 18
+      },
+      {
+        "set": "nuggets",
+        "page": 8
+      }
+    ],
+    "id": "cca-f:0075"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.4",
+    "question": "A validation-retry loop reacts to a failed semantic check by rewriting the original user message to append \"Your previous answer was invalid, please try again\" and resubmitting. The same error comes back on nearly every attempt. Which change makes the retry effective?",
+    "options": [
+      "Resend the unchanged prompt at a higher temperature so that the model samples away from the answer it gave before.",
+      "Keep the earlier turns and append a new user turn holding the document, the extraction that failed, and the error.",
+      "Rewrite the instructions in the original message at much greater length, with far stronger emphasis on the output rules.",
+      "Raise the retry ceiling from three attempts to ten so that the loop keeps sampling until something finally validates."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "A retry only helps if it gives the model information it did not have. The pattern supplies three things: the original document to re-examine, the extraction that failed, and the specific error - for instance that the line items sum to one figure while the stated total is another. Rewriting the original user turn discards the model's failed attempt, so there is nothing concrete left to correct; the right shape is the model's attempt, then a user turn carrying the error, then the corrected attempt, each as its own turn. Higher temperature (option A) and longer instructions (option C) tell the model nothing about what went wrong. Raising the cap (option D) multiplies cost; cap retries at two or three attempts and then escalate to human review.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 8
+      },
+      {
+        "set": "labs",
+        "page": 26
+      },
+      {
+        "set": "nuggets",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0076"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.4",
+    "question": "An invoice extraction fails validation because the required department field is empty. Investigation shows the invoice never names a department: that fact lives only in a separate procurement system which the model was never given. What is the correct handling?",
+    "options": [
+      "Retry with the validation error attached, since two or three targeted attempts usually recover a value like this.",
+      "Retry with an added few-shot example that shows where department names typically appear on a supplier invoice.",
+      "Keep the field required so the model must supply something that a later pipeline stage can then correct.",
+      "Stop retrying: emit null where the schema permits it, otherwise route the extraction to human review."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "There is a hard line around what a retry can achieve. It repairs mishandling of data that is present - a mangled date format, a value dropped into the wrong key, a line item overlooked so the total came out short. It cannot conjure a fact the document never carried, nor one recorded only in a system the model was never shown. Options A and B both retry an unfixable case, spending tokens to reproduce the same gap; a few-shot example cannot reveal a department that was never written down. Option C is the fabrication trap: a required field pressures the model into inventing a plausible department, which is worse than an honest null because it looks correct downstream.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 16
+      },
+      {
+        "set": "nuggets",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0077"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.4",
+    "question": "Select all that apply. Which field patterns build self-correction or systematic improvement into the extracted output itself, rather than relying only on checks written outside the model's response?",
+    "options": [
+      "Marking every field in the schema as required, so that no field can ever be returned empty.",
+      "Returning both the computed line-item total and the printed total, with a boolean set when the two differ.",
+      "Raising the retry ceiling so that the loop keeps re-extracting a document until every check eventually passes.",
+      "A boolean the model sets when the document states two contradictory values for the same fact, recording both.",
+      "Recording, on each finding, the specific construct that triggered it, so dismissals can later be grouped by construct."
+    ],
+    "correctAnswers": [
+      1,
+      3,
+      4
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "The three correct options all move a check inside the response itself. Placing the computed total beside the printed one (option B) surfaces any mismatch with no reconciliation code running afterwards. A conflict flag (option D) stops the model quietly resolving contradictory source statements, for instance a 30-day payment window stated in one place and net 60 in another. Recording the construct behind each finding (option E) turns developer dismissals into evidence about which prompt patterns need refining. Making everything required (option A) is the opposite of self-correction: it forces fabrication when the source is silent. Raising the retry ceiling (option C) adds cost and loops on cases the retry boundary says are unfixable; cap at two or three attempts and escalate.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 18
+      },
+      {
+        "set": "cert-guide",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0078"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.4",
+    "question": "A Python extraction pipeline forces a tool call whose input schema pins down every type and required key, then validates the resulting object with a Pydantic model. A colleague argues the Pydantic layer is now redundant. What is the strongest reason to keep it?",
+    "options": [
+      "It re-checks the JSON syntax of the response, which a schema-backed tool call does not in fact guarantee.",
+      "It reduces token cost by stripping out the declared fields that the pipeline downstream never actually reads.",
+      "It states cross-field rules a schema cannot express, and its per-field errors are what the retry message needs.",
+      "It repairs invalid values in place, which removes the need to send any retry request to the model at all."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "A Pydantic model covers two layers at once: the parse step polices shape, while custom validators police meaning - the cross-field arithmetic and ordering rules a JSON schema has no vocabulary for, such as line items reconciling with a stated total or an invoice date preceding its due date. Both kinds of failure emerge from a single validation error whose messages name the offending field and the rule it broke, which is precisely the third ingredient a targeted retry needs. Option A is false: schema-backed tool calls do eliminate syntax errors, which is exactly why the remaining risk is semantic. Option B invents a benefit that does not exist. Option D is wrong in kind: validators detect and report, they do not silently rewrite values, and a validator failing because the source lacks the data means human review rather than a retry.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 11
+      },
+      {
+        "set": "workbook",
+        "page": 19
+      },
+      {
+        "set": "cert-guide",
+        "page": 12
+      }
+    ],
+    "id": "cca-f:0079"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.5",
+    "question": "A manager wants three Claude workloads moved to the Message Batches API for the cost saving: (1) the pre-merge review that gates every pull request, (2) the nightly technical-debt report that is read the following morning, and (3) an overnight enrichment job in which the model must call an internal reference-data tool part-way through each document and continue with the result. Which workloads should actually move?",
+    "options": [
+      "Only workload 2: the pre-merge review blocks developers, and the enrichment job needs a tool run mid-request.",
+      "All three, because the discount applies uniformly and batch results usually come back within a few minutes anyway.",
+      "Workloads 2 and 3, because both run overnight and so neither of them carries any latency constraint at all.",
+      "Workloads 1 and 2, because only the enrichment job's tool calls are unsuitable and a gate tolerates delay."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Two independent constraints decide this. First, any workload that a person or a downstream step is held up waiting on stays synchronous: the batch window runs up to 24 hours with no latency guarantee, so a merge gate cannot depend on it. Second, a single batch request cannot execute a tool mid-request and carry on with the result, so that step of the enrichment job needs the synchronous API however latency-tolerant the overall job is. That leaves only the nightly report. Option B relies on best-case timing the API never promises. Option C applies the latency test but ignores the tool-calling limitation. Option D moves the blocking gate, which is the trap the scenario is built around.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 13
+      },
+      {
+        "set": "workbook",
+        "page": 21
+      },
+      {
+        "set": "cert-guide",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0080"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.5",
+    "question": "A 5,000-document batch finishes with 400 requests errored: some documents exceeded the context limit and others had unusual layouts. What is the correct recovery?",
+    "options": [
+      "Resubmit the entire batch with a higher max_tokens, on the grounds that the failures are all essentially size-related.",
+      "Re-run the 400 failed documents on the synchronous API, paying full price in order to guarantee completion.",
+      "Split the whole corpus into ten smaller batches and resubmit every document, whether it previously failed or not.",
+      "Resubmit only the requests whose custom_id errored, chunking the oversized documents and adding examples for the odd layouts."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Every request in a batch is tagged with its own custom_id, which maps its result back to the input and makes targeted recovery possible: parse the results, collect the identifiers that errored, and resubmit only those, with modifications suited to why they failed - chunking documents that overran the context, simpler prompts or format-specific examples for unusual structures. Options A and C both re-bill thousands of requests that already succeeded. Option B recovers the failures but pays the synchronous premium for no benefit. Prevention matters as much as recovery: refining prompts against a representative sample of five to ten documents before the full run raises the first-pass rate, and on 1,000 documents the difference between a 90% and a 60% first pass is 100 versus 400 resubmissions.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 14
+      },
+      {
+        "set": "workbook",
+        "page": 23
+      },
+      {
+        "set": "workbook",
+        "page": 35
+      }
+    ],
+    "id": "cca-f:0081"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.5",
+    "question": "A compliance pipeline receives source records continuously, and every record must appear in a delivered report within 30 hours of the moment it arrives. Each batch has to cover everything received up to the point it is submitted. The team wants to run the work on the Message Batches API. Which statement correctly describes the scheduling constraint?",
+    "options": [
+      "Because batches normally finish in well under an hour, a submission made about an hour before a record's deadline is safe enough in practice.",
+      "Each batch must go in at least 24 hours before its records' deadline, leaving about six hours of buffer, so submissions repeat inside that window.",
+      "A 30-hour target cannot be met on the Batches API at all, so the whole pipeline has to run on the synchronous API instead.",
+      "A single batch submitted once per 30-hour window is enough, and it can simply be resubmitted in full if it has not completed after 24 hours."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "You schedule against the worst case, not the typical case. Processing can consume the full 24 hours with no latency guaranteed, so a record's batch must be submitted at least 24 hours before that record's deadline. Thirty minus 24 leaves roughly six hours of buffer for gathering requests, validating inputs and absorbing operational delays, and submissions repeat inside that buffer - the general form is one submission every (target SLA minus 24) hours - so records arriving later are still picked up in time. Option A designs around best-case timing that is never promised. Option C is too pessimistic: the arithmetic works, with buffer to spare. Option D strands every record arriving just after the single submission, and resubmitting the whole batch both repeats the wrong failure pattern - failures go back selectively by custom_id - and pushes delivery past the deadline.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 13
+      },
+      {
+        "set": "workbook",
+        "page": 34
+      },
+      {
+        "set": "nuggets",
+        "page": 11
+      }
+    ],
+    "id": "cca-f:0082"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.6",
+    "question": "Claude generates a module inside a session, and the same session is then asked to review it \"as though you were an outside reviewer who has never seen this code\". The reviews keep endorsing the original design and miss edge cases a colleague spots immediately. What is the correct fix?",
+    "options": [
+      "Enable extended thinking on the review request so that the model reasons at greater length before answering.",
+      "Strengthen the review instruction, telling the model to be adversarial and to assume the code is wrong.",
+      "Send only the generated code to a fresh instance with no access to the conversation that produced it.",
+      "Keep the session but move the review instruction into the system prompt so that it outranks the earlier turns."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "The problem is retained context, not effort or attitude. The session that produced the code still holds every justification it constructed along the way, so a review conducted inside it leans towards ratifying those choices instead of interrogating them. Casting the model as an outsider does not clear that history, because a change of persona is not a change of context. A separate invocation handed nothing but the artefact assesses only what is in front of it, and surfaces assumptions the generator never articulated. Extended thinking (option A) and a more adversarial instruction (option B) both operate inside the biased context. Moving the instruction to the system prompt (option D) changes where the words sit, not what the model remembers.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "labs",
+        "page": 35
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0083"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.6",
+    "question": "A 14-file pull request is reviewed in a single call. The output gives detailed feedback on three files and a sentence each on the rest, misses an obvious bug in the middle, and flags a pattern in one file that it approves in another. Which change addresses the cause?",
+    "options": [
+      "Review each file in its own focused call, then run a separate pass over the collected findings to catch cross-file issues.",
+      "Adopt a more capable model whose context window is large enough to hold all 14 files at once without strain.",
+      "Keep the single call but instruct the model to allocate equal attention and equal output length to every one of the files.",
+      "Restrict the review to files whose diffs exceed a size threshold, so that the available effort goes where the risk is."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Uneven depth, a bug missed in the middle, and the same pattern judged differently in two files are the recognised symptoms of attention spread thinly across one large pass. Giving each file its own invocation guarantees consistent depth, and a following pass over the per-file findings is what catches data-flow mismatches, inconsistent API use and the contradictions themselves. Option B misdiagnoses the constraint: what matters is how evenly the model reads, not how much it can hold, and a bigger window still lets it skim the middle. Option C asks the model to fix its own attention allocation by instruction, which does not work. Option D reduces coverage and would skip small files containing real defects.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "workbook",
+        "page": 25
+      },
+      {
+        "set": "nuggets",
+        "page": 13
+      }
+    ],
+    "id": "cca-f:0084"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "prompt-engineering",
+    "taskStatement": "4.6",
+    "question": "A review agent emits a confidence value with each finding. The team plans to post every finding at or above 0.8 straight to the pull request and discard the rest. What is wrong with that plan?",
+    "options": [
+      "Nothing is wrong with it: 0.8 is the accepted industry cut-off for self-reported confidence in review pipelines.",
+      "Discarding low-confidence findings loses coverage, and raw scores are uncalibrated: route them to human triage and calibrate on labelled examples.",
+      "Confidence should drive severity rather than routing, so the score ought to be mapped onto critical, major and minor bands.",
+      "The agent should re-examine each low-confidence finding within the same session and post only those it then confirms as real."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "A confidence value belongs on the routing path, not the delete path, and it is not a measurement of accuracy. High-confidence findings can go straight to developers while uncertain ones go to a human with the project context to judge quickly, so nothing is dropped and the volume of noise reaching developers stays low. Any cut-off has to be calibrated first: push examples whose correct answers you already hold through the pipeline, observe how the reported numbers line up against genuine accuracy, then set the boundary from that data. Automating on raw, uncalibrated scores is the anti-pattern. Option A assumes a standard cut-off that does not exist. Option C conflates certainty with impact - a low-confidence finding can still be critical. Option D relies on same-session self-review, which carries the generating context's bias.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 17
+      },
+      {
+        "set": "workbook",
+        "page": 26
+      },
+      {
+        "set": "nuggets",
+        "page": 13
+      }
+    ],
+    "id": "cca-f:0085"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.1",
+    "question": "A billing-support agent runs conversations of twenty-plus turns. Every fourth turn, the older turns are replaced by a short summary, and each lookup_invoice call appends a forty-field payload to the message history. Late in a conversation the agent asks customers to repeat the invoice number and disputed amount they already gave, and most of the history is now stale lookup data. Which of the following changes are recommended remedies for this system? Select all that apply.",
+    "options": [
+      "Keep a structured record of the transactional facts - invoice number, disputed amount, payment method, purchase date - stored outside the summarised history and injected verbatim into every prompt.",
+      "Filter each lookup_invoice payload down to the few fields the agent actually acts on, before that result is appended to the message history.",
+      "Leave the complete lookup payloads in the history on the basis that the agent may turn out to need one of the extra fields in a later turn, and that re-fetching the record would cost another tool call.",
+      "Drop the oldest turns from the request payload instead of summarising them, so the token count falls without any wording being rewritten.",
+      "Keep the transactional facts inside the summarised history and instruct the summariser in its prompt to reproduce every number, date and identifier exactly."
+    ],
+    "correctAnswers": [
+      0,
+      1
+    ],
+    "isMultipleChoice": true,
+    "difficulty": "intermediate",
+    "explanation": "Two structural remedies apply. A persistent facts record sits outside the compressed narrative, so amounts, dates and identifiers survive however aggressively the prose is condensed - this is presented as the central pattern of the whole task area. Trimming tool payloads at the point of return stops dozens of unused fields from occupying budget in every later turn. Keeping full payloads is the explicitly named trap: any bulky field that reaches the history is then paid for on every request that follows. Dropping old turns is worse than summarising, because the API holds no server-side session and each request must carry the full conversation for coherence. Leaving the facts inside the compressed narrative and asking the summariser to be careful is a prompt-level palliative for a structural problem: compression degrades precision by default, which is exactly why the facts have to sit outside it.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 1
+      },
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "workbook",
+        "page": 5
+      }
+    ],
+    "id": "cca-f:0086"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.1",
+    "question": "Three research subagents each return a long block of findings, and a coordinator concatenates them into a single input for a synthesis agent. The synthesis reliably reflects the first and last blocks but keeps omitting a key figure that sits in the middle of the combined input. Which change is the recommended mitigation?",
+    "options": [
+      "Move the synthesis step to a model with a larger context window, since the combined input is approaching the limit.",
+      "Add a line to the synthesis prompt directing the model to give every section of the input equal weight.",
+      "Open the combined input with a short key-findings summary, then present the detailed blocks separated by explicit section headers.",
+      "Have each subagent return its full reasoning narrative, so that nothing it considered is left out of the combined input."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "This is the position effect: whatever sits at an input's opening or its close is attended to dependably, while material stranded between them can be down-weighted or skipped. The prescribed fix is structural - lead with the key findings and give the detail navigable section boundaries. A bigger window does not change where the model attends, only how much it can hold. A prompt instruction to weigh everything equally is called out as unreliable for position effects, since the problem is not that the model was told the wrong thing. Returning full reasoning narratives makes matters worse: upstream agents are supposed to hand downstream consumers structured facts, citations and scores rather than thought processes that spend budget without adding usable signal.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 2
+      },
+      {
+        "set": "nuggets",
+        "page": 2
+      }
+    ],
+    "id": "cca-f:0087"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.1",
+    "question": "An internal assistant sends bursts of requests only seconds apart. Each request is assembled in this order: the user's current question, then the tool definitions, then a 30,000-token policy manual with a cache_control breakpoint at its end. Monitoring shows essentially no cached-token reads. What explains the result?",
+    "options": [
+      "The breakpoint marks the end of the static block, but the volatile question sits ahead of it, so the prefix differs on every request and no stored prefix can match.",
+      "The ephemeral breakpoint has lapsed between requests, because its lifetime is counted from the moment the entry was first written rather than from its last use, so a long-lived assistant loses the entry almost immediately.",
+      "Tool definitions are not eligible to take part in a cached prefix, so any breakpoint positioned after them is silently ignored by the API.",
+      "Caching discounts only the volatile tail of a prompt, so placing a large static manual anywhere in the request produces no measurable saving on the bulk of the input."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Matching begins at the very first token and runs forward only while segments remain identical, so how a request is laid out decides whether any reuse occurs at all. The prescribed arrangement puts unchanging material up front - the standing instructions, the tool schemas, bulky reference text - then the breakpoint, then whatever varies per call. Here the changing question leads, so the prefix is never identical twice and every call is billed in full. Expiry is not the cause: the ephemeral lifetime is described as roughly five minutes since last use, and bursts seconds apart keep the entry warm. Tool definitions are named as static content that belongs inside the cached prefix, so they are certainly eligible. The claim that only a prompt's volatile tail is discounted inverts the mechanic: it is the stored static prefix whose tokens are charged at a fraction of the normal input rate.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 4
+      },
+      {
+        "set": "workbook",
+        "page": 7
+      }
+    ],
+    "id": "cca-f:0088"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.2",
+    "question": "A support agent hands work to humans whenever a sentiment score turns negative or the model's own confidence rating falls below six out of ten. In production it hands off routine delivery-delay cases while grinding away unaided at unusual policy questions. What is the most appropriate first correction?",
+    "options": [
+      "Raise the confidence cut-off to eight out of ten and narrow the sentiment band, so that fewer straightforward cases trip a handoff.",
+      "Replace both signals with explicit categorical criteria and few-shot examples in the system prompt: an outright request for a person, a policy gap, or a stalled attempt.",
+      "Build a dedicated case-complexity classifier, train it on resolved tickets, and route on its verdict instead of relying on either of the agent's own signals.",
+      "Retain both existing signals but require them to fire together, so that a handoff needs corroboration before it happens."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The observed inversion - easy cases handed off, hard ones attempted - is the documented signature of these two proxies. Emotional tone measures how a customer feels, not how difficult the case is: a furious customer with a late parcel is trivial to settle, while a polite customer asking for something the policy never addresses needs human judgement. A rating the model produces about its own answer is a poor guide to whether that answer is right, typically overstating certainty on hard items and hedging on easy ones. Moving the numeric cut-off keeps routing on a signal that does not track difficulty. Requiring both to fire simply combines two unreliable proxies. A bespoke classifier may be defensible eventually, but adding infrastructure before the proportionate prompt-level fix reverses the recommended order of work.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 5
+      },
+      {
+        "set": "workbook",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0089"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.2",
+    "question": "A customer writes in capitals that a delivery promised for Tuesday still had not arrived by Friday and calls the whole thing unacceptable. The agent can see the shipment record and is authorised to reship the item or apply a goodwill credit. What is the correct behaviour?",
+    "options": [
+      "Hand the conversation to a human, because the wording carries strong negative sentiment, and a customer this upset is likely to escalate anyway if an agent tries to help.",
+      "Hand the conversation to a human, because a missed delivery date is a gap in policy that the agent is not entitled to decide.",
+      "Recognise how frustrating the delay is, then offer the reship or the credit, and hand off only if the customer afterwards insists on a person.",
+      "Settle the shipment problem without commenting on the tone at all, since acknowledging anger tends to invite a demand for a human."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "This is the frustrated-but-resolvable case: the agent holds the tools and the authority to finish it, so the right move is to name the frustration and offer the remedy in the same breath. Handing off on tone alone is the anti-pattern - emotional intensity is not a measure of case difficulty, and doing so wastes human capacity on the simplest work. Calling it a policy gap misreads the situation: a late delivery is squarely inside documented handling, whereas a gap is where the documented rules say nothing about the situation at all. Staying silent about the tone also misses the point; acknowledgement plus resolution is the prescribed pairing. Escalation becomes correct only if the customer, having been offered the fix, still asks for a person.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 10
+      }
+    ],
+    "id": "cca-f:0090"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.2",
+    "question": "A customer asks about the status of 'my latest order'. The lookup tool returns two accounts sharing the same surname, with different email addresses and different last-order dates. What should the agent do next?",
+    "options": [
+      "Ask the customer for a detail that separates the two records, such as the email address on the account or the order number.",
+      "Continue with the account whose last order is the more recent of the two, since the customer described the order as recent.",
+      "Continue with the account that has the longer purchase history, since that is the more likely to be the active customer.",
+      "Hand the conversation to a human, because a lookup returning more than one match means the agent has run out of ways to make meaningful progress on its own."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "Asking for a disambiguating identifier is the only safe response to multiple matches. Picking by recency or by activity level is heuristic selection, and the cost of getting it wrong is severe: one customer's details exposed to another, or an action such as a refund applied to the wrong account. Both heuristic options are named traps for exactly that reason, and neither becomes safe by sounding reasonable. Handing off to a human is also wrong here - inability to make meaningful progress is a valid trigger only after a genuine attempt, and this ambiguity is resolved in one question. A cheap clarifying question beats both a guess and an unnecessary handoff.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 6
+      },
+      {
+        "set": "workbook",
+        "page": 11
+      }
+    ],
+    "id": "cca-f:0091"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.3",
+    "question": "A five-subagent research pipeline produces a report that reads as complete but never mentions tidal power. The logs show that the journal-index subagent hit a connection timeout and returned an empty results list with its status set to success. What should that subagent have returned instead?",
+    "options": [
+      "A hard exception that halts the pipeline, so that a missing topic area cannot possibly reach the final report without somebody noticing the interruption first.",
+      "A generic 'lookup unavailable' status once its own retries were used up, leaving every recovery choice to the coordinator.",
+      "A structured payload naming the failure category, the query it ran, whatever sources it did retrieve before the timeout, and alternatives worth attempting.",
+      "The empty list, flagged so that the coordinator reruns the identical query unchanged for a fixed number of further cycles."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Returning nothing while claiming success is the most damaging pattern of all, because the coordinator concludes the lookup completed and turned up nothing, never retries, never substitutes, and emits a report with an undetectable hole. The remedy is structured context: the failure category, the attempt itself, any partial results, and suggested alternatives, which lets the coordinator choose between retrying, substituting, proceeding with partials, or escalating. Halting the pipeline is the opposite failure - one timeout discards four subagents' completed work. A bare unavailability status is also named as a trap, since it withholds the query, the partials and the alternatives that make recovery informed. Blind repetition of the same query supplies no new information and throws away the partial results already in hand.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 8
+      },
+      {
+        "set": "workbook",
+        "page": 13
+      }
+    ],
+    "id": "cca-f:0092"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.3",
+    "question": "One multi-agent system shows two faults. A coordinator keeps re-running a supplier search that legitimately matches no records, and elsewhere it confidently synthesises 'no shipments on file' after an inventory service outage came back with no data. Which single change addresses both?",
+    "options": [
+      "Give the coordinator a global retry budget, so that repeated attempts against any subagent stop once a fixed count is reached and no single subtask can consume the run's whole time allowance.",
+      "Have every tool that returns zero rows report an error, so that no empty response is ever treated as a trustworthy answer.",
+      "Move all retry handling out of the coordinator and into the subagents with bounded backoff, so that the coordinator only ever sees outcomes that are already final.",
+      "Give the two outcomes distinct response shapes: query-ran-and-matched-nothing returns a success with an empty list and no retry, while source-unreachable returns an error carrying a failure category and a retry flag."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Both faults come from conflating an access failure with a genuine empty result. When the source was never reached the answer is still outstanding, so a retry or a substitution is warranted; when the query executed and matched nothing, that emptiness is the answer and repeating it will always cost time for the same outcome. Two distinct response shapes make the difference machine-readable. A global retry budget only caps the wasted effort and leaves the outage still being read as an answer. Reporting every empty result as an error inverts the problem, turning valid emptiness into an endless retry candidate. Pushing retries into subagents is sound practice for transient errors, but on its own it never tells the coordinator which kind of nothing it received.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 14
+      }
+    ],
+    "id": "cca-f:0093"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.3",
+    "question": "You are specifying the failure protocol for a coordinator that fans work out to six subagents, each calling external APIs that fail intermittently. Which arrangement gives the coordinator the best chance of recovering without discarding completed work?",
+    "options": [
+      "Subagents forward every failure upward the moment it occurs, and the coordinator owns all retry and backoff logic, so that recovery policy lives in exactly one place and no subagent can quietly mask a problem by handling it alone.",
+      "Subagents recover from transient failures locally with bounded retries, propagate only what they cannot settle - carrying the attempt and any partial results - and the synthesis records which topic areas ended up thinly covered.",
+      "Subagents retry every class of failure locally until it clears, so that the coordinator only ever receives finished work and needs no failure-handling branch of its own at all.",
+      "The coordinator abandons the run as soon as any subagent reports an unrecovered failure, then repeats the whole pipeline from the start on freshly prepared inputs."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Local recovery first, structured propagation second, honest coverage notes third. Subagents absorb their own transient trouble so the coordinator's decision surface holds only failures that need a higher-level choice, and whatever is propagated carries the attempt and any partial results with it. Coverage annotations then tell the consumer which sections are well supported and which are short because a source was unavailable. Centralising all retries in the coordinator forces it to model every subagent's transient behaviour. Retrying every class until it clears cannot work, because permission denials and malformed queries never clear without a change of authorisation or input. Abandoning and restarting the run is the disproportionate response that discards completed work and offers no recovery path.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 9
+      },
+      {
+        "set": "workbook",
+        "page": 15
+      }
+    ],
+    "id": "cca-f:0094"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.4",
+    "question": "Ninety minutes into exploring an unfamiliar repository, an agent that earlier quoted SettlementWorker at src/billing/settlement.py line 88 now answers a question about the same class with 'it most likely follows the usual worker pattern'. Which response addresses the underlying cause?",
+    "options": [
+      "Move the session to a model with a much larger context window, so that the earlier file contents are no longer displaced by later output.",
+      "Start a fresh session and work through the same questions again, since the current conversation has become unreliable and a clean window will produce specific answers once more.",
+      "Wait until the session actually reaches its context limit and then compact it, so that no findings are compressed prematurely.",
+      "Have the agent record each discovery - symbol, file and line, one line on behaviour - in a notes file on disk, and read that file before answering later questions."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "The drift from specific citations to generic pattern talk is context degradation, and the primary mitigation is persisting findings to a file the agent rereads, which keeps the specifics outside the conversation entirely. A larger window is the classic misdiagnosis: nothing has run out of space, and a bigger window simply accumulates more verbose output around the same buried details. Restarting without first persisting state throws away everything learned so far, which is why notes and state files are written before any restart. Deferring compaction until the limit is reached also misses the point - it is recommended proactively during long sessions to protect the quality of the context, not merely to reclaim room at the last moment.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 11
+      },
+      {
+        "set": "workbook",
+        "page": 17
+      }
+    ],
+    "id": "cca-f:0095"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.4",
+    "question": "During a multi-phase repository investigation the main agent's history is filling with search output and whole-file dumps. It begins delegating each verbose discovery task to a subagent that reports back a short summary. What is the primary reliability benefit of that arrangement?",
+    "options": [
+      "The bulky discovery output stays inside each subagent's own context, so the main session carries only the condensed conclusions.",
+      "The discovery tasks proceed at the same time, so the investigation finishes before specifics have a chance to fade from the main session.",
+      "The main agent's history is compacted automatically each time a subagent returns, so stale discovery output is cleared as the investigation proceeds.",
+      "Subagent findings are persisted to disk as a matter of course, so a crash partway through the investigation costs nothing."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Isolation is the point. Each subagent explores as verbosely as it needs to inside its own context and hands back a structured summary, leaving the main agent's window clean for high-level coordination. Running things concurrently is the obvious reading and it is explicitly identified as the wrong emphasis: speed is a side benefit, not the reliability mechanism. No compaction fires by itself when a subagent reports back: /compact is a command run deliberately, and the advice is to use it proactively during long sessions rather than to expect it to happen automatically. Crash resilience is real but separate and deliberate - it comes from exporting a state file at phase boundaries listing what was explored, what was found, the current phase and next steps, and open questions, not from delegation on its own.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 12
+      },
+      {
+        "set": "workbook",
+        "page": 17
+      }
+    ],
+    "id": "cca-f:0096"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.5",
+    "question": "An invoice-extraction pipeline reports 96% accuracy across a validation run, and on that basis the team switches off human review for every high-confidence extraction. Two months later a client reports systematic date errors on photographed delivery notes, which had made up 3% of the validation run. What should have been done before automating?",
+    "options": [
+      "Accuracy should have been broken out per document type and per field, with automation withheld from every segment sitting below target.",
+      "The confidence cut-off for automation should have been set considerably higher, so that only the very strongest extractions bypassed review.",
+      "The validation run should have been enlarged as a whole, so that the headline accuracy figure carried a tighter margin of error.",
+      "A second extraction pass should have been added, with any disagreement between the two passes routed to a reviewer as a cheap substitute for wider manual checking."
+    ],
+    "correctAnswers": [
+      0
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "beginner",
+    "explanation": "A headline figure is volume-weighted, so a dominant well-handled document type can hold the average high while a small awkward segment fails badly - and those small segments are often where an error costs most. The rule is to measure each document type and each field separately before any automation decision is taken. Raising the confidence cut-off does not help, because the scores were never checked against measured accuracy on this segment in the first place. Enlarging the run overall improves precision on the aggregate but can still leave too few examples of the minority type to measure it at all; sample size per segment is what matters. A second pass is a plausible engineering addition, but two passes sharing the same weakness can agree and still be wrong.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 14
+      },
+      {
+        "set": "workbook",
+        "page": 20
+      }
+    ],
+    "id": "cca-f:0097"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.5",
+    "question": "Your reviewers have capacity to inspect roughly 8% of daily extraction volume. Field-level confidence scores have already been mapped against measured accuracy using a labelled set. How should that capacity be allocated?",
+    "options": [
+      "Distribute the reviews evenly across the day's documents, so that every document type receives proportional scrutiny and no segment is neglected.",
+      "Fill the queue with the lowest-confidence fields only, reordered as work arrives, since the automated high-confidence stream was already validated once and reviewing it again would duplicate that effort.",
+      "Spend most of the capacity on the items carrying the most uncertainty, in a queue that reorders itself, and reserve a small random slice for high-confidence extractions drawn from every segment.",
+      "Review documents in arrival order until the budget is exhausted, which keeps turnaround predictable and prevents any submission being starved."
+    ],
+    "correctAnswers": [
+      2
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "advanced",
+    "explanation": "Two rules combine here. Scarce review capacity goes to the items most likely to be wrong - low calibrated confidence, ambiguous or contradictory sources, historically weak document types - in a queue reordered as work arrives rather than fixed in advance. Separately, a small stratified random sample of high-confidence automated output is the only way a newly emerging error pattern in that stream is ever caught. Spreading capacity evenly burns reviewer time on work the model handles well. Reviewing only the weakest items leaves the automated stream unmonitored until a customer notices. Arrival order is fair but blind to risk, and predictability is not what reviewer capacity is there to buy.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 16
+      },
+      {
+        "set": "workbook",
+        "page": 22
+      }
+    ],
+    "id": "cca-f:0098"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.6",
+    "question": "In a research pipeline, subagents record each finding with a document title, a URL, a supporting excerpt and a publication date. The report emerging from the synthesis step nonetheless states only that 'adoption has risen sharply', with no figure, source or date. Which change fixes the problem at the point where the attribution is lost?",
+    "options": [
+      "Append a bibliography of every document the subagents opened to the end of the finished report, so that a reader who doubts a statement has the full source list to work from.",
+      "Require the synthesis step to carry each finding's source fields through unchanged, and to make every statement in its output traceable to one of them.",
+      "Ask the report-generation step to find citations for the claims that the synthesis has already produced, since that is the stage where the reader-facing text is assembled.",
+      "Instruct the synthesis step to produce a substantially longer report, so that reduced compression pressure lets figures and source details survive the rewrite."
+    ],
+    "correctAnswers": [
+      1
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Synthesis is where attribution most often dies, because combining findings means compressing and paraphrasing them, and a citation is the first casualty unless preserving it is an explicit obligation. Constraining that step to keep the source fields intact and to make every output statement traceable fixes the leak where it occurs. A closing bibliography lists what was consulted but ties no individual claim to any particular document. Asking the report step to add citations afterwards is too late: the mappings were already discarded upstream, so anything reattached there is guesswork. Length is not the mechanism either - a longer paraphrase without preserved mappings is still untraceable, since provenance has to be a property of the data rather than a habit of the prose.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 17
+      },
+      {
+        "set": "workbook",
+        "page": 24
+      }
+    ],
+    "id": "cca-f:0099"
+  },
+  {
+    "examId": "cca-f",
+    "domain": "context-management",
+    "taskStatement": "5.6",
+    "question": "Two credible trade bodies publish growth figures for the same market: one comes from a 2024 report covering the previous calendar year, the other from a 2026 report covering a later period, and the two numbers differ substantially. An analysis agent flags a data-quality contradiction and discards the lower figure. What should it have done?",
+    "options": [
+      "Kept the figure from the newer publication and marked the older one as superseded, on the grounds that the more recent measurement is the one a reader needs.",
+      "Reported the midpoint of the two figures, listing both publications as its sources, so that neither trade body's estimate was favoured over the other.",
+      "Deferred to the body with the wider industry coverage and recorded that organisation's figure as the finding, since broader sampling should give the more dependable number.",
+      "Recorded both figures with their sources, publication dates and coverage notes, and left the reconciling judgement to whoever consumes the analysis."
+    ],
+    "correctAnswers": [
+      3
+    ],
+    "isMultipleChoice": false,
+    "difficulty": "intermediate",
+    "explanation": "Differing publication and collection dates usually explain differing numbers, so what looks like a contradiction here is more plausibly change over time. The analysis step is meant to finish its work with the disagreement intact and annotated, because settling it is a decision for the coordinating layer or the eventual reader, either of whom can weigh the reporting periods and methods involved. Preferring the newer source, averaging the values, and deferring to the more prominent publisher are the three named forms of the same error: each collapses two attributed data points into one unattributed number and presents a certainty the evidence does not support. Dropping a figure outright is worse still, since it hides both the disagreement and the trend it may represent.",
+    "sources": [
+      {
+        "set": "cert-guide",
+        "page": 18
+      },
+      {
+        "set": "workbook",
+        "page": 25
+      }
+    ],
+    "id": "cca-f:0100"
+  }
+]

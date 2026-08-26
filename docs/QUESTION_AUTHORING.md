@@ -1,7 +1,8 @@
 # Question Authoring Pipeline — CCA-F
 
 How the Claude Certified Architect — Foundations question pool gets built from
-`sources/claude-exam/`. This is a **plan**, not yet an implementation.
+`sources/claude-exam/`. **Implemented** — see the run log at the bottom for what
+the first pass actually produced.
 
 ## Why this document exists
 
@@ -211,3 +212,54 @@ curation.
 | 5–6 emit + wire up | ~half a day |
 
 The bottleneck is human review, and it isn't compressible without lowering the bar.
+
+---
+
+## Run log — first pass (2026-08-27)
+
+Stages 0-5 ran end to end. Tooling: `scripts/authoring/extract.py` (stage 0),
+a 10-agent fan-out (5 authors + 5 adversarial verifiers, one pair per domain),
+then `scripts/authoring/merge.py` (stages 3 and 5).
+
+| | Result |
+|---|---|
+| Authored | 100 (27 / 18 / 20 / 20 / 15 — exactly the blueprint weights) |
+| Kept by verify pass | 100, with **68 corrected** |
+| Rejected by verify pass | 0 |
+| Rejected by the independent merge gate | 2, both recovered by rewording |
+| Shipped | **100**, ids `cca-f:0001`-`cca-f:0100` |
+| Task statements covered | 30 / 30 |
+| Difficulty | 27 beginner / 52 intermediate / 21 advanced |
+| Correct-answer position | 27 / 26 / 25 / 22 across indices 0-3 |
+
+What the adversarial pass actually caught — the reason it is worth running:
+
+- **A systematic length tell.** The correct option was the longest in 10 of 17
+  domain-2 items and 15 of 18 domain-4 items, against a chance expectation of
+  ~4. A candidate could have scored well by always picking the longest option.
+- **Meta-language leaking into explanations** — "the trap the sources call out",
+  "the distractor the exam guide names outright". Unresolvable for a student who
+  cannot see the sources.
+- **Positional references in explanations** ("the third option describes...")
+  which any later option reshuffle would silently falsify.
+- **Near-duplicates** — two domain-1 items resolved to the same answer with the
+  same refund scenario.
+- **Defensible distractors** — a "select all that apply" item where an unlisted
+  option was arguably also correct.
+- **Source contradictions**, handled rather than tested: the sources disagree on
+  whether subagents may spawn subagents, on pre-batch sample size, and on batch
+  SLA cadence phrasing. Questions were authored so the disputed fact never
+  decides the answer.
+
+**The independent gate earned its place.** Every verifier reported zero 8-gram
+overlap; `merge.py` found two genuine ones (`into per file passes plus a cross
+file`, `few shot examples to the system prompt showing`). Self-reported checks
+are not evidence — re-run the gates over the artefact.
+
+Still outstanding: **human review**. The pipeline's own plan calls for it and it
+has not happened. 0 rejections across 100 machine-authored questions is a result
+to be suspicious of, not to trust.
+
+Also flagged by the agents: the `labs` and `nuggets` source sets substantially
+duplicate each other (same seven-nugget structure), so effective source
+diversity is three sets, not four.
