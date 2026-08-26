@@ -1,5 +1,6 @@
 # build output
 dist/
+build/
 
 # generated types
 .astro/
@@ -30,6 +31,9 @@ pnpm-debug.log*
 
 # temporary data files (already merged into questions.js)
 data*.js
+
+# licensed third-party exam source material (local only, never commit)
+sources/
 
 # jetbrains setting folder
 .idea/
