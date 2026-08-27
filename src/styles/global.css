@@ -11,12 +11,37 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
   body {
     @apply font-body text-gray-900 bg-background;
+    -webkit-tap-highlight-color: transparent;
+    /* Safe area for notched phones */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    overscroll-behavior-y: contain;
   }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
+  }
+
+  /* Ensure minimum touch target size (48x48px per WCAG) */
+  button, a, select, input[type="checkbox"], input[type="radio"] {
+    min-height: 44px;
+  }
+
+  select {
+    @apply text-base; /* Prevent iOS zoom on focus */
+  }
+
+  input, textarea {
+    font-size: 16px; /* Prevent iOS zoom on focus */
   }
 }
 
@@ -35,6 +60,7 @@
   
   .quiz-option {
     @apply bg-white border-2 border-gray-200 rounded-lg p-4 cursor-pointer hover:border-accent transition-all duration-200;
+    min-height: 52px;
   }
   
   .quiz-option.selected {
@@ -67,5 +93,38 @@
   
   .quiz-option.incorrect:disabled {
     @apply border-red-500 bg-red-50;
+  }
+
+  /* Mobile-first sticky quiz navigation */
+  .quiz-nav-sticky {
+    @apply sticky bottom-0 bg-white border-t border-gray-200 p-4 -mx-6 -mb-6 mt-6 rounded-b-lg;
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+
+  /* Smooth mobile menu */
+  .mobile-menu-enter {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: max-height 0.25s ease-out, opacity 0.2s ease-out;
+  }
+
+  .mobile-menu-open {
+    max-height: 320px;
+    opacity: 1;
+  }
+
+  /* Horizontal scroll container for filters */
+  .filter-scroll {
+    @apply flex gap-2 overflow-x-auto pb-2;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .filter-scroll::-webkit-scrollbar {
+    display: none;
+  }
+  .filter-scroll > * {
+    @apply flex-shrink-0;
   }
 }

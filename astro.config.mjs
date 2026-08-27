@@ -16,16 +16,32 @@ if (!process.env.VERCEL) {
 // Check if we're building for production (Vercel)
 const isProduction = process.env.NODE_ENV === 'production' || process.env.VERCEL;
 
+// Check if we're building for mobile (Capacitor)
+const isMobile = process.env.BUILD_TARGET === 'mobile';
+
 // Enable Sanity Studio only when explicitly requested
 const enableStudio = process.env.ENABLE_SANITY_STUDIO === 'true';
-console.log('Studio enabled:', enableStudio); // Debug log
+console.log('Studio enabled:', enableStudio);
+console.log('Build target:', isMobile ? 'mobile (static)' : 'web (server)');
 
 // https://astro.build/config
 export default defineConfig({
-  output: 'server',
-  // Only use adapter for production builds
-  adapter: isProduction ? vercel({
-    functionPerRoute: false,
+  output: isMobile ? 'static' : 'server',
+  // Legacy single-exam URLs, from before routes were exam-scoped. Kept so shared
+  // links and the installed PWA keep working. Must match DEFAULT_EXAM_ID in
+  // src/lib/exams/index.ts.
+  redirects: {
+    '/quiz': '/cca-f/quiz',
+    '/catalog': '/cca-f/catalog',
+    '/final-exam': '/cca-f/final-exam',
+    '/submit': '/cca-f/submit',
+  },
+  // For mobile: output quiz.html (not quiz/index.html) so Capacitor WebView resolves correctly
+  ...(isMobile ? { build: { format: 'file' }, trailingSlash: 'never' } : {}),
+  // Only use adapter for production web builds
+  adapter: (!isMobile && isProduction) ? vercel({
+    // functionPerRoute was removed in @astrojs/vercel v8 — it was silently
+    // ignored at runtime and is the repo's only tsc error.
     maxDuration: 60,
     webAnalytics: {
       enabled: true

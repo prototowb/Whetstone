@@ -1,0 +1,35 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+import QACatalog from '../../components/QACatalog.vue';
+import { getCategories } from '../../lib/content';
+import { examPaths, getExam } from '../../lib/exams';
+
+export const getStaticPaths = examPaths;
+
+const { examId } = Astro.props;
+const exam = getExam(examId);
+// Categories server-side; questions are loaded lazily on the client.
+const categories = await getCategories(examId);
+---
+
+<Layout title={`Q&A Catalog — ${exam.code} — Whetstone`}>
+  <div class="py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-heading font-bold text-gray-900 mb-4">
+          Q&A Catalog
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+          Browse and study individual Q&A pairs from the {exam.name} exam.
+          Each question includes a detailed explanation of the concepts.
+        </p>
+      </div>
+      
+      <QACatalog 
+        client:load 
+        categories={categories}
+      />
+    </div>
+  </div>
+</Layout>

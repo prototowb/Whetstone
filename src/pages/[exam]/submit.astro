@@ -1,0 +1,32 @@
+---
+export const prerender = true;
+import Layout from '../../layouts/Layout.astro';
+import QuestionSubmission from '../../components/QuestionSubmission.vue';
+import { getCategories } from '../../lib/content';
+import { examPaths, getExam } from '../../lib/exams';
+
+export const getStaticPaths = examPaths;
+
+const { examId } = Astro.props;
+const exam = getExam(examId);
+
+const categories = await getCategories(examId);
+---
+
+<Layout title={`Submit a Question — ${exam.code} — Whetstone`}>
+  <div class="py-12">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12">
+        <h1 class="text-3xl md:text-4xl font-heading font-bold text-gray-900 mb-4">
+          Submit a Question
+        </h1>
+        <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+          Contribute to the community by submitting your own quiz questions. Our team will review and add approved questions to the catalog.
+        </p>
+      </div>
+
+      <QuestionSubmission client:load categories={categories} />
+    </div>
+  </div>
+</Layout>
+

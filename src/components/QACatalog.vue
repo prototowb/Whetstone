@@ -1,39 +1,39 @@
 <template>
   <div>
     <!-- Category Filter -->
-    <div class="mb-8">
-      <div class="flex flex-wrap gap-4 justify-center">
+    <div class="mb-6 sm:mb-8 -mx-4 px-4 sm:mx-0 sm:px-0">
+      <div class="filter-scroll justify-start sm:justify-center sm:flex-wrap">
+        <button
+          @click="selectedCategory = null"
+          :class="[
+            'px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 whitespace-nowrap',
+            selectedCategory === null
+              ? 'bg-primary text-white'
+              : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+          ]"
+        >
+          All
+        </button>
         <button
           v-for="category in props.categories"
           :key="category._id"
           @click="selectedCategory = category._id"
           :class="[
-            'px-4 py-2 rounded-lg font-medium transition-colors duration-200',
+            'px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-200 whitespace-nowrap',
             selectedCategory === category._id
               ? 'bg-primary text-white'
               : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
           ]"
         >
           {{ category.name }}
-          <span class="ml-2 text-sm opacity-75">({{ category.questionCount }})</span>
-        </button>
-        <button
-          @click="selectedCategory = null"
-          :class="[
-            'px-4 py-2 rounded-lg font-medium transition-colors duration-200',
-            selectedCategory === null
-              ? 'bg-primary text-white'
-              : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
-          ]"
-        >
-          All Questions
+          <span class="ml-1 opacity-75">({{ category.questionCount }})</span>
         </button>
       </div>
     </div>
 
-    <!-- Search -->
-    <div class="mb-8">
-      <div class="max-w-md mx-auto">
+    <!-- Search & Pool Filter -->
+    <div class="mb-6 sm:mb-8">
+      <div class="max-w-3xl mx-auto flex flex-col gap-3 sm:grid sm:grid-cols-2 sm:gap-4">
         <div class="relative">
           <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -44,22 +44,32 @@
             v-model="searchQuery"
             type="text"
             placeholder="Search questions..."
-            class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-primary focus:border-primary"
+            class="block w-full pl-10 pr-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-2 focus:ring-primary focus:border-primary text-base"
           />
+        </div>
+        <div>
+          <select
+            v-model="selectedPool"
+            class="block w-full px-3 py-2.5 border border-gray-300 rounded-lg leading-5 bg-white focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-base"
+          >
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
         </div>
       </div>
     </div>
 
     <!-- Questions Grid -->
-    <div class="grid gap-6">
+    <div class="grid gap-4 sm:gap-6">
       <div
         v-for="question in filteredQuestions"
         :key="question._id"
-        class="card"
+        class="card !p-4 sm:!p-6"
       >
-        <div class="flex justify-between items-start mb-4">
+        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
           <div>
-            <h3 class="text-lg font-heading font-semibold text-gray-900 mb-2">
+            <h3 class="text-base sm:text-lg font-heading font-semibold text-gray-900 mb-1.5 leading-snug">
               {{ question.title }}
               <span v-if="question.isMultipleChoice" class="ml-2 text-sm text-blue-600 font-normal">
                 (Multiple Answers)
@@ -120,8 +130,6 @@
         </div>
 
         <div class="mb-4">
-          <p class="text-gray-700 mb-4">{{ question.question }}</p>
-          
           <div class="space-y-2">
             <div
               v-for="(option, index) in question.options"
@@ -154,6 +162,22 @@
             {{ tag }}
           </span>
         </div>
+
+        <div v-if="question.references && question.references.length > 0" class="mt-3">
+          <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Further reading</h4>
+          <ul class="space-y-1">
+            <li v-for="ref in question.references" :key="ref.text" class="text-sm">
+              <a
+                v-if="ref.url"
+                :href="ref.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary hover:underline break-words"
+              >{{ ref.text }}</a>
+              <span v-else class="text-gray-600">{{ ref.text }}</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- No Results -->
@@ -179,6 +203,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue';
 import type { Question, Category } from '../lib/sanity';
+import { fetchQuestions as fetchQuestionsApi, submitVote } from '../lib/data';
 
 // Props from parent component
 interface Props {
@@ -188,6 +213,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const selectedCategory = ref<string | null>(null);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
 const searchQuery = ref('');
 const questions = ref<Question[]>([]);
 const offset = ref(0);
@@ -199,7 +225,7 @@ const sessionId = ref<string>('');
 
 function loadStoredVotes() {
   try {
-    const raw = localStorage.getItem('aemace.votes');
+    const raw = localStorage.getItem('whetstone:votes');
     userVotes.value = raw ? JSON.parse(raw) : {};
   } catch {
     userVotes.value = {};
@@ -208,16 +234,16 @@ function loadStoredVotes() {
 
 function persistVotes() {
   try {
-    localStorage.setItem('aemace.votes', JSON.stringify(userVotes.value));
+    localStorage.setItem('whetstone:votes', JSON.stringify(userVotes.value));
   } catch {}
 }
 
 function getOrCreateSessionId(): string {
   try {
-    const stored = localStorage.getItem('aemace.sessionId');
+    const stored = localStorage.getItem('whetstone:sessionId');
     if (stored) return stored;
     const sid = (globalThis as any).crypto?.randomUUID?.() || `sess_${Math.random().toString(36).slice(2)}${Date.now()}`;
-    localStorage.setItem('aemace.sessionId', sid);
+    localStorage.setItem('whetstone:sessionId', sid);
     return sid;
   } catch {
     return `sess_${Date.now()}`;
@@ -239,12 +265,7 @@ async function onVoteClick(question: Question, targetValue: 1 | -1) {
   persistVotes();
 
   try {
-    const res = await fetch('/api/submit-vote', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ questionId: question._id, value: next, sessionId: sessionId.value })
-    });
-    if (!res.ok) throw new Error('Vote failed');
+    await submitVote(question._id, next, sessionId.value);
   } catch {
     // Revert on failure
     applyVoteLocally(question, next, current);
@@ -275,6 +296,13 @@ const filteredQuestions = computed(() => {
   if (selectedCategory.value) {
     filtered = filtered.filter(q => q.category._id === selectedCategory.value);
   }
+
+  if (selectedPool.value === 'with-explanation') {
+    filtered = filtered.filter(q => Boolean(q.explanation && q.explanation.trim()));
+  }
+  if (selectedPool.value === 'without-explanation') {
+    filtered = filtered.filter(q => !q.explanation || !q.explanation.trim());
+  }
   
   if (searchQuery.value.trim()) {
     const query = searchQuery.value.toLowerCase();
@@ -288,37 +316,37 @@ const filteredQuestions = computed(() => {
   return filtered;
 });
 
-async function fetchQuestions(reset = false) {
+async function fetchQuestionsPage(reset = false) {
   if (isLoading.value) return;
   isLoading.value = true;
   try {
-    const params = new URLSearchParams();
-    params.set('offset', String(reset ? 0 : offset.value));
-    params.set('limit', String(limit));
-    if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
-    if (searchQuery.value.trim()) params.set('search', searchQuery.value.trim());
-    const res = await fetch(`/api/questions?${params.toString()}`);
-    const data = await res.json();
+    const data = await fetchQuestionsApi({
+      offset: reset ? 0 : offset.value,
+      limit,
+      categoryId: selectedCategory.value || undefined,
+      search: searchQuery.value.trim() || undefined,
+      pool: selectedPool.value,
+    });
     if (reset) questions.value = [];
     questions.value = [...questions.value, ...data.items];
     offset.value = (reset ? 0 : offset.value) + data.items.length;
-    hasMore.value = Boolean(data.hasMore);
+    hasMore.value = data.hasMore;
   } finally {
     isLoading.value = false;
   }
 }
 
 function loadMore() {
-  fetchQuestions(false);
+  fetchQuestionsPage(false);
 }
 
-watch([selectedCategory, searchQuery], () => {
+watch([selectedCategory, searchQuery, selectedPool], () => {
   offset.value = 0;
   hasMore.value = true;
-  fetchQuestions(true);
+  fetchQuestionsPage(true);
 });
 
 onMounted(() => {
-  fetchQuestions(true);
+  fetchQuestionsPage(true);
 });
 </script>

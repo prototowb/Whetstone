@@ -14,6 +14,15 @@
           </select>
         </div>
 
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-3">Question Pool</label>
+          <select v-model="selectedPool" class="block w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-primary focus:border-primary">
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
+        </div>
+
         <button @click="start" :disabled="loading" class="btn-primary disabled:opacity-50 disabled:cursor-not-allowed">
           <span v-if="loading">Preparing...</span>
           <span v-else>Start Final Exam</span>
@@ -22,13 +31,13 @@
     </div>
 
     <!-- Exam Interface -->
-    <div v-else-if="!isComplete" class="max-w-3xl mx-auto">
-      <div class="mb-8">
-        <div class="flex justify-between text-sm text-gray-600 mb-2">
-          <span>Question {{ index + 1 }} of {{ questions.length }}</span>
-          <div class="flex items-center gap-4">
-            <span>{{ Math.round(((index + 1) / questions.length) * 100) }}% Complete</span>
-            <span :class="remainingSeconds <= 300 ? 'text-red-600 font-semibold' : 'text-gray-800'">⏱️ {{ formattedTimeLeft }}</span>
+    <div v-else-if="!isComplete" class="max-w-3xl mx-auto px-1 sm:px-0">
+      <div class="mb-4 sm:mb-8">
+        <div class="flex flex-col sm:flex-row sm:justify-between text-xs sm:text-sm text-gray-600 mb-2 gap-1">
+          <span class="font-medium">Question {{ index + 1 }}/{{ questions.length }}</span>
+          <div class="flex items-center gap-3">
+            <span>{{ Math.round(((index + 1) / questions.length) * 100) }}%</span>
+            <span :class="['font-semibold', remainingSeconds <= 300 ? 'text-red-600' : 'text-gray-800']">⏱️ {{ formattedTimeLeft }}</span>
           </div>
         </div>
         <div class="w-full bg-gray-200 rounded-full h-2">
@@ -36,19 +45,18 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="mb-6">
-          <div class="flex justify-between items-start mb-4">
-            <h2 class="text-xl font-heading font-semibold text-gray-900">
+      <div class="card !p-4 sm:!p-6">
+        <div class="mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
+            <h2 class="text-lg sm:text-xl font-heading font-semibold text-gray-900 leading-snug">
               {{ current.title }}
               <span v-if="current.isMultipleChoice" class="ml-2 text-sm text-blue-600 font-normal">(Select Multiple)</span>
             </h2>
             <span :class="['inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium', current.difficulty === 'beginner' ? 'bg-green-100 text-green-800' : current.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' : 'bg-red-100 text-red-800']">{{ current.difficulty }}</span>
           </div>
-          <p class="text-gray-700 text-lg">{{ current.question }}</p>
         </div>
 
-        <div class="space-y-3 mb-6">
+        <div class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
           <button
             v-for="(option, i) in current.options"
             :key="i"
@@ -74,12 +82,12 @@
           </button>
         </div>
 
-        <div class="flex justify-between">
-          <button v-if="index > 0" @click="prev" class="px-4 py-2 text-gray-600 hover:text-gray-900">← Previous</button>
-          <div></div>
-          <button v-if="!answered && selected.length > 0" @click="submit" class="btn-primary mr-4">Submit Answer</button>
-          <button v-if="answered" @click="next" class="btn-primary">
-            <span v-if="index < questions.length - 1">Next Question →</span>
+        <div class="quiz-nav-sticky flex items-center justify-between gap-2">
+          <button v-if="index > 0" @click="prev" class="px-3 py-2.5 text-gray-600 hover:text-gray-900 active:text-gray-900 text-sm sm:text-base font-medium">← Back</button>
+          <div v-else></div>
+          <button v-if="!answered && selected.length > 0" @click="submit" class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0">Submit Answer</button>
+          <button v-if="answered" @click="next" class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0">
+            <span v-if="index < questions.length - 1">Next →</span>
             <span v-else>Finish Exam</span>
           </button>
         </div>
@@ -104,11 +112,14 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue';
 import type { Question } from '../lib/sanity';
+import { generateExam } from '../lib/data';
+import { recordAttempts, type QuestionAttempt } from '../lib/progress';
 
 const isStarted = ref(false);
 const isComplete = ref(false);
 const loading = ref(false);
 const size = ref(20);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
 const questions = ref<Question[]>([]);
 const index = ref(0);
 const selected = ref<number[]>([]);
@@ -139,24 +150,10 @@ const formattedTimeLeft = computed(() => {
 async function start() {
   loading.value = true;
   try {
-    let res = await fetch('/api/generate-final-exam');
-    if (res.status === 404) {
-      await fetch('/api/generate-final-exam', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ size: Number(size.value), minVotes: 0, minRatio: 0, balanced: true })
-      });
-      res = await fetch('/api/generate-final-exam');
-    }
-    if (!res.ok) {
-      // Redirect to 404 page if no paper exists yet
-      window.location.href = '/404';
-      return;
-    }
-    const paper = await res.json();
+    const paper = await generateExam({ size: Number(size.value), pool: selectedPool.value });
     const items = Array.isArray(paper?.questions) ? paper.questions : [];
     if (items.length === 0) {
-      window.location.href = '/404';
+      window.location.href = '/404.html';
       return;
     }
     questions.value = items.slice(0, Number(size.value));
@@ -177,7 +174,7 @@ async function start() {
       }
     }, 1000) as unknown as number;
   } catch {
-    window.location.href = '/404';
+    window.location.href = '/404.html';
   } finally {
     loading.value = false;
   }
@@ -205,6 +202,20 @@ function next() {
     selected.value = [];
     answered.value = false;
   } else {
+    // Record all attempts to progress tracker
+    const attempts: QuestionAttempt[] = questions.value.map((q, i) => {
+      const ua = userAnswers.value[i] ?? [];
+      const cs = new Set(q.correctAnswers);
+      const us = new Set(ua);
+      return {
+        questionId: q._id,
+        selectedAnswers: ua,
+        correct: cs.size === us.size && [...cs].every(x => us.has(x)),
+        timestamp: new Date().toISOString(),
+        source: 'final-exam' as const,
+      };
+    });
+    recordAttempts(attempts);
     isComplete.value = true;
   }
 }

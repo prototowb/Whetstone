@@ -1,5 +1,7 @@
 # build output
-# dist/
+dist/
+build/
+
 # generated types
 .astro/
 
@@ -27,6 +29,26 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# temporary data files (already merged into questions.js)
+data*.js
+
+# licensed third-party exam source material (local only, never commit)
+sources/
+
 # jetbrains setting folder
 .idea/
 .vercel
+
+# Capacitor native projects (generated)
+android/
+ios/
+
+# Capacitor build artifacts
+capacitor-cordova-android-plugins/
+capacitor-cordova-ios-plugins/
+*.apk
+*.aab
+*.ipa
+
+# stale dev server log
+dev.log

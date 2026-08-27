@@ -1,7 +1,7 @@
-# Deployment Guide for AEM Ace
+# Deployment Guide for Whetstone
 
 ## Overview
-This guide covers deploying the AEM Ace application to Vercel with proper configuration for Sanity Studio, environment variables, and SSR functionality.
+This guide covers deploying the Whetstone application to Vercel with proper configuration for Sanity Studio, environment variables, and SSR functionality.
 
 ## Prerequisites
 - GitHub repository with the project code

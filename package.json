@@ -1,18 +1,30 @@
 {
-  "name": "aem-ace",
+  "name": "whetstone",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "build:mobile": "BUILD_TARGET=mobile astro build",
+    "cap:sync": "npx cap sync android",
+    "cap:open": "npx cap open android",
+    "mobile": "npm run build:mobile && npm run cap:sync",
+    "mobile:open": "npm run mobile && npm run cap:open",
+    "apk": "npm run mobile && cd android && ./gradlew assembleDebug",
+    "apk:path": "echo android/app/build/outputs/apk/debug/app-debug.apk",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@astrojs/react": "^4.3.0",
     "@astrojs/tailwind": "^6.0.2",
     "@astrojs/vercel": "^8.2.5",
     "@astrojs/vue": "^5.1.0",
+    "@capacitor/android": "^8.3.0",
+    "@capacitor/cli": "^8.3.0",
+    "@capacitor/core": "^8.3.0",
     "@fontsource/inter": "^5.2.6",
     "@fontsource/space-grotesk": "^5.2.8",
     "@sanity/astro": "^3.2.10",
@@ -41,6 +53,7 @@
     "vue": "^3.5.18"
   },
   "devDependencies": {
-    "dotenv": "^17.2.1"
+    "dotenv": "^17.2.1",
+    "vitest": "^4.1.11"
   }
 }

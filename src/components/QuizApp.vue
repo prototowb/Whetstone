@@ -7,7 +7,29 @@
           Choose Your Quiz Settings
         </h2>
         
-        
+        <!-- Quiz Mode -->
+        <div class="mb-6">
+          <label class="block text-sm font-medium text-gray-700 mb-3">
+            Quiz Mode
+          </label>
+          <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+            <button
+              v-for="m in quizModes"
+              :key="m.value"
+              @click="selectedMode = m.value"
+              :class="[
+                'px-3 py-2.5 rounded-lg text-sm font-medium border-2 transition-colors',
+                selectedMode === m.value
+                  ? 'border-primary bg-primary/5 text-primary'
+                  : 'border-gray-200 text-gray-600 hover:border-gray-300'
+              ]"
+            >
+              <span class="block text-base mb-0.5">{{ m.icon }}</span>
+              {{ m.label }}
+              <span v-if="m.count !== null" class="block text-xs opacity-70">{{ m.count }} Qs</span>
+            </button>
+          </div>
+        </div>
 
         <!-- Category Selection -->
         <div class="mb-6">
@@ -61,6 +83,21 @@
           </select>
         </div>
 
+        <!-- Question Pool -->
+        <div class="mb-8">
+          <label class="block text-sm font-medium text-gray-700 mb-3">
+            Question Pool
+          </label>
+          <select
+            v-model="selectedPool"
+            class="block w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+          >
+            <option value="all">All Questions</option>
+            <option value="with-explanation">With Explanation</option>
+            <option value="without-explanation">Without Explanation</option>
+          </select>
+        </div>
+
         <button
           @click="startQuiz"
           :disabled="loading"
@@ -73,12 +110,12 @@
     </div>
 
     <!-- Quiz Interface -->
-    <div v-else-if="!isQuizComplete" class="max-w-3xl mx-auto">
+    <div v-else-if="!isQuizComplete" class="max-w-3xl mx-auto px-1 sm:px-0">
       <!-- Progress Bar -->
-      <div class="mb-8">
-        <div class="flex justify-between text-sm text-gray-600 mb-2">
-          <span>Question {{ currentQuestionIndex + 1 }} of {{ quizQuestions.length }}</span>
-          <span>{{ Math.round(((currentQuestionIndex + 1) / quizQuestions.length) * 100) }}% Complete</span>
+      <div class="mb-4 sm:mb-8">
+        <div class="flex justify-between text-xs sm:text-sm text-gray-600 mb-2">
+          <span class="font-medium">Question {{ currentQuestionIndex + 1 }}/{{ quizQuestions.length }}</span>
+          <span>{{ Math.round(((currentQuestionIndex + 1) / quizQuestions.length) * 100) }}%</span>
         </div>
         <div class="w-full bg-gray-200 rounded-full h-2">
           <div 
@@ -89,25 +126,22 @@
       </div>
 
       <!-- Current Question -->
-      <div class="card">
-                  <div class="mb-6">
-          <div class="flex justify-between items-start mb-4">
-            <h2 class="text-xl font-heading font-semibold text-gray-900">
+      <div class="card !p-4 sm:!p-6">
+        <div class="mb-4 sm:mb-6">
+          <div class="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2 mb-3">
+            <h2 class="text-lg sm:text-xl font-heading font-semibold text-gray-900 leading-snug">
               {{ currentQuestion.title }}
-              <span v-if="currentQuestion.isMultipleChoice" class="ml-2 text-sm text-blue-600 font-normal">
-                (Select Multiple)
-              </span>
             </h2>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-1.5 flex-shrink-0">
               <span
                 v-if="currentQuestion.isMultipleChoice"
-                class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
+                class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800"
               >
                 {{ currentQuestion.correctAnswers.length }} correct
               </span>
               <span
                 :class="[
-                  'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium',
+                  'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium',
                   currentQuestion.difficulty === 'beginner' ? 'bg-green-100 text-green-800' :
                   currentQuestion.difficulty === 'intermediate' ? 'bg-yellow-100 text-yellow-800' :
                   'bg-red-100 text-red-800'
@@ -117,14 +151,13 @@
               </span>
             </div>
           </div>
-          <p class="text-gray-700 text-lg">{{ currentQuestion.question }}</p>
-          <p v-if="currentQuestion.isMultipleChoice" class="text-sm text-blue-600 mt-2">
-            💡 This question has multiple correct answers. Select all that apply.
+          <p v-if="currentQuestion.isMultipleChoice" class="text-sm text-blue-600 mt-1">
+            💡 Select all correct answers.
           </p>
         </div>
 
         <!-- Answer Options -->
-        <div class="space-y-3 mb-6">
+        <div class="space-y-2 sm:space-y-3 mb-4 sm:mb-6">
           <button
             v-for="(option, index) in currentQuestion.options"
             :key="index"
@@ -182,29 +215,29 @@
         </div>
 
         <!-- Navigation -->
-        <div class="flex justify-between">
+        <div class="quiz-nav-sticky flex items-center justify-between gap-2">
           <button
             v-if="currentQuestionIndex > 0"
             @click="previousQuestion"
-            class="px-4 py-2 text-gray-600 hover:text-gray-900 transition-colors"
+            class="px-3 py-2.5 text-gray-600 hover:text-gray-900 active:text-gray-900 transition-colors text-sm sm:text-base font-medium"
           >
-            ← Previous
+            ← Back
           </button>
-          <div></div>
+          <div v-else></div>
           <button
             v-if="!isAnswered && selectedAnswers.length > 0"
             @click="submitAnswer"
-            class="btn-primary mr-4"
+            class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0"
           >
             Submit Answer
           </button>
           <button
             v-if="isAnswered"
             @click="nextQuestion"
-            class="btn-primary"
+            class="btn-primary !py-2.5 text-sm sm:text-base flex-shrink-0"
           >
             <span v-if="currentQuestionIndex < quizQuestions.length - 1">
-              Next Question →
+              Next →
             </span>
             <span v-else>
               Finish Quiz
@@ -256,7 +289,7 @@
         </div>
 
         <!-- Score Breakdown -->
-        <div class="grid md:grid-cols-3 gap-4 mb-8">
+        <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-6 sm:mb-8">
           <div class="bg-green-50 p-4 rounded-lg">
             <div class="text-2xl font-bold text-green-600">{{ correctAnswers }}</div>
             <div class="text-sm text-green-700">Correct</div>
@@ -273,6 +306,9 @@
 
         <!-- Actions -->
         <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button @click="startQuizFromMistakes" v-if="mistakeCount > 0" class="bg-red-500 text-white px-6 py-3 rounded-lg font-medium hover:bg-red-600 transition-colors">
+            Review {{ mistakeCount }} Mistakes
+          </button>
           <button @click="resetQuiz" class="btn-primary">
             Take Another Quiz
           </button>
@@ -286,8 +322,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import type { Question, Category } from '../lib/sanity';
+import { fetchQuestions as fetchQuestionsApi } from '../lib/data';
+import { recordAttempts, getLastIncorrectIds, getWeakestIds, getUnseenIds, loadProgress, type QuestionAttempt } from '../lib/progress';
 
 // Props from parent component
 interface Props {
@@ -312,11 +350,36 @@ const questionTimes = ref<number[]>([]);
 const selectedCategory = ref('');
 const selectedDifficulty = ref('');
 const numberOfQuestions = ref(10);
+const selectedPool = ref<'all' | 'with-explanation' | 'without-explanation'>('all');
+const selectedMode = ref<'random' | 'mistakes' | 'weakest' | 'unseen'>('random');
 
 // Data
 const quizQuestions = ref<Question[]>([]);
 const loading = ref(false);
-// final exam functionality removed; handled on a separate page
+
+// Progress-aware counts for quiz mode buttons
+const mistakeIds = ref<string[]>([]);
+const weakestIds = ref<string[]>([]);
+const unseenIds = ref<string[]>([]);
+
+const quizModes = computed(() => [
+  { value: 'random' as const, label: 'Random', icon: '🎲', count: null },
+  { value: 'mistakes' as const, label: 'Mistakes', icon: '❌', count: mistakeIds.value.length },
+  { value: 'weakest' as const, label: 'Weakest', icon: '📉', count: weakestIds.value.length },
+  { value: 'unseen' as const, label: 'Unseen', icon: '🆕', count: unseenIds.value.length },
+]);
+const mistakeCount = computed(() => mistakeIds.value.length);
+
+function refreshProgressCounts() {
+  mistakeIds.value = getLastIncorrectIds();
+  weakestIds.value = getWeakestIds(50);
+  // We need all question IDs — fetch them once
+  fetchQuestionsApi({ limit: 1000 }).then(d => {
+    unseenIds.value = getUnseenIds(d.items.map(q => q._id));
+  }).catch(() => {});
+}
+
+onMounted(refreshProgressCounts);
 
 // No sample data needed - using props
 
@@ -352,16 +415,14 @@ const startQuiz = async () => {
   if (props.questions && props.questions.length > 0) {
     pool = [...props.questions];
   } else {
-    // Fetch from API when not provided
+    // Fetch via data layer (works in both web and native)
     try {
-      const params = new URLSearchParams();
-      params.set('limit', '50');
-      if (selectedCategory.value) params.set('categoryId', selectedCategory.value);
-      const res = await fetch(`/api/questions?${params.toString()}`);
-      if (res.ok) {
-        const data = await res.json();
-        pool = Array.isArray(data?.items) ? data.items : [];
-      }
+      const data = await fetchQuestionsApi({
+        limit: 50,
+        categoryId: selectedCategory.value || undefined,
+        pool: selectedPool.value,
+      });
+      pool = data.items;
     } catch {
       // ignore and fall through with empty pool
     }
@@ -374,10 +435,32 @@ const startQuiz = async () => {
   if (selectedDifficulty.value) {
     pool = pool.filter(q => q.difficulty === selectedDifficulty.value);
   }
+  if (selectedPool.value === 'with-explanation') {
+    pool = pool.filter(q => Boolean(q.explanation && q.explanation.trim()));
+  }
+  if (selectedPool.value === 'without-explanation') {
+    pool = pool.filter(q => !q.explanation || !q.explanation.trim());
+  }
 
   // Shuffle and take requested number of questions
   const shuffled = pool.sort(() => Math.random() - 0.5);
-  quizQuestions.value = shuffled.slice(0, Math.min(Number(numberOfQuestions.value), shuffled.length));
+
+  // Mode-based filtering
+  if (selectedMode.value === 'mistakes') {
+    const ids = new Set(mistakeIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else if (selectedMode.value === 'weakest') {
+    const ids = new Set(weakestIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else if (selectedMode.value === 'unseen') {
+    const ids = new Set(unseenIds.value);
+    const filtered = shuffled.filter(q => ids.has(q._id));
+    quizQuestions.value = filtered.slice(0, Math.min(Number(numberOfQuestions.value), filtered.length));
+  } else {
+    quizQuestions.value = shuffled.slice(0, Math.min(Number(numberOfQuestions.value), shuffled.length));
+  }
   
   if (quizQuestions.value.length === 0) {
     alert('No questions available for the selected criteria. Please try different settings.');
@@ -434,6 +517,21 @@ const nextQuestion = () => {
     hasSubmittedAnswer.value = false;
     startTime.value = Date.now();
   } else {
+    // Record all attempts to progress tracker
+    const attempts: QuestionAttempt[] = quizQuestions.value.map((q, i) => {
+      const ua = userAnswers.value[i] ?? [];
+      const cs = new Set(q.correctAnswers);
+      const us = new Set(ua);
+      return {
+        questionId: q._id,
+        selectedAnswers: ua,
+        correct: cs.size === us.size && [...cs].every(x => us.has(x)),
+        timestamp: new Date().toISOString(),
+        source: 'quiz' as const,
+      };
+    });
+    recordAttempts(attempts);
+    refreshProgressCounts();
     isQuizComplete.value = true;
   }
 };
@@ -462,6 +560,14 @@ const resetQuiz = () => {
   questionTimes.value = [];
   hasSubmittedAnswer.value = false;
   quizQuestions.value = [];
+  refreshProgressCounts();
+};
+
+const startQuizFromMistakes = () => {
+  selectedMode.value = 'mistakes';
+  resetQuiz();
+  // Small delay so the setup screen re-renders then auto-start
+  setTimeout(() => startQuiz(), 50);
 };
 
 // Categories are now available via props
