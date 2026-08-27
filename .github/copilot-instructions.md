@@ -41,7 +41,7 @@ keyword match. Each is optional; skip any that doesn't earn its place.
 - Never commit `sources/` — licensed third-party exam material, local only
 - Question `_id`s are stable and exam-scoped — never index-derived; user progress keys on them
 - Never mix exams in one quiz, exam paper, or progress bucket
-- Mobile builds bundle only the active exam's question set
+- Each exam's questions load as their own lazy chunk — never a static import
 
 ## 🧭 Working Agreement
 
@@ -82,6 +82,6 @@ keyword match. Each is optional; skip any that doesn't earn its place.
 - **Proto Gear version**: n/a
 - **Last release**: n/a
 - **Capabilities installed**: 7 skills, 17 workflows, 4 commands
-- **Generated**: 2026-08-27 01:49
+- **Generated**: 2026-08-27 02:18
 
 <!-- proto-gear:agent-context end -->

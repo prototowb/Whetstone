@@ -19,7 +19,7 @@ in `sources/claude-exam/`.
 - Never commit `sources/` — licensed third-party exam material, local only
 - Question `_id`s are stable and exam-scoped — never index-derived; user progress keys on them
 - Never mix exams in one quiz, exam paper, or progress bucket
-- Mobile builds bundle only the active exam's question set
+- Each exam's questions load as their own lazy chunk — never a static import
 
 <!-- Bullets above are mirrored into the Critical Rules of the generated agent
      context on every `pg sync-context`. Keep them short and absolute. -->
@@ -116,8 +116,12 @@ export interface ExamManifest {
 
 Key design decisions:
 
-- **`loadQuestions` is a dynamic `import()`**, not a static one. This is what keeps
-  one exam's corpus out of the other's bundle and honours the mobile-bundle invariant.
+- **`loadQuestions` is a dynamic `import()`**, not a static one, so each exam's
+  corpus is its own chunk (verified in the APK: `ad0-e128` 202 KB and `cca-f`
+  169 KB as separate files). Note the guarantee this does and does not give: an
+  offline APK necessarily *contains* every exam it offers, so the invariant is
+  that no exam's corpus is fetched or parsed until that exam is opened — not
+  that it is absent from the package.
 - **IDs are `${examId}:${seq}`** (e.g. `ad0-e128:0001`, `cca-f:0042`), minted once and
   then frozen. Progress, votes, and papers all reference these.
 - **Routes gain an exam segment**: `/[exam]/quiz`, `/[exam]/catalog`,

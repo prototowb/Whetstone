@@ -20,20 +20,40 @@ Branch `feature/WHET-001-multi-exam-whetstone`, 5 commits, not pushed, not merge
    `sources/claude-exam` by a 10-agent fan-out, gated by
    `scripts/authoring/merge.py`.
 
-Verified: static build 12 pages, `tsc` clean (one pre-existing `functionPerRoute`
-error in astro.config), all routes 200 on dev, weighted 50-question CCA-F paper
-draws 14/9/10/9/8 across domains, AEM API still returns 225.
+5. **APK verified.** `com.whetstone.app`, label Whetstone, launcher
+   `com.whetstone.app.MainActivity`, zero `com/aemace` in the dex. 5.44 MB.
+6. **Fixes**: cumulative-rounding apportionment (quotas summed to 51 for a
+   50-question paper), optional domain weights, `functionPerRoute` dropped.
+7. **45 tests** (vitest) over progress migration, apportionment, registry and
+   pool integrity, plus a ratchet on the pool audit.
+8. **AEM pool tagged** into 9 topical domains; **CMS exam refs** added.
+9. **`docs/REVIEW_QUEUE.md`** — the CCA-F human review queue.
+
+Verified: `tsc` clean, 45/45 tests, static build 12 pages, all routes 200 on dev,
+weighted 50-question CCA-F paper draws 14/9/10/10/7, APK badging correct with
+per-exam chunks separate (ad0-e128 202 KB, cca-f 169 KB).
 
 ## Pending / In Progress
 
-- **WHET-001 is IN_PROGRESS, not done: the 100 CCA-F questions have had no human
-  review.** The pipeline's own plan requires it. 0 rejections across 100
-  machine-authored questions is a number to distrust — start here.
+- **Start at `docs/REVIEW_QUEUE.md`.** Triage flagged **52 of 100** CCA-F
+  questions for a human: 5 blockers, 21 major, 26 minor. The blockers are items
+  where the key itself looks wrong or indefensible — several rest on a source
+  claim that a *different* source in the same corpus contradicts
+  (`cca-f:0049` on `/memory`, `cca-f:0082` on the Batch API 24-hour
+  "guarantee", `cca-f:0040` on project `.mcp.json` activation). Still no human
+  review; WHET-001 stays IN_PROGRESS.
+- **5 blocking defects in the AEM pool**, inherited from the original dumps:
+  `0134`, `0135`, `0140`, `0168` have literal placeholder options
+  ("another...", "One other option"); `0207` has two byte-identical options
+  under a "choose two". `tests/pool-audit.test.ts` holds them as a baseline of
+  5 — lower it when you fix one. Also 2 near-duplicate pairs (`0074`/`0107`
+  are 100% identical) and 6 stems that ask nothing.
+- **Taxonomy gap the taggers hit repeatedly**: Content Fragments / Experience
+  Fragments / headless (model.json, GraphQL) and SPA Editor have no home in the
+  9 topical domains — currently split between components-templates and
+  assets-msm-i18n at medium confidence. A `fragments-headless` domain would
+  absorb ~5 per batch.
 - Nothing is pushed. The branch has not been PR'd.
-- `android/` was patched in place for the new appId; `android/build/` still holds
-  stale `com.aemace.app` intermediates, cleared by the next gradle build.
-- Phase 2 (tag the 225 AEM questions by real domain — they are all `general`)
-  and phase 7 (Sanity `exam` refs, APK size check) are untouched.
 
 ## Conventions In Force
 
