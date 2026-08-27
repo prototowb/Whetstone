@@ -59,7 +59,12 @@ per-exam chunks separate (ad0-e128 202 KB, cca-f 169 KB).
   `0038`/`0056`/`0155`/`0202`, which test build commands rather than SPA.
   The bucket splits ~15 fragments / ~8 SPA-and-exporter if it ever needs
   halving.
-- Nothing is pushed. The branch has not been PR'd.
+- **Pushed and PR'd**: https://github.com/prototowb/Whetstone/pull/18
+  (`feature/WHET-001-multi-exam-whetstone` → `main`, 17 commits — 13 from
+  WHET-001 plus 4 pre-existing local-`main` commits that had never been
+  pushed). The PR body carries the CCA-F quarantine decision. The repo is
+  **public**, so the CCA-F pool is now public; the owner chose that
+  knowingly after the 8-gram licence gate was re-verified at 0 overlaps.
 
 ## Conventions In Force
 
