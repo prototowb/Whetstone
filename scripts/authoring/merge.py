@@ -6,7 +6,7 @@ self-reported checks are not evidence. Notably the verbatim-overlap gate, which
 is the licence boundary: no normalised 8-word window of a question, option or
 explanation may appear in the source extracts.
 
-Usage: python3 scripts/authoring/merge.py [--write]
+Usage: python3 scripts/authoring/merge.py [--write] [--from build/verified/round2]
 Without --write it reports only.
 """
 from __future__ import annotations
@@ -52,11 +52,28 @@ def load_source_shingles() -> set[tuple[str, ...]]:
     return index
 
 
-def candidate_files() -> list[Path]:
-    verified = sorted((ROOT / "build" / "verified").glob("domain-*.json"))
+def candidate_files(explicit: str | None = None) -> list[Path]:
+    """Candidate batches to ingest.
+
+    Globs RECURSIVELY on purpose. An authoring round writes into its own
+    subdirectory (build/verified/round2/...), and a non-recursive glob silently
+    read only the previous round — which, because every prior question is
+    already shipped, produced "accepted 0 new" and looked like a legitimate
+    result rather than a missed directory. Always print what was read.
+    """
+    if explicit:
+        d = Path(explicit)
+        if not d.is_absolute():
+            d = ROOT / d
+        files = sorted(d.rglob("*.json"))
+        if not files:
+            print(f"error: no *.json under {d}", file=sys.stderr)
+        return files
+
+    verified = sorted((ROOT / "build" / "verified").rglob("domain-*.json"))
     if verified:
         return verified
-    generated = sorted((ROOT / "build" / "generated").glob("domain-*.json"))
+    generated = sorted((ROOT / "build" / "generated").rglob("domain-*.json"))
     if generated:
         print("warn: no verified/ output — falling back to generated/ (ungated by the verify pass)")
     return generated
@@ -64,11 +81,17 @@ def candidate_files() -> list[Path]:
 
 def main() -> int:
     write = "--write" in sys.argv
+    explicit = None
+    if "--from" in sys.argv:
+        explicit = sys.argv[sys.argv.index("--from") + 1]
     src_index = load_source_shingles()
-    files = candidate_files()
+    files = candidate_files(explicit)
     if not files:
         print("error: no authored questions found under build/", file=sys.stderr)
         return 1
+    print(f"reading {len(files)} candidate file(s):")
+    for f in files:
+        print(f"  {f.relative_to(ROOT)}")
 
     # The shipped pool is authoritative and append-only. Ids are frozen because
     # user progress keys on them, so a re-run may only ADD — never renumber.

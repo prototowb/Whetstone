@@ -268,3 +268,79 @@ to be suspicious of, not to trust.
 Also flagged by the agents: the `labs` and `nuggets` source sets substantially
 duplicate each other (same seven-nugget structure), so effective source
 diversity is three sets, not four.
+
+---
+
+## Run log — round 2 (2026-08-27)
+
+Same shape as round 1 but 15 agents: **10 authors** (two per domain, splitting
+that domain's task statements so neither sees the other's items) and **5
+adversarial reviewers**, one per domain, instructed to return *corrections*
+rather than verdicts.
+
+| | Result |
+|---|---|
+| Authored | 319 (84 / 55 / 66 / 66 / 48) — 1.6× the 200 gap, on quota for all 30 task statements |
+| Survived verify | 303 (16 dropped, all near/exact duplicates) |
+| Rejected by the independent merge gate | **0** |
+| Shipped | **303**, ids `cca-f:0101`–`cca-f:0403` |
+| Pool total | **403** |
+
+### The zero is real, and here is why that claim is trustworthy
+
+Round 1's lesson was that a verifier reporting "clean" is worth nothing. So the
+gate was **self-tested before being believed**: a genuine 12-word run lifted
+from `build/extract/domain-1.txt` was planted and confirmed to trip the 8-gram
+index, proving the gate detects what it claims to. Only then does 0 overlaps
+across 303 candidates mean something.
+
+An independent re-implementation (not importing `merge.py`) then re-checked
+verbatim overlap, near-duplication, the length tell, schema and answerability.
+It raised 8 items; **all 8 were false positives in my own regexes**, confirmed
+by reading them: "None at all: the window on its own can exceed the whole
+promise" is a substantive answer about batch cadence, not an "all/none of the
+above" option, and every "meta-language" hit was the phrase *"the source"*
+meaning the input document inside the scenario.
+
+### What the reviewers actually caught
+
+Round 1 corrected 68 of 100; round 2 corrected far fewer, because the authors
+were given round 1's specific failure modes up front. The residue was
+**structural and cross-file**, which is the part a single author cannot see:
+
+- **Multi-select position bias** (domain 1): every multi-select in one file had
+  `correctAnswers` exactly `[0,1,2]`. A learner reads that as "the first three
+  are right". All five reordered.
+- **Cross-file duplicates**: 4 of 9 domain-1 drops were items whose twin sat in
+  the *other* author's file. Splitting by task statement prevents overlap within
+  a statement but not across the domain.
+- **A stem admitting two grounded answers**: the extract gives two causes for
+  perpetual `tool_use`, and no option covered the second, so the stem now
+  stipulates the lookup succeeds.
+- **Schema drift**: the generated files omitted `examId`; added on all.
+
+### Contested facts, handled not tested
+
+The corpus self-contradicts on whether subagents may spawn subagents — the labs
+and nuggets say they cannot, two other passages say they can and call the
+restriction "an exam simplification". No surviving question's answer hinges on
+it. The one item touching the `Task`→`Agent` rename is grounded on the
+reconciled statement ("renamed to Agent, Task still works as an alias").
+
+### Known residue
+
+- **The shipped first 100 still carry a length tell.** The correct option is the
+  longest in **40 of 93** single-select items against a chance expectation of
+  ~23 — **1.72×**. Round 1's verify pass reported fixing this and did not. The
+  303 new questions measure **0.82×** (58 of 283, chance ~71), i.e. clean. A
+  student can beat the original 100 by always picking the longest option; they
+  cannot beat the new ones that way. Needs a targeted pass over
+  `cca-f:0001`–`0100`.
+- **Overshoot**: 403 against a 300 target, because the verify pass culled 16 of
+  319 rather than the ~119 the 1.6× ratio assumed. Domain shares stayed close to
+  blueprint (25.3 / 17.9 / 21.1 / 21.3 / 14.4 against 27 / 18 / 20 / 20 / 15),
+  so the surplus was kept rather than trimmed.
+- **Task statement 1.5 has 9 items** against 10–12 elsewhere, because two of its
+  candidates duplicated items kept in task 1.4.
+- **303 of 403 questions are untriaged.** `docs/REVIEW_QUEUE.md` covers only the
+  first 100; round 2 ran verify but not triage.

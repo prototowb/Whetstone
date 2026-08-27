@@ -13,6 +13,21 @@ the key, will it be stale in a year.
 not a verdict. Work top-down; the blockers are items where the key itself looks
 wrong or indefensible.
 
+> ## ⚠ Scope: this file covers `cca-f:0001`–`cca-f:0100` only
+>
+> The pool grew to **403 questions** on 2026-08-27 (round 2 added
+> `cca-f:0101`–`cca-f:0403`). Round 2 ran authoring plus an adversarial verify
+> pass, but **not** the triage pass that produced this file — the one that asks
+> "does this item teach, is it exam-realistic, would a strong practitioner
+> dispute the key". So **303 of the 403 questions are not represented here at
+> all**, and their absence means *untriaged*, not *clean*.
+>
+> The percentages below are therefore about the first 100, not the pool. To
+> extend this file, run a triage pass writing `build/triage/domain-*.json` and
+> re-run `scripts/authoring/build-review-queue.py`.
+
+Of the first 100:
+
 - **100** questions triaged
 - **52** need a human: 5 blocker, 21 major, 26 minor
 - **48** judged shippable as-is
