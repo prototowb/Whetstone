@@ -9,7 +9,7 @@
  *
  * Prefer importing from './content' (or './exams') in new code.
  */
-export type { Question, Category, Pool, QueryParams } from './content';
+export type { Question, Category, Pool, QueryParams, QuestionReference } from './content';
 export {
   getQuestions,
   getCategories,

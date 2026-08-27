@@ -9,7 +9,7 @@
  * Data is keyed by question _id and accumulates over sessions, in a bucket per
  * exam — one exam's history must never be read as another's.
  */
-import { DEFAULT_EXAM_ID, resolveExamId } from './exams';
+import { resolveExamId } from './exams';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -69,44 +69,8 @@ export interface UserProgress {
 
 const KEY_PREFIX = 'whetstone:progress:v2:';
 
-/** The single global bucket used before multi-exam support. */
-const LEGACY_KEY = 'aem-ace-progress';
-
 function keyFor(examId: string): string {
   return `${KEY_PREFIX}${examId}`;
-}
-
-/**
- * One-time migration of the pre-multi-exam bucket.
- *
- * The old adapter derived ids positionally (`q_1`...`q_225`) from questions.js
- * order, and Phase 0 minted `ad0-e128:0001`...`ad0-e128:0225` in that same
- * order — so the remap is exact. The legacy key is deliberately left in place
- * for one release rather than deleted, so this stays reversible.
- */
-function migrateLegacy(examId: string): void {
-  if (examId !== DEFAULT_EXAM_ID) return;
-  try {
-    if (localStorage.getItem(keyFor(examId))) return; // already migrated
-    const raw = localStorage.getItem(LEGACY_KEY);
-    if (!raw) return;
-
-    const old = JSON.parse(raw) as UserProgress;
-    const questions: Record<string, QuestionRecord> = {};
-    for (const [id, rec] of Object.entries(old.questions ?? {})) {
-      const match = /^q_(\d+)$/.exec(id);
-      const newId = match
-        ? `${DEFAULT_EXAM_ID}:${match[1].padStart(4, '0')}`
-        : id;
-      questions[newId] = { ...rec, questionId: newId };
-    }
-    localStorage.setItem(
-      keyFor(examId),
-      JSON.stringify({ questions, stats: old.stats ?? emptyProgress().stats }),
-    );
-  } catch {
-    // Corrupt or unavailable storage — start clean rather than throw.
-  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -145,10 +109,9 @@ function computeMastery(rec: QuestionRecord): 0 | 1 | 2 | 3 {
 /*  Core API                                                           */
 /* ------------------------------------------------------------------ */
 
-/** Load saved progress for one exam, migrating the legacy bucket if needed. */
+/** Load saved progress for one exam. Never throws — returns empty on any fault. */
 export function loadProgress(examId: string = resolveExamId()): UserProgress {
   try {
-    migrateLegacy(examId);
     const raw = localStorage.getItem(keyFor(examId));
     if (!raw) return emptyProgress();
     return JSON.parse(raw) as UserProgress;

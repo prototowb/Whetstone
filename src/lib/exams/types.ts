@@ -25,6 +25,12 @@ export interface ExamFormat {
 }
 
 /** The on-disk question shape under src/content/questions/. */
+/** A citation attached to a question — a label plus the URL it points at. */
+export interface QuestionReference {
+  text: string;
+  url?: string;
+}
+
 export interface RawExamQuestion {
   id: string;
   legacyId?: string;
@@ -36,7 +42,13 @@ export interface RawExamQuestion {
   isMultipleChoice?: boolean;
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   explanation?: string;
-  tags?: string[];
+  /**
+   * Free-text tags. Historically the AEM pool also stuffed source links into
+   * this field as `{ text, url }` objects, so the raw type admits both and
+   * `normalize()` splits them out into `references`. Do not write objects here
+   * in new data — use a dedicated references field upstream.
+   */
+  tags?: Array<string | QuestionReference>;
   taskStatement?: string;
   sources?: Array<{ set: string; page?: number }>;
 }

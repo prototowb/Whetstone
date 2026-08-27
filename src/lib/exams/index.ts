@@ -8,7 +8,13 @@ import type { ExamManifest } from './types';
 import { ad0e128 } from './ad0-e128';
 import { ccaF } from './cca-f';
 
-export type { ExamManifest, ExamDomain, ExamFormat, RawExamQuestion } from './types';
+export type {
+  ExamManifest,
+  ExamDomain,
+  ExamFormat,
+  RawExamQuestion,
+  QuestionReference,
+} from './types';
 
 /** Registration order is display order. */
 export const EXAMS: ExamManifest[] = [ad0e128, ccaF];

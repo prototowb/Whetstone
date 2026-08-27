@@ -16,9 +16,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "Daily is the correct default schedule for AEM maintenance tasks. AEM is designed to perform critical maintenance operations (like repository consistency checks, workflow purging, audit log maintenance, etc.) on a daily basis. This ensures the system stays optimized, clean, and performant without requiring manual interventions. \u274c Monthly, Weekly, and Yearly are too infrequent for the required system optimizations and would risk allowing repository bloating or performance degradation. Adobe sets Daily as the default to minimize technical debt and maintain system health. When you visit the AEM Maintenance screen, you will typically find tasks like Version Purge, Audit Log Maintenance, Workflow Purge, all set with daily triggers unless manually reconfigured.",
+    "explanation": "Daily is the correct default schedule for AEM maintenance tasks. AEM is designed to perform critical maintenance operations (like repository consistency checks, workflow purging, audit log maintenance, etc.) on a daily basis. This ensures the system stays optimized, clean, and performant without requiring manual interventions. ❌ Monthly, Weekly, and Yearly are too infrequent for the required system optimizations and would risk allowing repository bloating or performance degradation. Adobe sets Daily as the default to minimize technical debt and maintain system health. When you visit the AEM Maintenance screen, you will typically find tasks like Version Purge, Audit Log Maintenance, Workflow Purge, all set with daily triggers unless manually reconfigured.",
     "tags": [
-      "Adobe Official Documentation \u2013 Maintenance Tasks in AEM"
+      "Adobe Official Documentation – Maintenance Tasks in AEM"
     ],
     "domainConfidence": "high"
   },
@@ -38,9 +38,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "A Proxy Component is the correct type of component a developer should create when they want to inherit (reuse) the full functionality of a Core Component while still being able to customize styles, dialogs, and behavior if needed. A Proxy Component points to an existing Core Component as its sling:resourceSuperType. This avoids duplicating code and ensures future Core Component upgrades are easier to apply. \u274c Core Component refers to the original Adobe-provided base components, not something a developer manually creates. \u274c Custom Component typically means creating a component from scratch, without inheriting from the Core Components.",
+    "explanation": "A Proxy Component is the correct type of component a developer should create when they want to inherit (reuse) the full functionality of a Core Component while still being able to customize styles, dialogs, and behavior if needed. A Proxy Component points to an existing Core Component as its sling:resourceSuperType. This avoids duplicating code and ensures future Core Component upgrades are easier to apply. ❌ Core Component refers to the original Adobe-provided base components, not something a developer manually creates. ❌ Custom Component typically means creating a component from scratch, without inheriting from the Core Components.",
     "tags": [
-      "Adobe Official Documentation \u2013 Proxy Components Overview"
+      "Adobe Official Documentation – Proxy Components Overview"
     ],
     "domainConfidence": "high"
   },
@@ -51,8 +51,8 @@
     "domain": "components-templates",
     "question": "A developer needs to remove the selectors from the URL path/page.woo.foo.html. Which two syntaxes can be used to achieve this? (Choose two.)",
     "options": [
-      "${ 'path/page.woo.foo.html' @removeSelected[\u2018foo,bar\u2019]}",
-      "${ 'path/page.woo.foo.html' @removeSelected{\u201cfoo\u201d,\u201dbar\u201d,\u201dwoo\u201d}}",
+      "${ 'path/page.woo.foo.html' @removeSelected[‘foo,bar’]}",
+      "${ 'path/page.woo.foo.html' @removeSelected{“foo”,”bar”,”woo”}}",
       "${ 'path/page.woo.foo.html' @selectors}",
       "${ 'path/page.woo.foo.html' @selectors='}"
     ],
@@ -62,9 +62,9 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705${ 'path/page.woo.foo.html' @selectors='' } This syntax explicitly clears all selectors by setting the @selectors attribute to an empty string (''). \u2705 ${ 'path/page.woo.foo.html' @selectors } Using @selectors alone without a value is shorthand for removing all existing selectors from the path. \u274c ${ 'path/page.woo.foo.html' @removeSelected{\"foo\",\"bar\",\"woo\"} } This is invalid syntax \u2014 @removeSelected does not exist in HTL. \u274c ${ 'path/page.woo.foo.html' @removeSelected['foo,bar'] } This is also invalid \u2014 @removeSelected does not exist in HTL, and the syntax is incorrect.",
+    "explanation": "✅${ 'path/page.woo.foo.html' @selectors='' } This syntax explicitly clears all selectors by setting the @selectors attribute to an empty string (''). ✅ ${ 'path/page.woo.foo.html' @selectors } Using @selectors alone without a value is shorthand for removing all existing selectors from the path. ❌ ${ 'path/page.woo.foo.html' @removeSelected{\"foo\",\"bar\",\"woo\"} } This is invalid syntax — @removeSelected does not exist in HTL. ❌ ${ 'path/page.woo.foo.html' @removeSelected['foo,bar'] } This is also invalid — @removeSelected does not exist in HTL, and the syntax is incorrect.",
     "tags": [
-      "Adobe Official Documentation \u2013 HTL"
+      "Adobe Official Documentation – HTL"
     ],
     "domainConfidence": "high"
   },
@@ -76,8 +76,8 @@
     "question": "What will be the correct syntax for getting request attribute in sling model? (choose two)",
     "options": [
       "@Inject(name= testParam)",
-      "@RequestAttribute(\u201ctestParam\u201d)",
-      "@Inject @Source(request-attributes) @Named(\u201ctestParam\u201d)"
+      "@RequestAttribute(“testParam”)",
+      "@Inject @Source(request-attributes) @Named(“testParam”)"
     ],
     "correctAnswers": [
       1,
@@ -85,9 +85,9 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 @RequestAttribute(\"testParam\") is a specific Sling Models annotation that directly injects a request attribute with the given name. \u2705 @Inject @Source(\"request-attributes\") @Named(\"testParam\") is a combination that achieves the same goal: @Inject for standard injection, @Source(\"request-attributes\") specifies which source to inject from (request attributes), @Named(\"testParam\") specifies the exact name of the request attribute. \u274c @Inject(name= testParam) is incorrect syntax \u2014 @Inject by itself does not support a name parameter like that. Naming must be handled separately via @Named. Thus, both @RequestAttribute and @Inject + @Source + @Named are valid correct ways to inject request attributes.",
+    "explanation": "✅ @RequestAttribute(\"testParam\") is a specific Sling Models annotation that directly injects a request attribute with the given name. ✅ @Inject @Source(\"request-attributes\") @Named(\"testParam\") is a combination that achieves the same goal: @Inject for standard injection, @Source(\"request-attributes\") specifies which source to inject from (request attributes), @Named(\"testParam\") specifies the exact name of the request attribute. ❌ @Inject(name= testParam) is incorrect syntax — @Inject by itself does not support a name parameter like that. Naming must be handled separately via @Named. Thus, both @RequestAttribute and @Inject + @Source + @Named are valid correct ways to inject request attributes.",
     "tags": [
-      "Adobe Official Documentation \u2013 Sling Models and Request Attribute Injection",
+      "Adobe Official Documentation – Sling Models and Request Attribute Injection",
       "Apache Sling Models API Documentation"
     ],
     "domainConfidence": "high"
@@ -110,9 +110,9 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 Content update: When content is activated (published) from the Author to the Publish instance, the Dispatcher cache is either invalidated or refreshed based on the changes. Dispatcher listens for these replication events and flushes or invalidates the cached content automatically. \u2705 Auto-invalidation on Dispatcher: Dispatcher can be configured to auto-invalidate cached content based on flush agents and cache control headers when content changes occur in the Publish instance. This avoids the need for manual cache clearing and keeps content fresh automatically. \u274c Restarting the author instance: This affects the content authoring environment, but does not update the Dispatcher cache at all. \u274c Restarting the publish instance: This affects the availability of content but does not clear or refresh the Dispatcher cache directly. Cached data would remain unless manually invalidated.",
+    "explanation": "✅ Content update: When content is activated (published) from the Author to the Publish instance, the Dispatcher cache is either invalidated or refreshed based on the changes. Dispatcher listens for these replication events and flushes or invalidates the cached content automatically. ✅ Auto-invalidation on Dispatcher: Dispatcher can be configured to auto-invalidate cached content based on flush agents and cache control headers when content changes occur in the Publish instance. This avoids the need for manual cache clearing and keeps content fresh automatically. ❌ Restarting the author instance: This affects the content authoring environment, but does not update the Dispatcher cache at all. ❌ Restarting the publish instance: This affects the availability of content but does not clear or refresh the Dispatcher cache directly. Cached data would remain unless manually invalidated.",
     "tags": [
-      "Adobe Official Documentation \u2013 Dispatcher Cache Invalidation"
+      "Adobe Official Documentation – Dispatcher Cache Invalidation"
     ],
     "domainConfidence": "high"
   },
@@ -133,9 +133,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Cypress is Adobe\u2019s currently recommended UI testing framework for AEM projects, especially for modern AEM as a Cloud Service and headless or SPA-based applications. It offers fast, reliable, and modern end-to-end (E2E) testing capabilities for UI components. Adobe provides example setups using Cypress in the AEM Test Samples repository. Adobe also supports examples using: WebdriverIO (JavaScript) (recommended for more customized or backend-driven UI tests), Java with WebDriver (traditional integration examples). \u274c Mocha.js is a general unit testing framework, not tailored for browser-based UI testing. \u274c Selenium Automation was heavily used historically, but Cypress is now the preferred faster alternative. \u274c JUnit is a Java unit testing framework \u2014 it\u2019s great for backend services but not intended for UI automation testing.",
+    "explanation": "✅ Cypress is Adobe’s currently recommended UI testing framework for AEM projects, especially for modern AEM as a Cloud Service and headless or SPA-based applications. It offers fast, reliable, and modern end-to-end (E2E) testing capabilities for UI components. Adobe provides example setups using Cypress in the AEM Test Samples repository. Adobe also supports examples using: WebdriverIO (JavaScript) (recommended for more customized or backend-driven UI tests), Java with WebDriver (traditional integration examples). ❌ Mocha.js is a general unit testing framework, not tailored for browser-based UI testing. ❌ Selenium Automation was heavily used historically, but Cypress is now the preferred faster alternative. ❌ JUnit is a Java unit testing framework — it’s great for backend services but not intended for UI automation testing.",
     "tags": [
-      "Adobe Official Documentation \u2013 AEM Test Samples Repository (with Cypress examples)"
+      "Adobe Official Documentation – AEM Test Samples Repository (with Cypress examples)"
     ],
     "domainConfidence": "high"
   },
@@ -156,9 +156,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 The User Administration interface in AEM allows you to configure fine-grained permissions for users and groups at the CRX repository node level. The available permission actions that can be set are: Read \u2014 Ability to view a node or property. Modify \u2014 Ability to edit node or property content. Create \u2014 Ability to create new nodes or properties under a node. Delete \u2014 Ability to delete nodes or properties. Read ACL \u2014 Ability to read the access control lists (permissions). Edit ACL \u2014 Ability to modify the access control lists (permissions). Replicate \u2014 Ability to replicate (activate or deactivate) content between Author and Publish environments. \u274c Other options (B, C, D) are incomplete or missing important permissions like Create, Read ACL, or Replicate.",
+    "explanation": "✅ The User Administration interface in AEM allows you to configure fine-grained permissions for users and groups at the CRX repository node level. The available permission actions that can be set are: Read — Ability to view a node or property. Modify — Ability to edit node or property content. Create — Ability to create new nodes or properties under a node. Delete — Ability to delete nodes or properties. Read ACL — Ability to read the access control lists (permissions). Edit ACL — Ability to modify the access control lists (permissions). Replicate — Ability to replicate (activate or deactivate) content between Author and Publish environments. ❌ Other options (B, C, D) are incomplete or missing important permissions like Create, Read ACL, or Replicate.",
     "tags": [
-      "Adobe Official Documentation \u2013 Managing User Permissions"
+      "Adobe Official Documentation – Managing User Permissions"
     ],
     "domainConfidence": "high"
   },
@@ -179,9 +179,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In the AEM Project Archetype, the Maven property <aemVersion> defines which Adobe Experience Manager SDK version the project is targeting. It sets the dependencies, plugins, and compatibility configurations based on the AEM version you want to build against (e.g., 6.5.14, AEMaaCS). \u274c <sdkVersion> is not a recognized property in standard AEM Maven projects. \u274c <version> generally refers to the version of the Maven module itself, not the AEM version. \u274c <packageVersion> usually specifies the version of a content package, not the AEM platform.",
+    "explanation": "✅ In the AEM Project Archetype, the Maven property <aemVersion> defines which Adobe Experience Manager SDK version the project is targeting. It sets the dependencies, plugins, and compatibility configurations based on the AEM version you want to build against (e.g., 6.5.14, AEMaaCS). ❌ <sdkVersion> is not a recognized property in standard AEM Maven projects. ❌ <version> generally refers to the version of the Maven module itself, not the AEM version. ❌ <packageVersion> usually specifies the version of a content package, not the AEM platform.",
     "tags": [
-      "Adobe Official Documentation \u2013 AEM Project Archetype Overview"
+      "Adobe Official Documentation – AEM Project Archetype Overview"
     ],
     "domainConfidence": "high"
   },
@@ -202,9 +202,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In AEM project structure, OSGi configuration overrides must be placed in the ui.apps module. Specifically, under a path like: /apps/<project-name>/config.<runmode>/com.example.MyService.cfg.json. ui.apps is where sling:OsgiConfig nodes and configurations are placed for deployment into the /apps part of the JCR repository. \u274c ui.content is used to store and deploy site content, templates, or experience fragments, not OSGi configurations. \u274c core is for Java classes and services (e.g., Sling Models, services) \u2014 not for deploying OSGi configurations. \u274c libs is Adobe\u2019s internal area for default code and configurations \u2014 developers must not directly modify or deploy into /libs.",
+    "explanation": "✅ In AEM project structure, OSGi configuration overrides must be placed in the ui.apps module. Specifically, under a path like: /apps/<project-name>/config.<runmode>/com.example.MyService.cfg.json. ui.apps is where sling:OsgiConfig nodes and configurations are placed for deployment into the /apps part of the JCR repository. ❌ ui.content is used to store and deploy site content, templates, or experience fragments, not OSGi configurations. ❌ core is for Java classes and services (e.g., Sling Models, services) — not for deploying OSGi configurations. ❌ libs is Adobe’s internal area for default code and configurations — developers must not directly modify or deploy into /libs.",
     "tags": [
-      "Adobe Official Documentation \u2013 Configuring OSGi in AEM"
+      "Adobe Official Documentation – Configuring OSGi in AEM"
     ],
     "domainConfidence": "medium"
   },
@@ -215,19 +215,19 @@
     "domain": "components-templates",
     "question": "A developer wants to dynamically replace the name of the host element in HTL based on the titleLevel property from the model. What should the correct HTL syntax be to achieve this?",
     "options": [
-      "<div data-sly-attribute= \u201c${titleLevel}\u201d></div>",
+      "<div data-sly-attribute= “${titleLevel}”></div>",
       "<h1 data-sly-use.titleLevel=\"${titleLevel}\" @html=\"unsafe\">${titleLevel}</h1>",
-      "<h1 data-sly-use.element= \u201c${titleLevel}\u201d></h1>",
-      "<h1 data-sly-element= \u201c${titleLevel}\u201d @html=\"unsafe\"></h1>"
+      "<h1 data-sly-use.element= “${titleLevel}”></h1>",
+      "<h1 data-sly-element= “${titleLevel}” @html=\"unsafe\"></h1>"
     ],
     "correctAnswers": [
       3
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 data-sly-element is the correct HTL (Sightly) attribute used to dynamically set the tag name of the HTML element based on a model property (such as h1, h2, h3, etc.). \u2705 Using @html=\"unsafe\" allows the element name to be interpreted as raw HTML, making dynamic replacement possible. \u274c data-sly-use.titleLevel is invalid in this context \u2014 data-sly-use is meant for importing models, not dynamically setting tag names. \u274c data-sly-attribute is used for dynamic attributes (like id, class, href), not for replacing element names. \u274c data-sly-use.element is an incorrect syntax \u2014 data-sly-use is only for model initialization, not tag manipulation.",
+    "explanation": "✅ data-sly-element is the correct HTL (Sightly) attribute used to dynamically set the tag name of the HTML element based on a model property (such as h1, h2, h3, etc.). ✅ Using @html=\"unsafe\" allows the element name to be interpreted as raw HTML, making dynamic replacement possible. ❌ data-sly-use.titleLevel is invalid in this context — data-sly-use is meant for importing models, not dynamically setting tag names. ❌ data-sly-attribute is used for dynamic attributes (like id, class, href), not for replacing element names. ❌ data-sly-use.element is an incorrect syntax — data-sly-use is only for model initialization, not tag manipulation.",
     "tags": [
-      "Adobe Official Documentation \u2013 HTL Dynamic Element Replacement (data-sly-element)"
+      "Adobe Official Documentation – HTL Dynamic Element Replacement (data-sly-element)"
     ],
     "domainConfidence": "high"
   },
@@ -248,9 +248,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Lucene Index is the correct choice when creating an index that: Indexes multiple properties across nodes, Supports full-text search, Allows asynchronous updates (meaning indexing happens in the background, improving performance). \u274c Property Index is only suitable for indexing a single property within a node, not multiple properties. \u274c Solr Index is not natively supported by AEM out of the box \u2014 it requires external integration. It's powerful but not the standard recommendation for normal AEM JCR indexing. \u274c JCR SQL2 Index is a query language (like SQL), not a type of index \u2014 it is used to query indexed data, not create indexes.",
+    "explanation": "✅ Lucene Index is the correct choice when creating an index that: Indexes multiple properties across nodes, Supports full-text search, Allows asynchronous updates (meaning indexing happens in the background, improving performance). ❌ Property Index is only suitable for indexing a single property within a node, not multiple properties. ❌ Solr Index is not natively supported by AEM out of the box — it requires external integration. It's powerful but not the standard recommendation for normal AEM JCR indexing. ❌ JCR SQL2 Index is a query language (like SQL), not a type of index — it is used to query indexed data, not create indexes.",
     "tags": [
-      "Adobe Official Documentation \u2013 Defining Lucene Indexes in AEM"
+      "Adobe Official Documentation – Defining Lucene Indexes in AEM"
     ],
     "domainConfidence": "high"
   },
@@ -271,9 +271,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 com.adobe.granite.auth.saml is the correct value for the Logger property when configuring logging for SAML authentication in AEM. It allows administrators and developers to track and debug the behavior of the SAML Authentication Handler. This logger class belongs to the Granite framework, which manages AEM\u2019s SAML authentication. \u274c Debug is not a valid logger category \u2014 it is a log level, not a logger path. \u274c com.adobe.auth.saml is an incorrect package name \u2014 Adobe\u2019s official namespace is granite.auth.saml. \u274c com.adobe.sling.auth.saml is wrong \u2014 Sling handles authentication generally but not AEM's specific SAML support.",
+    "explanation": "✅ com.adobe.granite.auth.saml is the correct value for the Logger property when configuring logging for SAML authentication in AEM. It allows administrators and developers to track and debug the behavior of the SAML Authentication Handler. This logger class belongs to the Granite framework, which manages AEM’s SAML authentication. ❌ Debug is not a valid logger category — it is a log level, not a logger path. ❌ com.adobe.auth.saml is an incorrect package name — Adobe’s official namespace is granite.auth.saml. ❌ com.adobe.sling.auth.saml is wrong — Sling handles authentication generally but not AEM's specific SAML support.",
     "tags": [
-      "Adobe Official Documentation \u2013 Configuring SAML Authentication Handler in AEM"
+      "Adobe Official Documentation – Configuring SAML Authentication Handler in AEM"
     ],
     "domainConfidence": "medium"
   },
@@ -281,7 +281,7 @@
     "id": "ad0-e128:0013",
     "legacyId": "q_13",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "When exporting an Experience Fragment to JSON, which selector should be used?",
     "options": [
       "long-text",
@@ -293,12 +293,12 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 When exporting an Experience Fragment to JSON, the selector that must be used is plain. This ensures the raw JSON structure of the Experience Fragment is retrieved, without HTML decoration or rich text formatting. It is mainly used in headless CMS scenarios or SPA integrations where you need pure structured JSON. \u274c text and long-text selectors do not exist as valid JSON export options in AEM for Experience Fragments.",
+    "explanation": "✅ When exporting an Experience Fragment to JSON, the selector that must be used is plain. This ensures the raw JSON structure of the Experience Fragment is retrieved, without HTML decoration or rich text formatting. It is mainly used in headless CMS scenarios or SPA integrations where you need pure structured JSON. ❌ text and long-text selectors do not exist as valid JSON export options in AEM for Experience Fragments.",
     "tags": [
-      "Adobe Official Documentation \u2013 Delivering Experience Fragments to External Channels",
-      "Adobe Official Documentation \u2013 Content Fragments and Experience Fragments"
+      "Adobe Official Documentation – Delivering Experience Fragments to External Channels",
+      "Adobe Official Documentation – Content Fragments and Experience Fragments"
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0014",
@@ -316,9 +316,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 sling:osgiConfig is the correct node type for storing OSGi configurations inside the AEM repository. It is recognized by the Sling OSGi installer service. Any configuration stored under a node of type sling:osgiConfig is automatically picked up and installed into the running OSGi container at runtime. \u274c crx:osgiConfig is not a valid node type \u2014 CRX is the repository name but does not define configuration nodes. \u274c jcr:osgiConfig is also incorrect \u2014 JCR node types are related to basic structures (like jcr:content, jcr:primaryType) but not specific for OSGi configurations.",
+    "explanation": "✅ sling:osgiConfig is the correct node type for storing OSGi configurations inside the AEM repository. It is recognized by the Sling OSGi installer service. Any configuration stored under a node of type sling:osgiConfig is automatically picked up and installed into the running OSGi container at runtime. ❌ crx:osgiConfig is not a valid node type — CRX is the repository name but does not define configuration nodes. ❌ jcr:osgiConfig is also incorrect — JCR node types are related to basic structures (like jcr:content, jcr:primaryType) but not specific for OSGi configurations.",
     "tags": [
-      "Adobe Official Documentation \u2013 OSGi Configuration Deployment in AEM"
+      "Adobe Official Documentation – OSGi Configuration Deployment in AEM"
     ],
     "domainConfidence": "high"
   },
@@ -340,9 +340,9 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 ${page.heading}: The standard and most common syntax to access a property (like heading) from a variable (like page) in HTL. \u2705 ${page['heading']}: Bracket notation is also valid and allows dynamic property access \u2014 especially useful when property names are not hardcoded or are dynamic. \u274c ${page[heading]}: This would try to access a variable named heading, not the string \"heading\" \u2014 hence incorrect for this use case. \u274c ${page{'heading'}}: This is invalid syntax \u2014 HTL uses [] brackets for dynamic access, not {} braces.",
+    "explanation": "✅ ${page.heading}: The standard and most common syntax to access a property (like heading) from a variable (like page) in HTL. ✅ ${page['heading']}: Bracket notation is also valid and allows dynamic property access — especially useful when property names are not hardcoded or are dynamic. ❌ ${page[heading]}: This would try to access a variable named heading, not the string \"heading\" — hence incorrect for this use case. ❌ ${page{'heading'}}: This is invalid syntax — HTL uses [] brackets for dynamic access, not {} braces.",
     "tags": [
-      "Adobe Official Documentation \u2013 HTL Expression Language"
+      "Adobe Official Documentation – HTL Expression Language"
     ],
     "domainConfidence": "high"
   },
@@ -363,10 +363,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct URI for Dispatcher Flush Agent configuration is /dispatcher/invalidate.cache. Dispatcher listens specifically at this endpoint (/dispatcher/invalidate.cache) for cache invalidation requests. This ensures that when a page is activated or deactivated, the Dispatcher properly invalidates or flushes the corresponding cached resources. \u274c /cache.invalidate and /invalidate.cache are invalid \u2014 they do not match the Dispatcher\u2019s expected listening endpoint. \u274c /dispatcher/cache.invalidate is an incorrect path format.",
+    "explanation": "The correct URI for Dispatcher Flush Agent configuration is /dispatcher/invalidate.cache. Dispatcher listens specifically at this endpoint (/dispatcher/invalidate.cache) for cache invalidation requests. This ensures that when a page is activated or deactivated, the Dispatcher properly invalidates or flushes the corresponding cached resources. ❌ /cache.invalidate and /invalidate.cache are invalid — they do not match the Dispatcher’s expected listening endpoint. ❌ /dispatcher/cache.invalidate is an incorrect path format.",
     "tags": [
-      "Adobe Official Documentation \u2013 Invalidating Cached Pages From AEM",
-      "Adobe Official Documentation \u2013 Configuring Dispatcher Flush Agents"
+      "Adobe Official Documentation – Invalidating Cached Pages From AEM",
+      "Adobe Official Documentation – Configuring Dispatcher Flush Agents"
     ],
     "domainConfidence": "high"
   },
@@ -387,9 +387,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Webpack is the correct front-end tool used within the ui.frontend module of an AEM project (especially projects based on modern archetypes like 27+). Webpack builds and bundles front-end resources such as JavaScript, CSS, and static assets. It allows hot-reloading, development with static outputs, and optimizations for serving content faster when integrating with AEM pages. Webpack is typically started using commands like npm run dev or npm run build. \u274c Storybook is used for isolated component development and documentation, but it does not build static sites from AEM outputs. \u274c OSGi Services are backend services in AEM, unrelated to frontend development tooling. \u274c Client Library Generation refers to AEM\u2019s mechanism for aggregating and serving client-side libraries, not a developer-facing build tool like Webpack.",
+    "explanation": "✅ Webpack is the correct front-end tool used within the ui.frontend module of an AEM project (especially projects based on modern archetypes like 27+). Webpack builds and bundles front-end resources such as JavaScript, CSS, and static assets. It allows hot-reloading, development with static outputs, and optimizations for serving content faster when integrating with AEM pages. Webpack is typically started using commands like npm run dev or npm run build. ❌ Storybook is used for isolated component development and documentation, but it does not build static sites from AEM outputs. ❌ OSGi Services are backend services in AEM, unrelated to frontend development tooling. ❌ Client Library Generation refers to AEM’s mechanism for aggregating and serving client-side libraries, not a developer-facing build tool like Webpack.",
     "tags": [
-      "Adobe Official Documentation \u2013 Frontend Development Workflow with Webpack"
+      "Adobe Official Documentation – Frontend Development Workflow with Webpack"
     ],
     "domainConfidence": "medium"
   },
@@ -410,9 +410,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 <packageType>application</packageType> is the correct value to be used when defining immutable code packages in AEM Maven projects. Immutable packages (also called \"application packages\") are intended to contain compiled code, client libraries, and OSGi configurations, but no content that needs regular authoring updates. These packages are deployed immutably in AEM as a Cloud Service \u2014 meaning they are tightly controlled and not modified post-deployment. \u274c <packageType>container is used when grouping multiple sub-packages (nested content or code packages), not for immutable application code directly. \u274c <packageType>content refers to mutable content (e.g., pages, assets, editable templates) \u2014 not appropriate for immutable \"app\" code. \u274c <packageType>code \u2014 invalid \u2014 there is no official code packageType recognized by AEM or Maven.",
+    "explanation": "✅ <packageType>application</packageType> is the correct value to be used when defining immutable code packages in AEM Maven projects. Immutable packages (also called \"application packages\") are intended to contain compiled code, client libraries, and OSGi configurations, but no content that needs regular authoring updates. These packages are deployed immutably in AEM as a Cloud Service — meaning they are tightly controlled and not modified post-deployment. ❌ <packageType>container is used when grouping multiple sub-packages (nested content or code packages), not for immutable application code directly. ❌ <packageType>content refers to mutable content (e.g., pages, assets, editable templates) — not appropriate for immutable \"app\" code. ❌ <packageType>code — invalid — there is no official code packageType recognized by AEM or Maven.",
     "tags": [
-      "Adobe Official Documentation \u2013 Defining Immutable Application Packages"
+      "Adobe Official Documentation – Defining Immutable Application Packages"
     ],
     "domainConfidence": "high"
   },
@@ -433,10 +433,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 As per Dispatcher security best practices, the first rule in the /filter section of dispatcher.any must be a deny-all rule: { /type \"deny\" /glob \"*\" }. This approach ensures that: No requests are allowed by default. Only explicitly allowed URLs will be whitelisted in subsequent rules. This default deny setup dramatically improves security, preventing accidental exposure of sensitive URLs or unprotected AEM endpoints. \u274c Allow-all rules first (allow /glob \"*\" or allow /all \"*\") are very insecure \u2014 they would open up all resources. \u274c Deny rules on /all instead of /glob are less standard \u2014 glob is preferred for pattern matching in Dispatcher rules.",
+    "explanation": "✅ As per Dispatcher security best practices, the first rule in the /filter section of dispatcher.any must be a deny-all rule: { /type \"deny\" /glob \"*\" }. This approach ensures that: No requests are allowed by default. Only explicitly allowed URLs will be whitelisted in subsequent rules. This default deny setup dramatically improves security, preventing accidental exposure of sensitive URLs or unprotected AEM endpoints. ❌ Allow-all rules first (allow /glob \"*\" or allow /all \"*\") are very insecure — they would open up all resources. ❌ Deny rules on /all instead of /glob are less standard — glob is preferred for pattern matching in Dispatcher rules.",
     "tags": [
-      "Adobe Official Documentation \u2013 Dispatcher Security Checklist",
-      "Adobe Official Documentation \u2013 Dispatcher Configuration: Filters"
+      "Adobe Official Documentation – Dispatcher Security Checklist",
+      "Adobe Official Documentation – Dispatcher Configuration: Filters"
     ],
     "domainConfidence": "high"
   },
@@ -456,10 +456,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Multi-Resource Support is a property available in workflow models that enables a single workflow instance to process multiple payloads (assets or pages) simultaneously. This significantly improves performance and reduces load on the AEM instance when handling bulk operations. \u274c Multi-Resource Helper is not an actual property or configuration in AEM workflows \u2014 it\u2019s an invalid/fictional option. \u274c Transient Workflow relates to temporary workflows that do not persist history to the JCR (to improve system performance), but it does not merge multiple assets into one instance.",
+    "explanation": "✅ Multi-Resource Support is a property available in workflow models that enables a single workflow instance to process multiple payloads (assets or pages) simultaneously. This significantly improves performance and reduces load on the AEM instance when handling bulk operations. ❌ Multi-Resource Helper is not an actual property or configuration in AEM workflows — it’s an invalid/fictional option. ❌ Transient Workflow relates to temporary workflows that do not persist history to the JCR (to improve system performance), but it does not merge multiple assets into one instance.",
     "tags": [
-      "Adobe Official Documentation \u2013 Multi-Resource Support in AEM Workflows",
-      "Adobe Official Documentation \u2013 Creating Workflow model"
+      "Adobe Official Documentation – Multi-Resource Support in AEM Workflows",
+      "Adobe Official Documentation – Creating Workflow model"
     ],
     "domainConfidence": "high"
   },
@@ -467,7 +467,7 @@
     "id": "ad0-e128:0021",
     "legacyId": "q_21",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A developer needs to map a React image component to a corresponding AEM image component. Which code should the developer use?",
     "options": [
       "RefTo(Image, ImageEditConfig)('wknd-spa-react/components/image');",
@@ -480,11 +480,11 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 MapTo is the correct method for mapping a React SPA component to an AEM resourceType. The correct syntax for MapTo is: MapTo('resourceType')(ReactComponent, EditConfig); First argument: the AEM resourceType ('wknd-spa-react/components/image'), Second argument: the React component (Image) and optional edit configuration (ImageEditConfig). \u274c RefTo is used differently \u2014 mainly for cross-referencing already mapped components inside SPA components, not for initial mapping.",
+    "explanation": "✅ MapTo is the correct method for mapping a React SPA component to an AEM resourceType. The correct syntax for MapTo is: MapTo('resourceType')(ReactComponent, EditConfig); First argument: the AEM resourceType ('wknd-spa-react/components/image'), Second argument: the React component (Image) and optional edit configuration (ImageEditConfig). ❌ RefTo is used differently — mainly for cross-referencing already mapped components inside SPA components, not for initial mapping.",
     "tags": [
-      "Adobe Official Documentation \u2013 Mapping Components Using MapTo"
+      "Adobe Official Documentation – Mapping Components Using MapTo"
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0022",
@@ -503,10 +503,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Dispatcher Flush Agent is the Adobe-recommended method to explicitly and safely clear or invalidate cached resources at the Dispatcher layer. When content is activated or modified, the Flush Agent sends an HTTP request (usually to /dispatcher/invalidate.cache) to the Dispatcher to trigger cache invalidation. It is automated, controlled, and scalable, making it the best practice for cache management in production systems. \u274c Restarting the Dispatcher is inefficient and highly discouraged for regular cache invalidation because it can cause downtime. \u274c Deleting cache manually via filesystem is risky, error-prone, and not a scalable practice \u2014 especially across multiple Dispatcher instances. \u274c Sling Content Distribution is used for content synchronization between AEM instances, not for Dispatcher cache management.",
+    "explanation": "✅ Dispatcher Flush Agent is the Adobe-recommended method to explicitly and safely clear or invalidate cached resources at the Dispatcher layer. When content is activated or modified, the Flush Agent sends an HTTP request (usually to /dispatcher/invalidate.cache) to the Dispatcher to trigger cache invalidation. It is automated, controlled, and scalable, making it the best practice for cache management in production systems. ❌ Restarting the Dispatcher is inefficient and highly discouraged for regular cache invalidation because it can cause downtime. ❌ Deleting cache manually via filesystem is risky, error-prone, and not a scalable practice — especially across multiple Dispatcher instances. ❌ Sling Content Distribution is used for content synchronization between AEM instances, not for Dispatcher cache management.",
     "tags": [
-      "Adobe Official Documentation \u2013 Configuring Dispatcher Flush Agents",
-      "Adobe Official Documentation \u2013 Dispatcher Cache Invalidation"
+      "Adobe Official Documentation – Configuring Dispatcher Flush Agents",
+      "Adobe Official Documentation – Dispatcher Cache Invalidation"
     ],
     "domainConfidence": "high"
   },
@@ -514,7 +514,7 @@
     "id": "ad0-e128:0023",
     "legacyId": "q_23",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A front-end developer working on an AEM SPA project is unable to see a property that should be exposed by a component added to the page. Which option would provide information on whether the required property is exposed by the Sling Model?",
     "options": [
       "[homepage-path]/sling.json",
@@ -527,11 +527,11 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 [homepage-path]/model.json is the correct endpoint to inspect the Sling Model Exporter output in an AEM SPA project. It returns the serialized JSON representation of the page and its components based on the Sling Models exposed for SPA consumption. If a property (e.g., title, image, description) isn't showing here, then it likely means it\u2019s not properly exposed in the corresponding Sling Model. \u274c [homepage-path]/sling.json provides a JCR structure serialization, not the model exported JSON \u2014 it\u2019s more raw and not useful for SPA data binding. \u274c [homepage-path]/sling-model.json is not a valid standard AEM endpoint \u2014 typo/misunderstanding. \u274c [homepage-path]/content.json does not exist as a standard export either \u2014 invalid for Sling Model checks.",
+    "explanation": "✅ [homepage-path]/model.json is the correct endpoint to inspect the Sling Model Exporter output in an AEM SPA project. It returns the serialized JSON representation of the page and its components based on the Sling Models exposed for SPA consumption. If a property (e.g., title, image, description) isn't showing here, then it likely means it’s not properly exposed in the corresponding Sling Model. ❌ [homepage-path]/sling.json provides a JCR structure serialization, not the model exported JSON — it’s more raw and not useful for SPA data binding. ❌ [homepage-path]/sling-model.json is not a valid standard AEM endpoint — typo/misunderstanding. ❌ [homepage-path]/content.json does not exist as a standard export either — invalid for Sling Model checks.",
     "tags": [
-      "Adobe Official Documentation \u2013 Sling Model Exporter for AEM SPA"
+      "Adobe Official Documentation – Sling Model Exporter for AEM SPA"
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0024",
@@ -550,9 +550,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Apache Sling Logging Configuration is the correct OSGi configuration that allows developers to: Create custom loggers for specific packages or classes, Adjust log levels (e.g., DEBUG, INFO, WARN, ERROR) for different parts of the application, Redirect logs into custom files if necessary. This is how you control logging granularity for custom APIs, backend services, or any Java classes inside AEM. \u274c Adobe Granite Log Analysis Service is used for analyzing existing logs (e.g., tailing, monitoring) \u2014 not for configuring logging levels. \u274c Apache Sling Log Tracker Service monitors logs dynamically but does not set log levels. \u274c Apache Sling Logging Writer Configuration defines how and where log messages are written, but not the log level or logger category creation.",
+    "explanation": "✅ Apache Sling Logging Configuration is the correct OSGi configuration that allows developers to: Create custom loggers for specific packages or classes, Adjust log levels (e.g., DEBUG, INFO, WARN, ERROR) for different parts of the application, Redirect logs into custom files if necessary. This is how you control logging granularity for custom APIs, backend services, or any Java classes inside AEM. ❌ Adobe Granite Log Analysis Service is used for analyzing existing logs (e.g., tailing, monitoring) — not for configuring logging levels. ❌ Apache Sling Log Tracker Service monitors logs dynamically but does not set log levels. ❌ Apache Sling Logging Writer Configuration defines how and where log messages are written, but not the log level or logger category creation.",
     "tags": [
-      "Adobe Official Documentation \u2013 Configuring Log Support"
+      "Adobe Official Documentation – Configuring Log Support"
     ],
     "domainConfidence": "high"
   },
@@ -573,9 +573,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In AEM Dispatcher, if a request is denied based on /filter rules, the Dispatcher does not forward the request to AEM. Instead, it immediately returns a 404 Not Found response to the client. Why 404? From Dispatcher\u2019s point of view, the resource simply \"does not exist\" because it was intentionally filtered out. \u274c 401 Unauthorized is used when authentication is required, but the client has not provided credentials \u2014 not applicable here. \u274c 403 Forbidden would imply the resource exists but access is forbidden \u2014 but Dispatcher treats denied requests as missing. \u274c 400 Bad Request would imply the client sent a malformed request \u2014 not the case here. Thus, by default, Dispatcher returns 404 when a URL is denied via filters.",
+    "explanation": "✅ In AEM Dispatcher, if a request is denied based on /filter rules, the Dispatcher does not forward the request to AEM. Instead, it immediately returns a 404 Not Found response to the client. Why 404? From Dispatcher’s point of view, the resource simply \"does not exist\" because it was intentionally filtered out. ❌ 401 Unauthorized is used when authentication is required, but the client has not provided credentials — not applicable here. ❌ 403 Forbidden would imply the resource exists but access is forbidden — but Dispatcher treats denied requests as missing. ❌ 400 Bad Request would imply the client sent a malformed request — not the case here. Thus, by default, Dispatcher returns 404 when a URL is denied via filters.",
     "tags": [
-      "Adobe Official Documentation \u2013 Dispatcher Example Filter Deny"
+      "Adobe Official Documentation – Dispatcher Example Filter Deny"
     ],
     "domainConfidence": "high"
   },
@@ -595,10 +595,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": ".content.xml is the file that defines the component's node properties inside JCR (Java Content Repository). It sets important metadata such as sling:resourceType, jcr:title, componentGroup, etc. This XML defines the component itself inside the repository under /apps/snow/components/custom-component. \u274c dialog.xml is wrong \u2014 dialogs are usually defined inside a _cq_dialog folder and rendered via Touch UI dialogs, not directly by a standalone dialog.xml. \u274c _cq_edit_dialog is a folder or node used to define the Touch UI Dialog structure (and inside it there are field definitions), but it is not the actual component definition file.",
+    "explanation": ".content.xml is the file that defines the component's node properties inside JCR (Java Content Repository). It sets important metadata such as sling:resourceType, jcr:title, componentGroup, etc. This XML defines the component itself inside the repository under /apps/snow/components/custom-component. ❌ dialog.xml is wrong — dialogs are usually defined inside a _cq_dialog folder and rendered via Touch UI dialogs, not directly by a standalone dialog.xml. ❌ _cq_edit_dialog is a folder or node used to define the Touch UI Dialog structure (and inside it there are field definitions), but it is not the actual component definition file.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Components Overview",
+        "text": "Adobe Official Documentation – AEM Components Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/components/components"
       }
     ],
@@ -621,14 +621,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "dispatcher.any is the default configuration file for AEM Dispatcher. It contains all filter rules, cache settings, renders, statistics, and other Dispatcher behavior configurations. \u274c dispatcher.config, dispatcher.conf, and dispatcher.all are invalid file names in official Dispatcher documentation and setups.",
+    "explanation": "dispatcher.any is the default configuration file for AEM Dispatcher. It contains all filter rules, cache settings, renders, statistics, and other Dispatcher behavior configurations. ❌ dispatcher.config, dispatcher.conf, and dispatcher.all are invalid file names in official Dispatcher documentation and setups.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Dispatcher Configuration Overview",
+        "text": "Adobe Official Documentation – Dispatcher Configuration Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Installing Dispatcher",
+        "text": "Adobe Official Documentation – Installing Dispatcher",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/getting-started/dispatcher-install"
       }
     ],
@@ -651,10 +651,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct Maven command is mvn clean install -PautoInstallSinglePackage. clean \u2192 Deletes the previous build artifacts to ensure a fresh build. install \u2192 Compiles the code, packages it, and installs it into the local Maven repository. -PautoInstallSinglePackage \u2192 Tells Maven to automatically install the generated all-package (the complete AEM package) onto the local AEM instance. \u274c update install and update commands do not exist in standard Maven commands. \u274c mvn install -PautoInstallSinglePackage would install but without a clean build \u2014 risking leftover artifacts causing errors.",
+    "explanation": "The correct Maven command is mvn clean install -PautoInstallSinglePackage. clean → Deletes the previous build artifacts to ensure a fresh build. install → Compiles the code, packages it, and installs it into the local Maven repository. -PautoInstallSinglePackage → Tells Maven to automatically install the generated all-package (the complete AEM package) onto the local AEM instance. ❌ update install and update commands do not exist in standard Maven commands. ❌ mvn install -PautoInstallSinglePackage would install but without a clean build — risking leftover artifacts causing errors.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 How to Build AEM Projects using Apache Maven",
+        "text": "Adobe Official Documentation – How to Build AEM Projects using Apache Maven",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/devtools/ht-projects-maven"
       }
     ],
@@ -677,10 +677,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The AEM Project Archetype is based on Apache Maven \u2014 a Java-based build automation tool widely used for building AEM applications. It structures the project according to best practices with clearly separated modules (core, ui.apps, ui.content, dispatcher, etc.). \u274c Webpack is used for front-end bundling (CSS/JS), not project setup for AEM backend. \u274c Node.js Project Template would be for pure JavaScript applications, not AEM. \u274c Gradle Build Template is another build tool (popular in Android), but not used for standard AEM project generation.",
+    "explanation": "The AEM Project Archetype is based on Apache Maven — a Java-based build automation tool widely used for building AEM applications. It structures the project according to best practices with clearly separated modules (core, ui.apps, ui.content, dispatcher, etc.). ❌ Webpack is used for front-end bundling (CSS/JS), not project setup for AEM backend. ❌ Node.js Project Template would be for pure JavaScript applications, not AEM. ❌ Gradle Build Template is another build tool (popular in Android), but not used for standard AEM project generation.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype Overview",
+        "text": "Adobe Official Documentation – AEM Project Archetype Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       }
     ],
@@ -703,10 +703,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "data-sly-call is used in HTL (Sightly) when you want to invoke a template or function \u2014 like loading client libraries dynamically (CSS or JS). In this case, ${clientlib.css @ categories='myCategory'} calls the CSS clientlib rendering template. \u274c data-sly-test is used for conditional rendering (e.g., if-else logic) \u2014 not for calling templates. \u274c data-sly-use is used to import Java classes, JavaScript, or Sling Models, not to call templates directly. \u274c data-sly-get is used to retrieve properties from a model \u2014 not for calling anything.",
+    "explanation": "data-sly-call is used in HTL (Sightly) when you want to invoke a template or function — like loading client libraries dynamically (CSS or JS). In this case, ${clientlib.css @ categories='myCategory'} calls the CSS clientlib rendering template. ❌ data-sly-test is used for conditional rendering (e.g., if-else logic) — not for calling templates. ❌ data-sly-use is used to import Java classes, JavaScript, or Sling Models, not to call templates directly. ❌ data-sly-get is used to retrieve properties from a model — not for calling anything.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 HTL Specification: Calling Templates",
+        "text": "Adobe Official Documentation – HTL Specification: Calling Templates",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-htl/content/specification#calling-templates"
       }
     ],
@@ -729,10 +729,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 dispatcher.log is the correct log file that captures: Cache requests (cache hits, misses, invalidations), Cache flush operations, Detailed Dispatcher behavior for serving pages, assets, and handling invalidation rules. \u274c error.log records general system errors and OSGi bundle errors, not Dispatcher cache behavior. Also internal AEM cache operations (like Sling caches, JCR caches). \u274c request.log logs HTTP request and response data for the AEM instance itself (status codes, timing), not Dispatcher cache handling. \u274c access.log is typically an Apache or web server log capturing raw HTTP access data, but not cache behavior details.",
+    "explanation": "✅ dispatcher.log is the correct log file that captures: Cache requests (cache hits, misses, invalidations), Cache flush operations, Detailed Dispatcher behavior for serving pages, assets, and handling invalidation rules. ❌ error.log records general system errors and OSGi bundle errors, not Dispatcher cache behavior. Also internal AEM cache operations (like Sling caches, JCR caches). ❌ request.log logs HTTP request and response data for the AEM instance itself (status codes, timing), not Dispatcher cache handling. ❌ access.log is typically an Apache or web server log capturing raw HTTP access data, but not cache behavior details.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring Dispatcher",
+        "text": "Adobe Official Documentation – Configuring Dispatcher",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
       }
     ],
@@ -742,7 +742,7 @@
     "id": "ad0-e128:0032",
     "legacyId": "q_32",
     "examId": "ad0-e128",
-    "domain": "assets-msm-i18n",
+    "domain": "fragments-headless",
     "question": "An AEM developer wants to create a Content Fragment Model. The option to do so is not available. The developer wants to make sure the model stays local to the project. What does the developer need to do to have the option to create a Content Fragment model?",
     "options": [
       "Extend the ContentFragmentModels class",
@@ -754,14 +754,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM, Content Fragment Models are governed by a configuration that must be enabled manually for the site or folder. To enable this: Go to Tools \u2192 General \u2192 Configuration Browser. Create or select a configuration container. Check 'Enable Content Fragment Models'. Once enabled, authors can create and manage Content Fragment Models under the selected site structure.",
+    "explanation": "In AEM, Content Fragment Models are governed by a configuration that must be enabled manually for the site or folder. To enable this: Go to Tools → General → Configuration Browser. Create or select a configuration container. Check 'Enable Content Fragment Models'. Once enabled, authors can create and manage Content Fragment Models under the selected site structure.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Content Fragment Models",
+        "text": "Adobe Official Documentation – Content Fragment Models",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/assets/content-fragments/content-fragments-models"
       }
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0033",
@@ -780,10 +780,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Adobe Granite OAuth Authentication Handler is the correct handler that supports OAuth 2.0 authentication flows in AEM. It allows integration with external OAuth providers (such as Google, Facebook, LinkedIn, etc.) to enable social media login functionality. \u274c AEM Platform Authentication Handler is a general authentication mechanism for internal user authentication, not OAuth-based. \u274c AEM Communities Social OAuth Provider was used in older Community modules \u2014 it is deprecated and not the general-purpose OAuth handler anymore. \u274c Adobe Granite OAuth Authentication Provider \u2014 this name sounds plausible but the correct official service is the Authentication Handler, not 'Provider'.",
+    "explanation": "✅ Adobe Granite OAuth Authentication Handler is the correct handler that supports OAuth 2.0 authentication flows in AEM. It allows integration with external OAuth providers (such as Google, Facebook, LinkedIn, etc.) to enable social media login functionality. ❌ AEM Platform Authentication Handler is a general authentication mechanism for internal user authentication, not OAuth-based. ❌ AEM Communities Social OAuth Provider was used in older Community modules — it is deprecated and not the general-purpose OAuth handler anymore. ❌ Adobe Granite OAuth Authentication Provider — this name sounds plausible but the correct official service is the Authentication Handler, not 'Provider'.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM OAuth Authentication Handler",
+        "text": "Adobe Official Documentation – AEM OAuth Authentication Handler",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/security/saml-2-0-authenticationhandler"
       }
     ],
@@ -793,7 +793,7 @@
     "id": "ad0-e128:0034",
     "legacyId": "q_34",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "An AEM SPA projects, the PageModelManager leverages the JSON Model Exporter. Which two meta fields are exposed through the exporter? (Choose two.)",
     "options": [
       "type",
@@ -807,18 +807,18 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 type: This field represents the Sling resource type of the exported model (for example, core/wcm/components/text/v2/text). It's critical for mapping the backend component to the frontend SPA component. \u2705 children: This field contains child resources/components under the exported resource. It allows the PageModelManager to build the complete page structure dynamically for SPAs. \u274c resource: There is no generic 'resource' field exported in the JSON model \u2014 properties are exposed individually, not as a single resource. \u274c parent: The JSON model does not automatically expose a 'parent' field in the serialized output. Parent relationships are determined by the structure but not directly exported.",
+    "explanation": "✅ type: This field represents the Sling resource type of the exported model (for example, core/wcm/components/text/v2/text). It's critical for mapping the backend component to the frontend SPA component. ✅ children: This field contains child resources/components under the exported resource. It allows the PageModelManager to build the complete page structure dynamically for SPAs. ❌ resource: There is no generic 'resource' field exported in the JSON model — properties are exposed individually, not as a single resource. ❌ parent: The JSON model does not automatically expose a 'parent' field in the serialized output. Parent relationships are determined by the structure but not directly exported.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 SPA Page Component in AEM",
+        "text": "Adobe Official Documentation – SPA Page Component in AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/spas/spa-page-component"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Sling Model Exporter",
+        "text": "Adobe Official Documentation – Sling Model Exporter",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/foundation/development/understand-sling-model-exporter"
       }
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0035",
@@ -837,10 +837,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Sling Distribution is the correct mechanism for synchronizing user data, content, and other resources between AEM instances, particularly across multiple publish servers in a publish farm setup. It provides reliable, asynchronous, and scalable distribution of resources using agents and endpoints. \u274c Sling CURL is not an official feature \u2014 it's just a generic HTTP command and not designed for automatic synchronization. \u274c Replication Agents are mainly used for replicating content from author to publish or author to dispatcher \u2014 not for publish-to-publish synchronization. \u274c Sling Replication Agents \u2014 there is no such standard service named like this in AEM.",
+    "explanation": "✅ Sling Distribution is the correct mechanism for synchronizing user data, content, and other resources between AEM instances, particularly across multiple publish servers in a publish farm setup. It provides reliable, asynchronous, and scalable distribution of resources using agents and endpoints. ❌ Sling CURL is not an official feature — it's just a generic HTTP command and not designed for automatic synchronization. ❌ Replication Agents are mainly used for replicating content from author to publish or author to dispatcher — not for publish-to-publish synchronization. ❌ Sling Replication Agents — there is no such standard service named like this in AEM.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 User Synchronization Across Publish Farms",
+        "text": "Adobe Official Documentation – User Synchronization Across Publish Farms",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/security/sync"
       }
     ],
@@ -850,7 +850,7 @@
     "id": "ad0-e128:0036",
     "legacyId": "q_36",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "When using a hybrid implementation, which format does the Sling Model Exporter support for rendering AEM content using custom business logic?",
     "options": [
       "JSON",
@@ -862,14 +862,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Sling Model Exporter is primarily used to serialize Sling Models into JSON format. This is crucial when building hybrid applications (like SPAs) where backend AEM content must be exposed as structured JSON for consumption by front-end frameworks (React, Angular, etc.). \u274c HTML rendering is handled separately through standard HTL templates, not by Sling Model Exporters. \u274c HTL is a server-side templating language for rendering HTML, but not a serialized format or model export format.",
+    "explanation": "✅ Sling Model Exporter is primarily used to serialize Sling Models into JSON format. This is crucial when building hybrid applications (like SPAs) where backend AEM content must be exposed as structured JSON for consumption by front-end frameworks (React, Angular, etc.). ❌ HTML rendering is handled separately through standard HTL templates, not by Sling Model Exporters. ❌ HTL is a server-side templating language for rendering HTML, but not a serialized format or model export format.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Understand Sling Model Exporter",
+        "text": "Adobe Official Documentation – Understand Sling Model Exporter",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/foundation/development/understand-sling-model-exporter"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Develop Sling Model Exporters",
+        "text": "Adobe Official Documentation – Develop Sling Model Exporters",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/foundation/development/develop-sling-model-exporter"
       }
     ],
@@ -892,14 +892,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM, workflow models are stored under the path /var/workflow/models. When a developer wants to create a draft version or a new model programmatically, the model structure should be placed inside /var/workflow/models/. \u274c /var/models/workflowdrafts is not a valid structure for workflows in AEM \u2014 this path would not be recognized. \u274c /var/workflow/workflowdrafts skips the important /models node, which groups workflow definitions. \u274c /var/packages/workflow/models/workflowdrafts does not exist for workflows \u2014 packages are unrelated.",
+    "explanation": "In AEM, workflow models are stored under the path /var/workflow/models. When a developer wants to create a draft version or a new model programmatically, the model structure should be placed inside /var/workflow/models/. ❌ /var/models/workflowdrafts is not a valid structure for workflows in AEM — this path would not be recognized. ❌ /var/workflow/workflowdrafts skips the important /models node, which groups workflow definitions. ❌ /var/packages/workflow/models/workflowdrafts does not exist for workflows — packages are unrelated.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Creating Workflow Models",
+        "text": "Adobe Official Documentation – Creating Workflow Models",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/extending-aem/extending-workflows/workflows-models"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Variables in AEM Workflows",
+        "text": "Adobe Official Documentation – Variables in AEM Workflows",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/extending-aem/extending-workflows/using-variables-in-aem-workflows"
       }
     ],
@@ -922,14 +922,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "npm run dev is the correct command. It builds the front-end assets (JavaScript, CSS) for the SPA or frontend module. It produces the clientlib-site and clientlib-dependencies, which are then packaged into the ui.apps back-end module for AEM to serve. \u274c mvn clean install -PautoinstallPackage would deploy the full Maven project (Java, OSGi bundles, front-end packaged artifacts) but does not itself build the frontend resources separately. \u274c npm clean install -PautoinstallPackage \u2014 invalid command syntax (mixing npm and Maven). \u274c mvn run dev \u2014 also invalid command for Maven (no run dev goal).",
+    "explanation": "npm run dev is the correct command. It builds the front-end assets (JavaScript, CSS) for the SPA or frontend module. It produces the clientlib-site and clientlib-dependencies, which are then packaged into the ui.apps back-end module for AEM to serve. ❌ mvn clean install -PautoinstallPackage would deploy the full Maven project (Java, OSGi bundles, front-end packaged artifacts) but does not itself build the frontend resources separately. ❌ npm clean install -PautoinstallPackage — invalid command syntax (mixing npm and Maven). ❌ mvn run dev — also invalid command for Maven (no run dev goal).",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype Frontend Module",
+        "text": "Adobe Official Documentation – AEM Project Archetype Frontend Module",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview#frontend-module"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Using Client-Side Libraries",
+        "text": "Adobe Official Documentation – Using Client-Side Libraries",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/introduction/clientlibs"
       }
     ],
@@ -952,14 +952,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In a default AEM installation, the Author instance (used for content creation, site administration, and editing) runs on port 4502. \u274c 4503 is the default port for the Publish instance, which serves final content to end-users. \u274c 4501 and \u274c 4504 are not used by default in standard AEM setups. Author Environment \u2192 Default: http://localhost:4502, Publish Environment \u2192 Default: http://localhost:4503.",
+    "explanation": "✅ In a default AEM installation, the Author instance (used for content creation, site administration, and editing) runs on port 4502. ❌ 4503 is the default port for the Publish instance, which serves final content to end-users. ❌ 4501 and ❌ 4504 are not used by default in standard AEM setups. Author Environment → Default: http://localhost:4502, Publish Environment → Default: http://localhost:4503.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Installation Overview",
+        "text": "Adobe Official Documentation – AEM Installation Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-guides/using/install-guide/on-prem-ig/download-install-upgrade-aemg/download-install-aem"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Deploying and Maintaining AEM",
+        "text": "Adobe Official Documentation – Deploying and Maintaining AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65-lts/content/implementing/deploying/deploying/deploy"
       }
     ],
@@ -982,10 +982,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "When a locked component inside the structure section of an editable template is unlocked, the component's content is automatically moved to the initial content of the editable template (/conf/.../settings/wcm/templates/.../initial). This preserves authored content without deleting it. The initial content becomes available for authors to modify freely on pages created from the template. \u274c The content is not deleted after unlocking. \u274c The content is not ignored. \u274c It is moved (not simply copied) into the initial content area to maintain integrity and allow edits.",
+    "explanation": "When a locked component inside the structure section of an editable template is unlocked, the component's content is automatically moved to the initial content of the editable template (/conf/.../settings/wcm/templates/.../initial). This preserves authored content without deleting it. The initial content becomes available for authors to modify freely on pages created from the template. ❌ The content is not deleted after unlocking. ❌ The content is not ignored. ❌ It is moved (not simply copied) into the initial content area to maintain integrity and allow edits.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Editable Templates and Structure Behavior",
+        "text": "Adobe Official Documentation – Editable Templates and Structure Behavior",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/platform/templates/page-templates-editable"
       }
     ],
@@ -1008,14 +1008,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In AEM, when setting up environment-specific configurations (for example, different settings for Author and Publish), the configuration folders must follow strict naming conventions. \u2705 The correct folder for the authoring environment must be named config.author. It ensures that AEM correctly picks up and applies the configuration when it is running in author runmode. \u274c autor.config is a misspelled word \u2014 invalid in AEM. \u274c conf.author would be incorrect \u2014 conf is used for Content Fragments and Editable Templates, not for OSGi configuration folders. \u274c .config alone is not sufficient and is invalid for environment-specific configurations.",
+    "explanation": "✅ In AEM, when setting up environment-specific configurations (for example, different settings for Author and Publish), the configuration folders must follow strict naming conventions. ✅ The correct folder for the authoring environment must be named config.author. It ensures that AEM correctly picks up and applies the configuration when it is running in author runmode. ❌ autor.config is a misspelled word — invalid in AEM. ❌ conf.author would be incorrect — conf is used for Content Fragments and Editable Templates, not for OSGi configuration folders. ❌ .config alone is not sufficient and is invalid for environment-specific configurations.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi for AEM as a Cloud Service",
+        "text": "Adobe Official Documentation – Configuring OSGi for AEM as a Cloud Service",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/configuring-osgi"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi for AEM 6.5",
+        "text": "Adobe Official Documentation – Configuring OSGi for AEM 6.5",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configuring-osgi"
       }
     ],
@@ -1038,14 +1038,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The Request Log (request.log) captures HTTP request and response information for each request processed by an AEM instance. It includes details like the request method (GET, POST), URI, response time, and HTTP status codes (200, 404, 500, etc.). \u274c Dispatcher Log records cache behavior, cache hits/misses, and invalidations on the Dispatcher (not AEM instance requests). \u274c Debug Log (part of error.log at DEBUG level) provides detailed system-level debugging messages, not clean request/response traces. \u274c Stout Log (stdout.log) captures standard output (console logs) from the JVM \u2014 not structured request information.",
+    "explanation": "The Request Log (request.log) captures HTTP request and response information for each request processed by an AEM instance. It includes details like the request method (GET, POST), URI, response time, and HTTP status codes (200, 404, 500, etc.). ❌ Dispatcher Log records cache behavior, cache hits/misses, and invalidations on the Dispatcher (not AEM instance requests). ❌ Debug Log (part of error.log at DEBUG level) provides detailed system-level debugging messages, not clean request/response traces. ❌ Stout Log (stdout.log) captures standard output (console logs) from the JVM — not structured request information.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Logging Overview",
+        "text": "Adobe Official Documentation – AEM Logging Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configure-logging"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Logging for AEM as a Cloud Service",
+        "text": "Adobe Official Documentation – Logging for AEM as a Cloud Service",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/logging"
       }
     ],
@@ -1067,10 +1067,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 /system/console/configMgr is the correct URL path to access the OSGi Configuration Manager in AEM. This interface allows you to view, edit, and manage all available OSGi configurations (like authentication, replication agents, indexing, dispatcher flush agents, etc.). \u274c /webConsole/configMgr and /console/configMgr are invalid paths \u2014 they will result in 404 Not Found errors if entered.",
+    "explanation": "✅ /system/console/configMgr is the correct URL path to access the OSGi Configuration Manager in AEM. This interface allows you to view, edit, and manage all available OSGi configurations (like authentication, replication agents, indexing, dispatcher flush agents, etc.). ❌ /webConsole/configMgr and /console/configMgr are invalid paths — they will result in 404 Not Found errors if entered.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Web Console",
+        "text": "Adobe Official Documentation – AEM Web Console",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/web-console"
       }
     ],
@@ -1080,7 +1080,7 @@
     "id": "ad0-e128:0044",
     "legacyId": "q_44",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "An AEM developer is creating a custom component and needs the Sling Model to be automatically recognized by the JSON Model API. Which interface should the developer implement to complete the missing part in this code? public interface CustomComponent extends ________ { public String getMessage(); }",
     "options": [
       "ComponentJson",
@@ -1092,14 +1092,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 ComponentExporter is the correct interface that a Sling Model must implement to be exported automatically as JSON via the AEM JSON Model API. It allows the model to be consumed by Single Page Applications (SPA) such as React and Angular through the AEM SPA Editor. \u274c ComponentJson is not a recognized Sling Models API interface. \u274c ComponentControl is not part of the Sling Model Exporter \u2014 it is invalid in this context.",
+    "explanation": "✅ ComponentExporter is the correct interface that a Sling Model must implement to be exported automatically as JSON via the AEM JSON Model API. It allows the model to be consumed by Single Page Applications (SPA) such as React and Angular through the AEM SPA Editor. ❌ ComponentJson is not a recognized Sling Models API interface. ❌ ComponentControl is not part of the Sling Model Exporter — it is invalid in this context.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Develop Sling Model Exporters",
+        "text": "Adobe Official Documentation – Develop Sling Model Exporters",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/foundation/development/develop-sling-model-exporter"
       },
       {
-        "text": "Adobe Official Documentation \u2013 JSON Exporter for Components",
+        "text": "Adobe Official Documentation – JSON Exporter for Components",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/components/json-exporter"
       }
     ],
@@ -1123,10 +1123,10 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 type: lucene defines that the index should use Lucene indexing, which is necessary for full-text search capabilities in AEM. \u2705 async: async allows the index to be updated asynchronously, which is best practice for non-blocking writes and scalability. \u274c includePropertyNames: [full] is not required for basic full-text indexing \u2014 it's used for property-based constraints, not global full-text search. \u274c type: indexProperty is invalid \u2014 there is no such recognized value for type under /oak:index.",
+    "explanation": "✅ type: lucene defines that the index should use Lucene indexing, which is necessary for full-text search capabilities in AEM. ✅ async: async allows the index to be updated asynchronously, which is best practice for non-blocking writes and scalability. ❌ includePropertyNames: [full] is not required for basic full-text indexing — it's used for property-based constraints, not global full-text search. ❌ type: indexProperty is invalid — there is no such recognized value for type under /oak:index.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Oak Queries and Indexing",
+        "text": "Adobe Official Documentation – Oak Queries and Indexing",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"
       }
     ],
@@ -1149,14 +1149,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "Correct approach: Creating a custom rendering script (e.g., tile.html) inside Component B allows you to define a specialized 'tile' display without affecting the default rendering. Then, in Component A, you can use data-sly-resource with a Sling selector (e.g., tile) to render each item differently. This keeps Component B's default view intact and allows reuse of the tile rendering across other components in the future. \u274c Overlaying Component B or inheriting directly would change or complicate the main rendering \u2014 not the right approach here. \u274c data-sly-include pulls the whole rendering of Component B directly, not selectively with a different view (tile).",
+    "explanation": "Correct approach: Creating a custom rendering script (e.g., tile.html) inside Component B allows you to define a specialized 'tile' display without affecting the default rendering. Then, in Component A, you can use data-sly-resource with a Sling selector (e.g., tile) to render each item differently. This keeps Component B's default view intact and allows reuse of the tile rendering across other components in the future. ❌ Overlaying Component B or inheriting directly would change or complicate the main rendering — not the right approach here. ❌ data-sly-include pulls the whole rendering of Component B directly, not selectively with a different view (tile).",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Getting Started with HTL",
+        "text": "Adobe Official Documentation – Getting Started with HTL",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-htl/content/getting-started"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Sightly Component Development",
+        "text": "Adobe Official Documentation – Sightly Component Development",
         "url": "https://experienceleague.adobe.com/docs/events/assets/sightly-component-development.pdf?lang=en"
       }
     ],
@@ -1166,7 +1166,7 @@
     "id": "ad0-e128:0047",
     "legacyId": "q_47",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A developer is viewing this JSON code for a text component in AEM: { \"text\": \"<p>Text</p>\", \"richText\": true, \"type\": \"core/wcm/components/text/v2/text\" }. Which property value is used to map a SPA component to an AEM component?",
     "options": [
       ":type",
@@ -1178,14 +1178,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": ":type property (actually represented as :type in the JSON model) defines the resourceType of the component. It is used by SPA frameworks (React, Angular) via PageModelManager to map AEM components to their corresponding front-end SPA components. \u274c :spa \u2014 no such property exists officially in AEM's JSON export model. \u274c :richText \u2014 simply indicates whether the text content is rich text (true/false), not used for component mapping.",
+    "explanation": ":type property (actually represented as :type in the JSON model) defines the resourceType of the component. It is used by SPA frameworks (React, Angular) via PageModelManager to map AEM components to their corresponding front-end SPA components. ❌ :spa — no such property exists officially in AEM's JSON export model. ❌ :richText — simply indicates whether the text content is rich text (true/false), not used for component mapping.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 JSON Exporter and Mapping Components in SPA",
+        "text": "Adobe Official Documentation – JSON Exporter and Mapping Components in SPA",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/components/json-exporter"
       }
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0048",
@@ -1204,10 +1204,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Apache Virtual Host Configuration (vhost) is responsible for mapping incoming domain names (e.g., www.example.com) to the correct AEM Dispatcher configurations and backend renderers. It determines which AEM site or application the incoming request should reach based on the Host header. Virtual hosts are configured within the Apache web server, typically using <VirtualHost> blocks in a .vhost file. \u274c DNS Server Configuration happens outside of Apache \u2014 it resolves domain names to IP addresses but does not handle routing inside Apache. \u274c Dispatcher Filter Rules (filter.any) control which requests are allowed or denied but do not handle domain name routing. \u274c Apache Global Configuration (httpd.conf) sets global server settings but does not specialize in routing domains per project/site.",
+    "explanation": "✅ Apache Virtual Host Configuration (vhost) is responsible for mapping incoming domain names (e.g., www.example.com) to the correct AEM Dispatcher configurations and backend renderers. It determines which AEM site or application the incoming request should reach based on the Host header. Virtual hosts are configured within the Apache web server, typically using <VirtualHost> blocks in a .vhost file. ❌ DNS Server Configuration happens outside of Apache — it resolves domain names to IP addresses but does not handle routing inside Apache. ❌ Dispatcher Filter Rules (filter.any) control which requests are allowed or denied but do not handle domain name routing. ❌ Apache Global Configuration (httpd.conf) sets global server settings but does not specialize in routing domains per project/site.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Dispatcher Virtual Host Configuration",
+        "text": "Adobe Official Documentation – Dispatcher Virtual Host Configuration",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration#virtual-hosts"
       }
     ],
@@ -1230,10 +1230,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In AEM, OSGi configurations modified through the Web Console (/system/console/configMgr) take the highest precedence at runtime. These changes are stored under /apps/system/config, and they override any statically deployed configurations (like in /apps or /libs). Web Console changes are persisted dynamically and applied immediately without redeployment. \u274c Repository nodes in /libs/*/config are considered read-only and are lowest priority. \u274c Repository nodes under /apps/*/config have a higher priority than /libs, but still lower than Web Console runtime configurations. \u274c .config files under crx-quickstart/launchpad/config are used for initial installation but do not override runtime changes dynamically.",
+    "explanation": "✅ In AEM, OSGi configurations modified through the Web Console (/system/console/configMgr) take the highest precedence at runtime. These changes are stored under /apps/system/config, and they override any statically deployed configurations (like in /apps or /libs). Web Console changes are persisted dynamically and applied immediately without redeployment. ❌ Repository nodes in /libs/*/config are considered read-only and are lowest priority. ❌ Repository nodes under /apps/*/config have a higher priority than /libs, but still lower than Web Console runtime configurations. ❌ .config files under crx-quickstart/launchpad/config are used for initial installation but do not override runtime changes dynamically.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 OSGi Configuration Management",
+        "text": "Adobe Official Documentation – OSGi Configuration Management",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configuring-osgi"
       }
     ],
@@ -1256,10 +1256,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 data-sly-test is used in HTL when you want to conditionally render an HTML element based on an expression's truthiness. In this case, it checks if properties.jcr:title exists before rendering the <h1> element. \u274c data-sly-call is for calling templates, not conditional rendering. \u274c data-sly-if-exists is not a valid HTL attribute \u2014 it's an invalid syntax (there's no data-sly-if-exists directive). \u274c data-sly-use is for injecting models, Java classes, or JavaScript logic, not for conditional rendering.",
+    "explanation": "✅ data-sly-test is used in HTL when you want to conditionally render an HTML element based on an expression's truthiness. In this case, it checks if properties.jcr:title exists before rendering the <h1> element. ❌ data-sly-call is for calling templates, not conditional rendering. ❌ data-sly-if-exists is not a valid HTL attribute — it's an invalid syntax (there's no data-sly-if-exists directive). ❌ data-sly-use is for injecting models, Java classes, or JavaScript logic, not for conditional rendering.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 HTL Block Statements",
+        "text": "Adobe Official Documentation – HTL Block Statements",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-htl/content/getting-started"
       }
     ],
@@ -1270,7 +1270,7 @@
     "legacyId": "q_51",
     "examId": "ad0-e128",
     "domain": "osgi-services",
-    "question": "An OSGi configuration was added to a run mode\u2013specific folder called config.author.staging in an AEM as a Cloud Service instance. However, the application fails to read the configuration. What is the most likely cause of the issue?",
+    "question": "An OSGi configuration was added to a run mode–specific folder called config.author.staging in an AEM as a Cloud Service instance. However, the application fails to read the configuration. What is the most likely cause of the issue?",
     "options": [
       "OSGi configuration runmodes cannot be installed automatically on AEM as a Cloud Service; they must be installed manually using Package Manager.",
       "AEM as a Cloud Service does not support OSGi configuration runmodes.",
@@ -1282,14 +1282,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 In AEM as a Cloud Service, only standard runmodes like config.author, config.publish, and config are supported. Custom sub-runmodes (like config.author.staging, config.publish.qa, etc.) are NOT supported. If a developer tries to define configurations under a custom folder like config.author.staging, AEM Cloud will not recognize or apply these configurations. \u274c OSGi configurations do deploy automatically via Cloud Manager \u2014 no manual upload with Package Manager is needed. \u274c Runmodes are supported \u2014 but only the official ones, not custom ones.",
+    "explanation": "✅ In AEM as a Cloud Service, only standard runmodes like config.author, config.publish, and config are supported. Custom sub-runmodes (like config.author.staging, config.publish.qa, etc.) are NOT supported. If a developer tries to define configurations under a custom folder like config.author.staging, AEM Cloud will not recognize or apply these configurations. ❌ OSGi configurations do deploy automatically via Cloud Manager — no manual upload with Package Manager is needed. ❌ Runmodes are supported — but only the official ones, not custom ones.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi for AEM as a Cloud Service",
+        "text": "Adobe Official Documentation – Configuring OSGi for AEM as a Cloud Service",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/deploying/configuring-osgi"
       },
       {
-        "text": "Adobe Official Documentation \u2013 AEM as a Cloud Service Introduction",
+        "text": "Adobe Official Documentation – AEM as a Cloud Service Introduction",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/overview/introduction"
       }
     ],
@@ -1311,10 +1311,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "Dispatcher ignoreUrlParams controls which query parameters are ignored when caching. In the configuration: All parameters are denied by default (/glob '*' /type 'deny'). Only source and brand are allowed. When Dispatcher evaluates the cache key: If a URL only contains allowed parameters (source, brand), it can be cached. In real behavior: url?sourcefile=value \u2014 Not Cacheable. url?source=value&param=value3 \u2014 Not cacheable. url?source=value&brand=value2 \u2014 Cacheable based only on source and brand.",
+    "explanation": "Dispatcher ignoreUrlParams controls which query parameters are ignored when caching. In the configuration: All parameters are denied by default (/glob '*' /type 'deny'). Only source and brand are allowed. When Dispatcher evaluates the cache key: If a URL only contains allowed parameters (source, brand), it can be cached. In real behavior: url?sourcefile=value — Not Cacheable. url?source=value&param=value3 — Not cacheable. url?source=value&brand=value2 — Cacheable based only on source and brand.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Dispatcher Ignoring URL Parameters",
+        "text": "Adobe Official Documentation – Dispatcher Ignoring URL Parameters",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration#ignoring-url-parameters"
       }
     ],
@@ -1336,10 +1336,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "sling:hideResource is the correct property used to hide a specific child resource (like a tab) when extending or overlaying a Core Component. It effectively removes or hides elements from dialogs, edit configurations, or similar structures without completely redefining the component. \u274c sling:hideTab does not exist as a valid JCR property. \u274c sling:OrderBefore controls the ordering of child nodes \u2014 it does not hide anything. Using sling:hideResource = true is Adobe's recommended best practice when extending Core Components and wanting to customize or simplify dialogs or configurations.",
+    "explanation": "sling:hideResource is the correct property used to hide a specific child resource (like a tab) when extending or overlaying a Core Component. It effectively removes or hides elements from dialogs, edit configurations, or similar structures without completely redefining the component. ❌ sling:hideTab does not exist as a valid JCR property. ❌ sling:OrderBefore controls the ordering of child nodes — it does not hide anything. Using sling:hideResource = true is Adobe's recommended best practice when extending Core Components and wanting to customize or simplify dialogs or configurations.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype",
+        "text": "Adobe Official Documentation – AEM Project Archetype",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       }
     ],
@@ -1362,10 +1362,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In Dispatcher, the /filter section defines which HTTP requests are allowed to pass through to the AEM instance. \u2705 If no /filter section is defined, Dispatcher does not block anything \u2014 all incoming HTTP requests are allowed by default. \u274c Requests are not denied by default \u2014 no security layer is applied if the filter is missing. \u274c Dispatcher does not automatically limit access to only GET requests \u2014 it allows all methods if filters are not defined. \u274c Trusted IP restrictions must be configured manually using additional rules; they are not enforced automatically.",
+    "explanation": "In Dispatcher, the /filter section defines which HTTP requests are allowed to pass through to the AEM instance. ✅ If no /filter section is defined, Dispatcher does not block anything — all incoming HTTP requests are allowed by default. ❌ Requests are not denied by default — no security layer is applied if the filter is missing. ❌ Dispatcher does not automatically limit access to only GET requests — it allows all methods if filters are not defined. ❌ Trusted IP restrictions must be configured manually using additional rules; they are not enforced automatically.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Dispatcher Configuration",
+        "text": "Adobe Official Documentation – Dispatcher Configuration",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-dispatcher/using/configuring/dispatcher-configuration"
       }
     ],
@@ -1387,14 +1387,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "OSGi configurations (such as .config or .cfg.json files) must be deployed inside the ui.apps module under the correct path (/apps/<your-project>/config or /apps/<your-project>/config.author, etc.). core is for Java code (OSGi bundles) \u2014 not for deploying configuration nodes. ui.content is for content structures (pages, templates, etc.) \u2014 not OSGi configs.",
+    "explanation": "OSGi configurations (such as .config or .cfg.json files) must be deployed inside the ui.apps module under the correct path (/apps/<your-project>/config or /apps/<your-project>/config.author, etc.). core is for Java code (OSGi bundles) — not for deploying configuration nodes. ui.content is for content structures (pages, templates, etc.) — not OSGi configs.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Content Package Structure",
+        "text": "Adobe Official Documentation – AEM Project Content Package Structure",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-project-content-package-structure"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi",
+        "text": "Adobe Official Documentation – Configuring OSGi",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configuring-osgi"
       }
     ],
@@ -1416,14 +1416,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 When setting up an AEM SPA project (React or Angular) with SPA Editor integration, you must generate the project using the AEM Project Archetype with the appropriate frontendModule. \u2705 frontendModule=react will scaffold the correct structure for React SPA inside the AEM project. \u274c frontendModule=general sets up a basic non-SPA frontend structure. \u274c frontendModule=core sets up backend Java core code, not the SPA frontend structure.",
+    "explanation": "✅ When setting up an AEM SPA project (React or Angular) with SPA Editor integration, you must generate the project using the AEM Project Archetype with the appropriate frontendModule. ✅ frontendModule=react will scaffold the correct structure for React SPA inside the AEM project. ❌ frontendModule=general sets up a basic non-SPA frontend structure. ❌ frontendModule=core sets up backend Java core code, not the SPA frontend structure.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype",
+        "text": "Adobe Official Documentation – AEM Project Archetype",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       },
       {
-        "text": "Adobe Official Documentation \u2013 SPA Editor Overview",
+        "text": "Adobe Official Documentation – SPA Editor Overview",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/spas/spa-overview"
       }
     ],
@@ -1446,10 +1446,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Connected Assets allows assets stored in a central AEM Assets instance to be accessed as read-only by multiple other AEM Sites instances without duplicating the assets. It enables on-demand retrieval and use of assets across multiple AEM environments \u2014 perfect for distributed content management. \u274c Asset Link Share is not a tool in AEM; it sounds plausible but does not exist. \u274c Package Manager is used for moving packages (content, code) between environments \u2014 not for real-time asset sharing. \u274c Related Assets are individual asset relations (like linked thumbnails) \u2014 they do not manage asset distribution across instances.",
+    "explanation": "✅ Connected Assets allows assets stored in a central AEM Assets instance to be accessed as read-only by multiple other AEM Sites instances without duplicating the assets. It enables on-demand retrieval and use of assets across multiple AEM environments — perfect for distributed content management. ❌ Asset Link Share is not a tool in AEM; it sounds plausible but does not exist. ❌ Package Manager is used for moving packages (content, code) between environments — not for real-time asset sharing. ❌ Related Assets are individual asset relations (like linked thumbnails) — they do not manage asset distribution across instances.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Use Connected Assets",
+        "text": "Adobe Official Documentation – Use Connected Assets",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/assets/admin/use-assets-across-connected-assets-instances"
       }
     ],
@@ -1471,10 +1471,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "File Data Store is used when you want to store large binaries (like assets) in a file system, and it supports Network File Systems (NFS) setups. S3 Data Store is used when integrating with Amazon S3 buckets, not for traditional NFS storage. Content Repository (JCR) stores structured content, not raw file binaries \u2014 it's not a file store.",
+    "explanation": "File Data Store is used when you want to store large binaries (like assets) in a file system, and it supports Network File Systems (NFS) setups. S3 Data Store is used when integrating with Amazon S3 buckets, not for traditional NFS storage. Content Repository (JCR) stores structured content, not raw file binaries — it's not a file store.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 File Data Store",
+        "text": "Adobe Official Documentation – File Data Store",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/data-store-config#file-data-store"
       }
     ],
@@ -1498,7 +1498,7 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 ${page.path @ selectors=''} clears all selectors \u2014 clean URL for every page. \u2705 ${page.path @ removeSelectors={\"preview\",\"details\"}} removes only the listed selectors from the URL. \u274c ${page.path @ remove='preview,details'} \u2014 invalid syntax; no remove directive. \u274c ${page.path @ noSelectors=true} \u2014 invalid; no such attribute noSelectors exists in HTL expressions.",
+    "explanation": "✅ ${page.path @ selectors=''} clears all selectors — clean URL for every page. ✅ ${page.path @ removeSelectors={\"preview\",\"details\"}} removes only the listed selectors from the URL. ❌ ${page.path @ remove='preview,details'} — invalid syntax; no remove directive. ❌ ${page.path @ noSelectors=true} — invalid; no such attribute noSelectors exists in HTL expressions.",
     "tags": [],
     "domainConfidence": "high"
   },
@@ -1519,10 +1519,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM (following OSGi R6 best practices), @Component + @Designate(factory = true) are the correct way to create multi-configuration factories. This structure allows multiple tenant-specific configurations dynamically without rewriting or duplicating code. \u274c Felix SCR annotations (org.apache.felix.scr.annotations.*) are deprecated \u2014 Adobe recommends OSGi R6 annotations. \u274c @ObjectClassDefinition alone defines only the config metadata but does not bind it to a component. \u274c Incorrect import from org.osgi.service.metatype.annotations.Component \u2014 that's a wrong use (should be org.osgi.service.component.annotations.Component).",
+    "explanation": "In AEM (following OSGi R6 best practices), @Component + @Designate(factory = true) are the correct way to create multi-configuration factories. This structure allows multiple tenant-specific configurations dynamically without rewriting or duplicating code. ❌ Felix SCR annotations (org.apache.felix.scr.annotations.*) are deprecated — Adobe recommends OSGi R6 annotations. ❌ @ObjectClassDefinition alone defines only the config metadata but does not bind it to a component. ❌ Incorrect import from org.osgi.service.metatype.annotations.Component — that's a wrong use (should be org.osgi.service.component.annotations.Component).",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi",
+        "text": "Adobe Official Documentation – Configuring OSGi",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configuring-osgi"
       }
     ],
@@ -1544,14 +1544,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "AEM as a Cloud Service \u2192 Core Components are pre-installed and auto-updated. No manual installation needed. Adobe Services Cloud \u2192 This term is too broad (includes things like Adobe Analytics, Target, etc.) \u2014 not a specific AEM distribution. Adobe Managed Services (AMS) \u2192 Just hosting traditional AEM (like 6.5 or older) \u2014 you still manually install Core Components there.",
+    "explanation": "AEM as a Cloud Service → Core Components are pre-installed and auto-updated. No manual installation needed. Adobe Services Cloud → This term is too broad (includes things like Adobe Analytics, Target, etc.) — not a specific AEM distribution. Adobe Managed Services (AMS) → Just hosting traditional AEM (like 6.5 or older) — you still manually install Core Components there.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM as a Cloud Service",
+        "text": "Adobe Official Documentation – AEM as a Cloud Service",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/overview/introduction"
       },
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype",
+        "text": "Adobe Official Documentation – AEM Project Archetype",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       }
     ],
@@ -1575,10 +1575,10 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 Apache Jackrabbit Oak LDAP Identity Provider is responsible for connecting to the LDAP server and authenticating users based on external identities. \u2705 Apache Jackrabbit Oak Default Sync Handler is responsible for synchronizing users and groups from the LDAP directory into the local AEM repository (JCR). \u274c Apache Sling Authentication Service handles general authentication for AEM requests, but not LDAP-specific identity and synchronization. \u274c Apache Sling LDAP Sync Handler \u2014 there is no such official service in AEM; it's an invalid option.",
+    "explanation": "✅ Apache Jackrabbit Oak LDAP Identity Provider is responsible for connecting to the LDAP server and authenticating users based on external identities. ✅ Apache Jackrabbit Oak Default Sync Handler is responsible for synchronizing users and groups from the LDAP directory into the local AEM repository (JCR). ❌ Apache Sling Authentication Service handles general authentication for AEM requests, but not LDAP-specific identity and synchronization. ❌ Apache Sling LDAP Sync Handler — there is no such official service in AEM; it's an invalid option.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring LDAP with AEM",
+        "text": "Adobe Official Documentation – Configuring LDAP with AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/security/ldap-config"
       }
     ],
@@ -1601,10 +1601,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Apache Sling Logging Configuration is the correct service to use when you want to: Define custom loggers for specific packages or classes. Set log levels (e.g., DEBUG, INFO, WARN, ERROR) for your custom Java APIs. \u274c Adobe Granite Log Analysis Service is used for analyzing logs, not for configuring live logging. \u274c Apache Sling Log Tracker Service helps in monitoring logging but does not configure it. \u274c Apache Sling Logging Writer Configuration is for defining where and how logs are written (e.g., file location), not what log level to apply.",
+    "explanation": "✅ Apache Sling Logging Configuration is the correct service to use when you want to: Define custom loggers for specific packages or classes. Set log levels (e.g., DEBUG, INFO, WARN, ERROR) for your custom Java APIs. ❌ Adobe Granite Log Analysis Service is used for analyzing logs, not for configuring live logging. ❌ Apache Sling Log Tracker Service helps in monitoring logging but does not configure it. ❌ Apache Sling Logging Writer Configuration is for defining where and how logs are written (e.g., file location), not what log level to apply.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring Logging in AEM",
+        "text": "Adobe Official Documentation – Configuring Logging in AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configure-logging"
       }
     ],
@@ -1627,14 +1627,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Lucene Index is the correct type when you need: Support for multiple properties in a single index. Asynchronous updates (by setting async=['async'] in the index definition). Full-text search or complex queries. \u274c Property Index is only for single property fast lookup \u2014 not multi-property search. \u274c Ordered Index is used for range queries (e.g., date ranges) \u2014 not general full-text or multi-field searching. \u274c Content Fragment Index is not a standard Oak index \u2014 it's irrelevant here.",
+    "explanation": "✅ Lucene Index is the correct type when you need: Support for multiple properties in a single index. Asynchronous updates (by setting async=['async'] in the index definition). Full-text search or complex queries. ❌ Property Index is only for single property fast lookup — not multi-property search. ❌ Ordered Index is used for range queries (e.g., date ranges) — not general full-text or multi-field searching. ❌ Content Fragment Index is not a standard Oak index — it's irrelevant here.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Oak Queries and Indexing",
+        "text": "Adobe Official Documentation – Oak Queries and Indexing",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Best Practices for Queries and Indexing",
+        "text": "Adobe Official Documentation – Best Practices for Queries and Indexing",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/practices/best-practices-for-queries-and-indexing"
       }
     ],
@@ -1657,14 +1657,14 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 config.author is applied because the instance is running in the author runmode. \u2705 config.author.emea is applied because both author and emea runmodes are active, so configuration matching both will apply. \u274c config.author.dev.emea.ldap is too specific \u2014 it requires all four runmodes (author, dev, emea, and ldap) to be active. Since ldap is not active in this scenario, this configuration will not be applied.",
+    "explanation": "✅ config.author is applied because the instance is running in the author runmode. ✅ config.author.emea is applied because both author and emea runmodes are active, so configuration matching both will apply. ❌ config.author.dev.emea.ldap is too specific — it requires all four runmodes (author, dev, emea, and ldap) to be active. Since ldap is not active in this scenario, this configuration will not be applied.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Configuring Run Modes in AEM",
+        "text": "Adobe Official Documentation – Configuring Run Modes in AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configure-runmodes"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Configuring OSGi",
+        "text": "Adobe Official Documentation – Configuring OSGi",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/configuring/configuring-osgi"
       }
     ],
@@ -1688,14 +1688,14 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "To optimize a query filtering on a specific property (like status), you need to configure an index rule that includes a property definition for status. The property definition for status must have propertyIndex: true to ensure efficient lookups. Aggregates are used for structured content like pages, not for simple property lookups like this. Setting propertyIndex: false would not index the property and would force traversal \u2014 a performance disaster.",
+    "explanation": "To optimize a query filtering on a specific property (like status), you need to configure an index rule that includes a property definition for status. The property definition for status must have propertyIndex: true to ensure efficient lookups. Aggregates are used for structured content like pages, not for simple property lookups like this. Setting propertyIndex: false would not index the property and would force traversal — a performance disaster.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Oak Indexing Best Practices",
+        "text": "Adobe Official Documentation – Oak Indexing Best Practices",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/practices/best-practices-for-queries-and-indexing"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Oak Queries and Indexing",
+        "text": "Adobe Official Documentation – Oak Queries and Indexing",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/queries-and-indexing"
       }
     ],
@@ -1718,14 +1718,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM, Editable Templates are stored under /conf, and filter.xml controls how content is deployed from packages. Setting the mode to 'merge' in filter.xml ensures that existing content (such as author changes to editable templates) is preserved during package deployments. \u274c update mode can still override existing nodes and their children in some cases \u2014 not safe for editable templates. \u274c Moving templates to /etc/templates or /apps/templates is wrong because Editable Templates must live under /conf. \u274c /etc/templates is used for static templates (classic UI) \u2014 not Editable Templates.",
+    "explanation": "In AEM, Editable Templates are stored under /conf, and filter.xml controls how content is deployed from packages. Setting the mode to 'merge' in filter.xml ensures that existing content (such as author changes to editable templates) is preserved during package deployments. ❌ update mode can still override existing nodes and their children in some cases — not safe for editable templates. ❌ Moving templates to /etc/templates or /apps/templates is wrong because Editable Templates must live under /conf. ❌ /etc/templates is used for static templates (classic UI) — not Editable Templates.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Editable Templates",
+        "text": "Adobe Official Documentation – Editable Templates",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/platform/templates/page-templates-editable"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Template Editor",
+        "text": "Adobe Official Documentation – Template Editor",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/page-authoring/template-editor-feature-video-use"
       }
     ],
@@ -1747,10 +1747,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 The maven-surefire-plugin is responsible for executing unit tests and producing test reports (including HTML test results). \u274c selenium-maven-plugin is used for running Selenium tests \u2014 it does not generate Maven project test coverage reports. \u274c maven-pmd-plugin is used for code analysis (static code quality checks) \u2014 not for unit test execution or reporting.",
+    "explanation": "✅ The maven-surefire-plugin is responsible for executing unit tests and producing test reports (including HTML test results). ❌ selenium-maven-plugin is used for running Selenium tests — it does not generate Maven project test coverage reports. ❌ maven-pmd-plugin is used for code analysis (static code quality checks) — not for unit test execution or reporting.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype",
+        "text": "Adobe Official Documentation – AEM Project Archetype",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       }
     ],
@@ -1772,14 +1772,14 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 content is the correct packageType for mutable packages \u2014 typically holding content like authored pages, assets, configurations that change at runtime. \u274c application is used for immutable code (e.g., /apps, /libs) \u2014 not mutable content. \u274c container is used to bundle multiple packages together \u2014 not individual content or application packages directly.",
+    "explanation": "✅ content is the correct packageType for mutable packages — typically holding content like authored pages, assets, configurations that change at runtime. ❌ application is used for immutable code (e.g., /apps, /libs) — not mutable content. ❌ container is used to bundle multiple packages together — not individual content or application packages directly.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM as a Cloud Service Terminology",
+        "text": "Adobe Official Documentation – AEM as a Cloud Service Terminology",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/overview/terminology#Terminology"
       },
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Content Package Structure",
+        "text": "Adobe Official Documentation – AEM Project Content Package Structure",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/implementing/developing/aem-project-content-package-structure"
       }
     ],
@@ -1801,10 +1801,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Adding JVM parameters to the AEM start script (such as start.bat or start.sh) ensures that debug mode or any other custom JVM options are automatically applied every time the AEM server starts. \u274c OSGi Configuration like AEM-start=true does not exist \u2014 OSGi configurations are for service settings, not JVM startup options. \u274c quickstart.properties is used for repository-level settings (like runmodes, repository options) but cannot define JVM parameters.",
+    "explanation": "✅ Adding JVM parameters to the AEM start script (such as start.bat or start.sh) ensures that debug mode or any other custom JVM options are automatically applied every time the AEM server starts. ❌ OSGi Configuration like AEM-start=true does not exist — OSGi configurations are for service settings, not JVM startup options. ❌ quickstart.properties is used for repository-level settings (like runmodes, repository options) but cannot define JVM parameters.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Starting and Stopping AEM",
+        "text": "Adobe Official Documentation – Starting and Stopping AEM",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/deploying/deploying/command-line-start-and-stop"
       }
     ],
@@ -1828,14 +1828,14 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "When setting up a Blueprint in AEM for Multi-Site Manager (MSM), the content structure must follow specific rules: \u2705 The website must have a single root page \u2014 this ensures clean rollout and inheritance setup. \u2705 The immediate child pages of the root should represent language branches (e.g., /en, /fr, /de) \u2014 this allows MSM to manage localized versions easily. \u274c Having a country child page under each language page is not a strict requirement. \u274c Requiring two child pages under each language is not necessary for a valid Blueprint configuration.",
+    "explanation": "When setting up a Blueprint in AEM for Multi-Site Manager (MSM), the content structure must follow specific rules: ✅ The website must have a single root page — this ensures clean rollout and inheritance setup. ✅ The immediate child pages of the root should represent language branches (e.g., /en, /fr, /de) — this allows MSM to manage localized versions easily. ❌ Having a country child page under each language page is not a strict requirement. ❌ Requiring two child pages under each language is not necessary for a valid Blueprint configuration.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Multi Site Manager Feature Video",
+        "text": "Adobe Official Documentation – Multi Site Manager Feature Video",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/translation/multi-site-manager-feature-video-use"
       },
       {
-        "text": "Adobe Official Documentation \u2013 Live Copy and Blueprint",
+        "text": "Adobe Official Documentation – Live Copy and Blueprint",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-learn/sites/multi-site-management/live-copy-and-blueprint"
       }
     ],
@@ -1857,10 +1857,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "Global properties such as dependency versions, plugin versions, Java version, and common configurations must be placed in the parent pom.xml. This ensures that all modules inherit the same values and maintain consistency across the project. \u274c Placing properties inside the core module or individual module POMs leads to duplication, errors, and management difficulties \u2014 it breaks centralized management. AEM Maven projects follow standard multi-module Maven practices, where the parent POM controls global settings.",
+    "explanation": "Global properties such as dependency versions, plugin versions, Java version, and common configurations must be placed in the parent pom.xml. This ensures that all modules inherit the same values and maintain consistency across the project. ❌ Placing properties inside the core module or individual module POMs leads to duplication, errors, and management difficulties — it breaks centralized management. AEM Maven projects follow standard multi-module Maven practices, where the parent POM controls global settings.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM Project Archetype",
+        "text": "Adobe Official Documentation – AEM Project Archetype",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-core-components/using/developing/archetype/overview"
       }
     ],
@@ -1883,10 +1883,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM as a Cloud Service, the Golden Master refers to the publish node (or publish tier) that serves as the primary, authoritative source of public-facing content. It acts as the baseline node that is cloned/scaled automatically to handle traffic across different geographies and auto-scaling scenarios. Content Repository refers to the general JCR content store \u2014 not the Golden Master specifically. Cloud Manager with GitHub Repo manages the deployment pipelines \u2014 not the runtime architecture (Golden Master). Author Node - The Author Node in AEM as a Cloud Service is where content authors and developers work on creating and editing content before it is published to the live site. While crucial for content creation and management, it is not typically considered the Golden Master in this setup.",
+    "explanation": "In AEM as a Cloud Service, the Golden Master refers to the publish node (or publish tier) that serves as the primary, authoritative source of public-facing content. It acts as the baseline node that is cloned/scaled automatically to handle traffic across different geographies and auto-scaling scenarios. Content Repository refers to the general JCR content store — not the Golden Master specifically. Cloud Manager with GitHub Repo manages the deployment pipelines — not the runtime architecture (Golden Master). Author Node - The Author Node in AEM as a Cloud Service is where content authors and developers work on creating and editing content before it is published to the live site. While crucial for content creation and management, it is not typically considered the Golden Master in this setup.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM as a Cloud Service Terminology",
+        "text": "Adobe Official Documentation – AEM as a Cloud Service Terminology",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-cloud-service/content/overview/terminology#Terminology"
       }
     ],
@@ -1910,10 +1910,10 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 Known Issues are always listed in Service Pack release notes to inform developers and administrators about current unresolved problems or limitations. \u2705 Deprecated Features are included to notify which features will be removed or are no longer recommended for use. \u274c Jar file download links are not included in Service Pack release notes \u2014 binaries are accessed separately (via Adobe Software Distribution portal or Cloud Manager, not embedded in the release notes). \u274c Maven Archetype Setup Guide relates to project setup, not service pack updates.",
+    "explanation": "✅ Known Issues are always listed in Service Pack release notes to inform developers and administrators about current unresolved problems or limitations. ✅ Deprecated Features are included to notify which features will be removed or are no longer recommended for use. ❌ Jar file download links are not included in Service Pack release notes — binaries are accessed separately (via Adobe Software Distribution portal or Cloud Manager, not embedded in the release notes). ❌ Maven Archetype Setup Guide relates to project setup, not service pack updates.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 AEM 6.5 Service Pack Release Notes",
+        "text": "Adobe Official Documentation – AEM 6.5 Service Pack Release Notes",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/release-notes/release-notes"
       }
     ],
@@ -1936,10 +1936,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Maximum parallel jobs in the OSGi configuration (specifically under Apache Sling Job Manager or Workflow Engine Settings) control how many workflows can run in parallel. By reducing this number, you limit concurrent workflows and prevent server overload. \u274c Apache Felix Jetty HTTP Service manages HTTP connections and web server threads, not workflow concurrency. \u274c Workflow launchers trigger workflows based on content changes but do not manage concurrency. \u274c Scheduler threads handle cron or scheduled jobs, not workflow executions.",
+    "explanation": "✅ Maximum parallel jobs in the OSGi configuration (specifically under Apache Sling Job Manager or Workflow Engine Settings) control how many workflows can run in parallel. By reducing this number, you limit concurrent workflows and prevent server overload. ❌ Apache Felix Jetty HTTP Service manages HTTP connections and web server threads, not workflow concurrency. ❌ Workflow launchers trigger workflows based on content changes but do not manage concurrency. ❌ Scheduler threads handle cron or scheduled jobs, not workflow executions.",
     "tags": [
       {
-        "text": "Adobe Official Documentation \u2013 Workflow Best Practices",
+        "text": "Adobe Official Documentation – Workflow Best Practices",
         "url": "https://experienceleague.adobe.com/en/docs/experience-manager-65/content/implementing/developing/extending-aem/extending-workflows/workflows-best-practices"
       }
     ],
@@ -1963,7 +1963,7 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 By enabling different configurations in different environments, avoiding costly mistakes: Environment variables allow you to set up different configurations for each environment (development, staging, production) without modifying the code. This minimizes the risk of accidentally using production resources during development, preventing costly errors. \u2705 By improving the security of sensitive information stored in the code: Environment variables help you keep secrets (like database passwords, API keys, etc.) out of the codebase. Instead of hardcoding them into files (which could accidentally be committed to Git), they are stored securely at the infrastructure level, enhancing application security. \u274c By changing the code when updating environment variables: This is incorrect. The whole purpose of environment variables is to separate configuration from code. You should not need to modify or redeploy the application's source code when updating environment-specific values. \u274c By streamlining the deployment process for environment variable updates: This is not completely correct for AEMaaCS. Although environment variables are easier to manage than hardcoded configs, most changes to environment variables still require redeployments or environment rebuilds in Adobe's Cloud Manager. It's not fully dynamic.",
+    "explanation": "✅ By enabling different configurations in different environments, avoiding costly mistakes: Environment variables allow you to set up different configurations for each environment (development, staging, production) without modifying the code. This minimizes the risk of accidentally using production resources during development, preventing costly errors. ✅ By improving the security of sensitive information stored in the code: Environment variables help you keep secrets (like database passwords, API keys, etc.) out of the codebase. Instead of hardcoding them into files (which could accidentally be committed to Git), they are stored securely at the infrastructure level, enhancing application security. ❌ By changing the code when updating environment variables: This is incorrect. The whole purpose of environment variables is to separate configuration from code. You should not need to modify or redeploy the application's source code when updating environment-specific values. ❌ By streamlining the deployment process for environment variable updates: This is not completely correct for AEMaaCS. Although environment variables are easier to manage than hardcoded configs, most changes to environment variables still require redeployments or environment rebuilds in Adobe's Cloud Manager. It's not fully dynamic.",
     "tags": [
       "AEM as a Cloud Service - Using Environment Variables"
     ],
@@ -1986,7 +1986,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Providing a blueprint for the template's structure and initial content: The template type defines the structure, editable areas, and initial content of a template. \u274c Defining the layout and visual design of the template: Layout and design are handled by components and styles, not by the template type. \u274c Determining the URL and navigation structure of the template: URL structure is managed by the site hierarchy, not the template type. \u274c Setting font styles and colors for the template: Font styles and colors are handled through CSS and client libraries, not template types.",
+    "explanation": "✅ Providing a blueprint for the template's structure and initial content: The template type defines the structure, editable areas, and initial content of a template. ❌ Defining the layout and visual design of the template: Layout and design are handled by components and styles, not by the template type. ❌ Determining the URL and navigation structure of the template: URL structure is managed by the site hierarchy, not the template type. ❌ Setting font styles and colors for the template: Font styles and colors are handled through CSS and client libraries, not template types.",
     "tags": [
       "Adobe Official Documentation - Creating Editable Templates"
     ],
@@ -2009,7 +2009,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Replace properties.title with ${model.getTitle} and properties.text with ${model.getText}: Correct \u2014 in HTL, methods can be called without parentheses when they are simple getter methods (no parameters). \u274c Replace properties.title with ${model.getTitle} and properties.text with ${model.text()}: Incorrect \u2014 inconsistent usage: missing parentheses for one method, using parentheses for another. \u274c Replace properties.title with ${model.title} and properties.text with ${model.text}: Incorrect \u2014 directly accessing fields, not using getters, which is bad practice. \u274c Replace properties.title with ${model.getTitle()} and properties.text with ${model.getText()}: Incorrect \u2014 although technically valid Java syntax, HTL convention avoids parentheses when calling getter methods.",
+    "explanation": "✅ Replace properties.title with ${model.getTitle} and properties.text with ${model.getText}: Correct — in HTL, methods can be called without parentheses when they are simple getter methods (no parameters). ❌ Replace properties.title with ${model.getTitle} and properties.text with ${model.text()}: Incorrect — inconsistent usage: missing parentheses for one method, using parentheses for another. ❌ Replace properties.title with ${model.title} and properties.text with ${model.text}: Incorrect — directly accessing fields, not using getters, which is bad practice. ❌ Replace properties.title with ${model.getTitle()} and properties.text with ${model.getText()}: Incorrect — although technically valid Java syntax, HTL convention avoids parentheses when calling getter methods.",
     "tags": [
       "Adobe Official Documentation - Using Sling Models with HTL"
     ],
@@ -2032,7 +2032,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Component Placeholder. When authors drag a component in AEM's WCM Page Editor, a visual placeholder line appears on the page to indicate where the component will land once dropped. This helps: \u2705 Ensure precise placement within the layout container or other components, \u2705 Improve user experience during complex page compositions, \u2705 Maintain visual consistency while rearranging nested or responsive components. \u274c Component Overlay refers to the UI shown when hovering/selecting a component \u2014 includes toolbar actions like edit, configure, delete. \u274c Component Marker is not a standard AEM term in this context. \u274c Component Indicator is not an official term and does not represent any specific AEM drag-and-drop feature.",
+    "explanation": "The correct answer is Component Placeholder. When authors drag a component in AEM's WCM Page Editor, a visual placeholder line appears on the page to indicate where the component will land once dropped. This helps: ✅ Ensure precise placement within the layout container or other components, ✅ Improve user experience during complex page compositions, ✅ Maintain visual consistency while rearranging nested or responsive components. ❌ Component Overlay refers to the UI shown when hovering/selecting a component — includes toolbar actions like edit, configure, delete. ❌ Component Marker is not a standard AEM term in this context. ❌ Component Indicator is not an official term and does not represent any specific AEM drag-and-drop feature.",
     "tags": [
       "Adobe Official Documentation - Authoring Pages",
       "Adobe Official Documentation - Editable Templates and Page Authoring"
@@ -2056,7 +2056,7 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u274c Project-specific indexes: Incorrect \u2014 there is no formal category called 'project-specific indexes' in AEM terminology. \u2705 Out-of-the-box indexes: Correct \u2014 indexes provided by AEM by default for commonly used queries. \u2705 Fully custom indexes: Correct \u2014 completely new indexes created for project-specific or optimization needs.",
+    "explanation": "❌ Project-specific indexes: Incorrect — there is no formal category called 'project-specific indexes' in AEM terminology. ✅ Out-of-the-box indexes: Correct — indexes provided by AEM by default for commonly used queries. ✅ Fully custom indexes: Correct — completely new indexes created for project-specific or optimization needs.",
     "tags": [
       "Adobe Official Documentation - Oak Indexing Best Practices"
     ],
@@ -2066,7 +2066,7 @@
     "id": "ad0-e128:0081",
     "legacyId": "q_81",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "In the context of the AEM SPA Editor, what is the primary role of Sling Models?",
     "options": [
       "They enable the mapping of data from the JCR to Java variables.",
@@ -2079,7 +2079,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 They are Java objects annotated to map data from the JCR to Java variables: Correct \u2014 Sling Models are POJOs with annotations (@Model, @Inject) that map JCR content to Java fields. \u274c They enable the mapping of data from the JCR to Java variables: Incorrect \u2014 partially true but lacks the key detail that Sling Models are annotated Java objects. \u274c They allow component content to be accessed and used within the SPA Editor environment: Incorrect \u2014 SPA Editor uses Sling Models for content delivery but this is not their primary role. \u274c They encapsulate server-side business logic for AEM components: Incorrect \u2014 Sling Models map data; server-side business logic is usually handled in Services or Workflow classes.",
+    "explanation": "✅ They are Java objects annotated to map data from the JCR to Java variables: Correct — Sling Models are POJOs with annotations (@Model, @Inject) that map JCR content to Java fields. ❌ They enable the mapping of data from the JCR to Java variables: Incorrect — partially true but lacks the key detail that Sling Models are annotated Java objects. ❌ They allow component content to be accessed and used within the SPA Editor environment: Incorrect — SPA Editor uses Sling Models for content delivery but this is not their primary role. ❌ They encapsulate server-side business logic for AEM components: Incorrect — Sling Models map data; server-side business logic is usually handled in Services or Workflow classes.",
     "tags": [
       "Adobe Official Documentation - Sling Models in AEM"
     ],
@@ -2102,7 +2102,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Cloud Manager: Correct \u2014 Cloud Manager is the official Adobe tool used to build, validate, and deploy code across environments in AEM as a Cloud Service. \u274c AEM On-Premise: Incorrect \u2014 AEM On-Premise is for self-hosted solutions, not cloud-based deployment. \u274c Managed Services: Incorrect \u2014 Managed Services refers to a different hosting model, not AEMaaCS. \u274c Rapid Development Environment: Incorrect \u2014 RDEs are used for quick testing, not for full code deployment across dev, stage, and production environments.",
+    "explanation": "✅ Cloud Manager: Correct — Cloud Manager is the official Adobe tool used to build, validate, and deploy code across environments in AEM as a Cloud Service. ❌ AEM On-Premise: Incorrect — AEM On-Premise is for self-hosted solutions, not cloud-based deployment. ❌ Managed Services: Incorrect — Managed Services refers to a different hosting model, not AEMaaCS. ❌ Rapid Development Environment: Incorrect — RDEs are used for quick testing, not for full code deployment across dev, stage, and production environments.",
     "tags": [
       "Adobe Official Documentation - Cloud Manager for AEM as a Cloud Service"
     ],
@@ -2125,7 +2125,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Use a separate isolated version of Node.js and npm at build time for the AEM Project: Correct \u2014 the AEM Project Archetype uses frontend-maven-plugin to manage Node.js/npm versions in isolation during the Maven build process. \u274c Install Node.js and npm globally to match versions: Incorrect \u2014 global installation can cause conflicts and inconsistencies across projects. \u274c Ensure Node.js and npm are always higher than specified versions: Incorrect \u2014 higher versions may introduce breaking changes and are not a safe guarantee for compatibility. \u274c Keep Node.js and npm versions independent: Incorrect \u2014 version alignment is required for consistent builds, even if isolated.",
+    "explanation": "✅ Use a separate isolated version of Node.js and npm at build time for the AEM Project: Correct — the AEM Project Archetype uses frontend-maven-plugin to manage Node.js/npm versions in isolation during the Maven build process. ❌ Install Node.js and npm globally to match versions: Incorrect — global installation can cause conflicts and inconsistencies across projects. ❌ Ensure Node.js and npm are always higher than specified versions: Incorrect — higher versions may introduce breaking changes and are not a safe guarantee for compatibility. ❌ Keep Node.js and npm versions independent: Incorrect — version alignment is required for consistent builds, even if isolated.",
     "tags": [
       "Adobe Official Documentation - AEM Project Archetype",
       "Adobe Official Documentation - Frontend Maven Plugin in AEM Archetype"
@@ -2149,7 +2149,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 To handle cross-origin requests originating from the IDP's host/domain during testing: Correct \u2014 including null in the alloworigin list allows the AEM SDK to accept CORS requests from the SAML Identity Provider (IDP) during localhost-based testing. \u274c To allow cross-origin requests only from the specified AEM Publish host: Incorrect \u2014 this restricts to specific AEM hosts, not IDP hosts, and would block localhost-originated IDP responses. \u274c To prevent unauthorized cross-origin requests from different domains: Incorrect \u2014 adding null specifically allows cross-origin requests, not restricts them. \u274c To restrict access to the /saml_login endpoint to localhost:4503 during SAML testing: Incorrect \u2014 CORS configuration is not about restricting access but about enabling safe cross-origin communication.",
+    "explanation": "✅ To handle cross-origin requests originating from the IDP's host/domain during testing: Correct — including null in the alloworigin list allows the AEM SDK to accept CORS requests from the SAML Identity Provider (IDP) during localhost-based testing. ❌ To allow cross-origin requests only from the specified AEM Publish host: Incorrect — this restricts to specific AEM hosts, not IDP hosts, and would block localhost-originated IDP responses. ❌ To prevent unauthorized cross-origin requests from different domains: Incorrect — adding null specifically allows cross-origin requests, not restricts them. ❌ To restrict access to the /saml_login endpoint to localhost:4503 during SAML testing: Incorrect — CORS configuration is not about restricting access but about enabling safe cross-origin communication.",
     "tags": [
       "Adobe Official Documentation - CORS Configuration for AEM",
       "Adobe Official Documentation - SAML Authentication with AEM"
@@ -2173,9 +2173,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 It offers a structured starting point for custom projects, demonstrating the recommended use of core components through the proxy component pattern. \u274c It generates fully functional custom AEM projects with pre-built core components, eliminating the need for any further customization. \u274c It provides a sample HTL component with SlingModels, enabling developers to implement logic without using core components. \u274c It ensures a cleaner codebase by avoiding the use of core components in custom projects.",
+    "explanation": "✅ It offers a structured starting point for custom projects, demonstrating the recommended use of core components through the proxy component pattern. ❌ It generates fully functional custom AEM projects with pre-built core components, eliminating the need for any further customization. ❌ It provides a sample HTL component with SlingModels, enabling developers to implement logic without using core components. ❌ It ensures a cleaner codebase by avoiding the use of core components in custom projects.",
     "tags": [
-      "Adobe Official Documentation \u2013 AEM Project Archetype"
+      "Adobe Official Documentation – AEM Project Archetype"
     ],
     "domainConfidence": "medium"
   },
@@ -2183,7 +2183,7 @@
     "id": "ad0-e128:0086",
     "legacyId": "q_86",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "How can experience fragments be exposed or consumed in AEM?",
     "options": [
       "By directly exposing an experience fragment variation as Plain HTML",
@@ -2198,11 +2198,11 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u2705 Plain HTML exposure: XF variations can be exposed as simple HTML for use in headless or decoupled environments. \u2705 Experience Fragment component: You can use XFs directly within AEM Sites or AEM Screens by placing them with the XF component, allowing seamless reuse across pages. \u2705 Adobe Target export: Experience Fragments can be exported as HTML or JSON offers to Adobe Target for use in personalized campaigns. \u274c JCR model exposure via Content Services is not valid for XFs. While AEM Content Services is used to expose structured content (like from Content Fragments), XFs are not modeled this way and should not be exposed as raw JCR data.",
+    "explanation": "✅ Plain HTML exposure: XF variations can be exposed as simple HTML for use in headless or decoupled environments. ✅ Experience Fragment component: You can use XFs directly within AEM Sites or AEM Screens by placing them with the XF component, allowing seamless reuse across pages. ✅ Adobe Target export: Experience Fragments can be exported as HTML or JSON offers to Adobe Target for use in personalized campaigns. ❌ JCR model exposure via Content Services is not valid for XFs. While AEM Content Services is used to expose structured content (like from Content Fragments), XFs are not modeled this way and should not be exposed as raw JCR data.",
     "tags": [
-      "Adobe Official Documentation \u2013 Experience Fragments Overview"
+      "Adobe Official Documentation – Experience Fragments Overview"
     ],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0087",
@@ -2222,10 +2222,10 @@
     ],
     "isMultipleChoice": true,
     "difficulty": "beginner",
-    "explanation": "\u274c Including Core Components in /apps will enhance performance and stability. \u2705 Log warnings will be generated during the build process, indicating overlapping or conflicting content. \u2705 The build pipeline may fail, making the deployment unstable or unusable. \u274c There is no impact; including Core Components in /apps is a best practice for optimizing build time.",
+    "explanation": "❌ Including Core Components in /apps will enhance performance and stability. ✅ Log warnings will be generated during the build process, indicating overlapping or conflicting content. ✅ The build pipeline may fail, making the deployment unstable or unusable. ❌ There is no impact; including Core Components in /apps is a best practice for optimizing build time.",
     "tags": [
-      "Adobe Official Documentation \u2013 Core Components",
-      "Adobe Best Practices \u2013 Extending Core Components via Proxy Pattern"
+      "Adobe Official Documentation – Core Components",
+      "Adobe Best Practices – Extending Core Components via Proxy Pattern"
     ],
     "domainConfidence": "medium"
   },
@@ -2233,7 +2233,7 @@
     "id": "ad0-e128:0088",
     "legacyId": "q_88",
     "examId": "ad0-e128",
-    "domain": "assets-msm-i18n",
+    "domain": "fragments-headless",
     "question": "How does incorporating visual assets into content fragments enhance the content's visual appeal and effectiveness?",
     "options": [
       "By automatically resizing and optimizing visual assets to fit the content fragment's dimensions, ensuring optimal display across all devices",
@@ -2246,10 +2246,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Providing integrated access to Adobe Assets within the content fragment editing interface. This allows authors to easily browse, select, and associate media assets without switching tools or tabs. \u274c Image optimization and resizing are handled at the component/rendering level, not inherently by the Content Fragment itself. \u274c Performance optimization like caching is handled by Dispatcher or CDN layers, not by embedding images into content fragments. \u274c Animations or interactivity are managed at the component or front-end level (e.g., via HTL/JS), and not part of native Content Fragment functionality.",
+    "explanation": "✅ Providing integrated access to Adobe Assets within the content fragment editing interface. This allows authors to easily browse, select, and associate media assets without switching tools or tabs. ❌ Image optimization and resizing are handled at the component/rendering level, not inherently by the Content Fragment itself. ❌ Performance optimization like caching is handled by Dispatcher or CDN layers, not by embedding images into content fragments. ❌ Animations or interactivity are managed at the component or front-end level (e.g., via HTL/JS), and not part of native Content Fragment functionality.",
     "tags": [
-      "Adobe Official Documentation \u2013 Content Fragments",
-      "Adobe Official Documentation \u2013 Working with Assets in Content Fragments"
+      "Adobe Official Documentation – Content Fragments",
+      "Adobe Official Documentation – Working with Assets in Content Fragments"
     ],
     "domainConfidence": "high"
   },
@@ -2270,10 +2270,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is HTTPD/Dispatcher configurations. In Cloud Manager's Full-Stack Pipeline, three types of code/configuration layers are deployed together: Back-End Code: Includes Java classes, OSGi bundles, and JCR content (both immutable and mutable). Front-End Code: Includes client-side libraries like JavaScript, CSS, fonts, and related resources. \u2705 Web Tier Configurations: This specifically refers to Dispatcher and HTTPD configurations, which control caching, URL rewriting, security filters, and other web-tier behaviors. \u274c OSGi configurations belong to the back-end layer, not the web tier. \u274c HTML, Java, and CSS resources are part of front-end and back-end layers, not web tier configs. \u274c 'Web HTML tier configurations' is not an official or recognized term in AEM Cloud terminology.",
+    "explanation": "The correct answer is HTTPD/Dispatcher configurations. In Cloud Manager's Full-Stack Pipeline, three types of code/configuration layers are deployed together: Back-End Code: Includes Java classes, OSGi bundles, and JCR content (both immutable and mutable). Front-End Code: Includes client-side libraries like JavaScript, CSS, fonts, and related resources. ✅ Web Tier Configurations: This specifically refers to Dispatcher and HTTPD configurations, which control caching, URL rewriting, security filters, and other web-tier behaviors. ❌ OSGi configurations belong to the back-end layer, not the web tier. ❌ HTML, Java, and CSS resources are part of front-end and back-end layers, not web tier configs. ❌ 'Web HTML tier configurations' is not an official or recognized term in AEM Cloud terminology.",
     "tags": [
-      "Adobe Official Documentation \u2013 Cloud Manager Pipelines",
-      "Adobe Official Documentation \u2013 Dispatcher Configuration"
+      "Adobe Official Documentation – Cloud Manager Pipelines",
+      "Adobe Official Documentation – Dispatcher Configuration"
     ],
     "domainConfidence": "medium"
   },
@@ -2294,10 +2294,10 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In AEM, component policies defined via Editable Templates allow authors and developers to customize features and behavior at the component level. For the Image Component, policy configuration enables you to: \u2705 Toggle functional features such as: Image cropping, Smart cropping, File upload from desktop, Asset browser restrictions, Preset renditions. \u274c Responsive grid settings are controlled at the Layout Container level, not the Image component. \u274c Allowed components are configured on container components like Layout Container or Container Component, not directly on the Image component. \u274c RTE policies apply to Text Components, not the Image component.",
+    "explanation": "In AEM, component policies defined via Editable Templates allow authors and developers to customize features and behavior at the component level. For the Image Component, policy configuration enables you to: ✅ Toggle functional features such as: Image cropping, Smart cropping, File upload from desktop, Asset browser restrictions, Preset renditions. ❌ Responsive grid settings are controlled at the Layout Container level, not the Image component. ❌ Allowed components are configured on container components like Layout Container or Container Component, not directly on the Image component. ❌ RTE policies apply to Text Components, not the Image component.",
     "tags": [
-      "Adobe Official Documentation \u2013 Editable Templates",
-      "Adobe Official Documentation \u2013 Defining Component Policies"
+      "Adobe Official Documentation – Editable Templates",
+      "Adobe Official Documentation – Defining Component Policies"
     ],
     "domainConfidence": "high"
   },
@@ -2318,9 +2318,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "Adobe I/O CLI (aio) is a command-line interface tool that integrates with Adobe's developer ecosystem, and specifically supports AEM as a Cloud Service through plugins such as: @adobe/aio-cli-plugin-cloudmanager \u2013 Manage Cloud Manager pipelines, @adobe/aio-cli-plugin-aem-rde \u2013 Deploy code and tail logs from Rapid Development Environments, Log tailing from AEM environments (Author, Publish, Preview). \u274c Adobe Asset Compute: Used for custom asset processing workflows with Adobe I/O Runtime, not for AEM development tasks. \u274c AEM Web Console: A local UI for managing OSGi configurations\u2014helpful for debugging, but not a deployment or log management tool. \u274c AEM Package Manager: Used for uploading/installing content packages, not suited for managing cloud pipelines or accessing logs in AEMaaCS.",
+    "explanation": "Adobe I/O CLI (aio) is a command-line interface tool that integrates with Adobe's developer ecosystem, and specifically supports AEM as a Cloud Service through plugins such as: @adobe/aio-cli-plugin-cloudmanager – Manage Cloud Manager pipelines, @adobe/aio-cli-plugin-aem-rde – Deploy code and tail logs from Rapid Development Environments, Log tailing from AEM environments (Author, Publish, Preview). ❌ Adobe Asset Compute: Used for custom asset processing workflows with Adobe I/O Runtime, not for AEM development tasks. ❌ AEM Web Console: A local UI for managing OSGi configurations—helpful for debugging, but not a deployment or log management tool. ❌ AEM Package Manager: Used for uploading/installing content packages, not suited for managing cloud pipelines or accessing logs in AEMaaCS.",
     "tags": [
-      "Adobe Official Documentation \u2013 Adobe I/O CLI (aio)"
+      "Adobe Official Documentation – Adobe I/O CLI (aio)"
     ],
     "domainConfidence": "high"
   },
@@ -2341,9 +2341,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Select an existing policy from the drop-down menu. When working with Editable Templates in AEM, authors and template creators can apply component-specific design configurations, such as styles, behaviors, or allowed children, by assigning a policy. \u2705 Selecting an existing policy allows reuse of a centralized configuration across multiple templates, maintaining consistency. \u274c Creating a new policy is possible, but not required when an appropriate policy already exists. \u274c Copy-pasting design properties is not supported and goes against best practices. \u274c Manual input of design configurations at runtime is not a capability within the Policy UI \u2014 design settings are predefined, not custom-filled ad hoc.",
+    "explanation": "The correct answer is Select an existing policy from the drop-down menu. When working with Editable Templates in AEM, authors and template creators can apply component-specific design configurations, such as styles, behaviors, or allowed children, by assigning a policy. ✅ Selecting an existing policy allows reuse of a centralized configuration across multiple templates, maintaining consistency. ❌ Creating a new policy is possible, but not required when an appropriate policy already exists. ❌ Copy-pasting design properties is not supported and goes against best practices. ❌ Manual input of design configurations at runtime is not a capability within the Policy UI — design settings are predefined, not custom-filled ad hoc.",
     "tags": [
-      "Adobe Official Documentation\u2013 Defining and Reusing Policies"
+      "Adobe Official Documentation– Defining and Reusing Policies"
     ],
     "domainConfidence": "high"
   },
@@ -2364,9 +2364,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is: Installed rollout configurations are pre-defined by Adobe to meet common synchronization needs, while custom rollout configurations can lead to unexpected issues or conflicts with the system due to modification. In AEM's Multi Site Manager (MSM): \u2705 Installed Rollout Configurations are shipped with AEM by Adobe. They include behaviors like: Push on Modify, Push on Activate, Standard Rollout Config. These are tested, optimized, and intended to serve common synchronization scenarios. \u2705 Custom Rollout Configurations are created by users to define custom rules or triggers for syncing content between a blueprint and its live copies. Why not modify installed configurations? \u26a0\ufe0f Modifying built-in rollout configs may: Introduce unexpected behaviors during rollouts, Break dependencies or internal references, Be overwritten during upgrades, causing regression issues.",
+    "explanation": "The correct answer is: Installed rollout configurations are pre-defined by Adobe to meet common synchronization needs, while custom rollout configurations can lead to unexpected issues or conflicts with the system due to modification. In AEM's Multi Site Manager (MSM): ✅ Installed Rollout Configurations are shipped with AEM by Adobe. They include behaviors like: Push on Modify, Push on Activate, Standard Rollout Config. These are tested, optimized, and intended to serve common synchronization scenarios. ✅ Custom Rollout Configurations are created by users to define custom rules or triggers for syncing content between a blueprint and its live copies. Why not modify installed configurations? ⚠️ Modifying built-in rollout configs may: Introduce unexpected behaviors during rollouts, Break dependencies or internal references, Be overwritten during upgrades, causing regression issues.",
     "tags": [
-      "Adobe Official Documentation \u2013 Live Copy and Rollout Configurations"
+      "Adobe Official Documentation – Live Copy and Rollout Configurations"
     ],
     "domainConfidence": "high"
   },
@@ -2387,9 +2387,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Use build automation tools like Gulp, Grunt, or Webpack to: Compile SCSS/LESS into CSS, Minify JavaScript, Lint and test during development, Organize and version client-side libraries (clientlibs). This enhances code quality, performance, and maintainability, and fits well into AEM's ClientLibs structure. \u274c Implementing custom JS/CSS without frameworks lacks structure and doesn't scale; modern development relies on frameworks and tooling. \u274c Manually delivering assets without a CDN is counterproductive for performance in global environments. \u274c Developing without testing frameworks or linters omits testing and linting, which are essential for sustainable, bug-free development.",
+    "explanation": "✅ Use build automation tools like Gulp, Grunt, or Webpack to: Compile SCSS/LESS into CSS, Minify JavaScript, Lint and test during development, Organize and version client-side libraries (clientlibs). This enhances code quality, performance, and maintainability, and fits well into AEM's ClientLibs structure. ❌ Implementing custom JS/CSS without frameworks lacks structure and doesn't scale; modern development relies on frameworks and tooling. ❌ Manually delivering assets without a CDN is counterproductive for performance in global environments. ❌ Developing without testing frameworks or linters omits testing and linting, which are essential for sustainable, bug-free development.",
     "tags": [
-      "Adobe Experience League \u2013 Front-End Workflow Optimization"
+      "Adobe Experience League – Front-End Workflow Optimization"
     ],
     "domainConfidence": "medium"
   },
@@ -2410,9 +2410,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "\u2705 Retry Step: This option lets you re-execute only the failed step, preserving the current state of the workflow and avoiding the need to restart the full process. It's ideal when the failure was transient or already resolved. \u274c Retry Workflow: This would restart the entire workflow, not just the failed step, potentially redoing unnecessary actions. \u274c Restart Step: This is not a valid option in AEM's Failures Console terminology. \u274c Restart Workflow: Similar to Retry Workflow, it resets everything\u2014less efficient for targeted error recovery.",
+    "explanation": "✅ Retry Step: This option lets you re-execute only the failed step, preserving the current state of the workflow and avoiding the need to restart the full process. It's ideal when the failure was transient or already resolved. ❌ Retry Workflow: This would restart the entire workflow, not just the failed step, potentially redoing unnecessary actions. ❌ Restart Step: This is not a valid option in AEM's Failures Console terminology. ❌ Restart Workflow: Similar to Retry Workflow, it resets everything—less efficient for targeted error recovery.",
     "tags": [
-      "Adobe Official Documentation \u2013 Monitoring and Handling Workflow Failures"
+      "Adobe Official Documentation – Monitoring and Handling Workflow Failures"
     ],
     "domainConfidence": "high"
   },
@@ -2433,9 +2433,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "In Adobe Experience Manager (AEM), template organization is important for scalability and maintainability. \u2705 The /conf/global folder serves as a container for shared configurations and templates. \u2705 Best practice is to create a subfolder within /conf/global (e.g., /conf/global/my-project) to: Clearly separate project-specific templates, Avoid conflicts with other templates, Facilitate multi-site or multi-language configurations. \u274c Using the global folder directly leads to a flat and unstructured setup, making upgrades and maintenance harder. \u274c Creating folders outside of /conf violates AEM structure expectations and may not work with Editable Templates. \u274c Folder creation in /conf does not require admin rights if proper permissions are granted to the development role.",
+    "explanation": "In Adobe Experience Manager (AEM), template organization is important for scalability and maintainability. ✅ The /conf/global folder serves as a container for shared configurations and templates. ✅ Best practice is to create a subfolder within /conf/global (e.g., /conf/global/my-project) to: Clearly separate project-specific templates, Avoid conflicts with other templates, Facilitate multi-site or multi-language configurations. ❌ Using the global folder directly leads to a flat and unstructured setup, making upgrades and maintenance harder. ❌ Creating folders outside of /conf violates AEM structure expectations and may not work with Editable Templates. ❌ Folder creation in /conf does not require admin rights if proper permissions are granted to the development role.",
     "tags": [
-      "Adobe Official Documentation \u2013 Editable Templates Best Practices"
+      "Adobe Official Documentation – Editable Templates Best Practices"
     ],
     "domainConfidence": "high"
   },
@@ -2444,7 +2444,7 @@
     "legacyId": "q_97",
     "examId": "ad0-e128",
     "domain": "build-deploy-ops",
-    "question": "Which Adobe application offers a comprehensive solution\u2014including initial assessment, best practices, documentation, and tools\u2014to support ABC Company throughout its migration journey to AEM as a Cloud Service?",
+    "question": "Which Adobe application offers a comprehensive solution—including initial assessment, best practices, documentation, and tools—to support ABC Company throughout its migration journey to AEM as a Cloud Service?",
     "options": [
       "Cloud Manager",
       "Cloud Acceleration Manager",
@@ -2456,9 +2456,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Cloud Acceleration Manager. Cloud Acceleration Manager (CAM) is Adobe's official toolset and guidance platform designed specifically to assist customers and partners in: \u2705 Performing initial readiness assessments for AEMaaCS compatibility, \u2705 Getting recommended migration strategies and best practices, \u2705 Accessing tools and documentation tailored to each stage of the migration (evaluation, planning, execution), \u2705 Navigating through the complexity of transitioning from AEM on-premise or AMS to Cloud Service. \u274c Cloud Manager is critical post-migration for CI/CD and pipeline management, but not a migration guide. \u274c Cloud Migration Tool is useful for moving JCR content, but it is one part of the larger migration effort. \u274c Cloud Transformation Portal is not a product Adobe offers for AEM migrations.",
+    "explanation": "The correct answer is Cloud Acceleration Manager. Cloud Acceleration Manager (CAM) is Adobe's official toolset and guidance platform designed specifically to assist customers and partners in: ✅ Performing initial readiness assessments for AEMaaCS compatibility, ✅ Getting recommended migration strategies and best practices, ✅ Accessing tools and documentation tailored to each stage of the migration (evaluation, planning, execution), ✅ Navigating through the complexity of transitioning from AEM on-premise or AMS to Cloud Service. ❌ Cloud Manager is critical post-migration for CI/CD and pipeline management, but not a migration guide. ❌ Cloud Migration Tool is useful for moving JCR content, but it is one part of the larger migration effort. ❌ Cloud Transformation Portal is not a product Adobe offers for AEM migrations.",
     "tags": [
-      "Adobe Official Documentation \u2013 Cloud Acceleration Manager"
+      "Adobe Official Documentation – Cloud Acceleration Manager"
     ],
     "domainConfidence": "high"
   },
@@ -2479,9 +2479,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Implementation. The Implementation Phase of an AEMaaCS migration covers: \u2705 Migration Planning: Scope definition, resource allocation, and scheduling. \u2705 Technical Evaluation: Deep dive into current AEM structure (content, custom code, integrations). \u2705 Environment Setup: Configuring development and staging environments. \u2705 Testing & Validation: Verifying data integrity, functionality, and performance before go-live. \u274c Readiness Phase: Focuses on compatibility checks, tool readiness, and preliminary assessments (not full implementation). \u274c Go-live Phase: This is the deployment phase\u2014activities like DNS switch, content freeze, and production cutover. \u274c Post Go-live Phase: Includes monitoring, incident handling, and stabilization post-launch.",
+    "explanation": "The correct answer is Implementation. The Implementation Phase of an AEMaaCS migration covers: ✅ Migration Planning: Scope definition, resource allocation, and scheduling. ✅ Technical Evaluation: Deep dive into current AEM structure (content, custom code, integrations). ✅ Environment Setup: Configuring development and staging environments. ✅ Testing & Validation: Verifying data integrity, functionality, and performance before go-live. ❌ Readiness Phase: Focuses on compatibility checks, tool readiness, and preliminary assessments (not full implementation). ❌ Go-live Phase: This is the deployment phase—activities like DNS switch, content freeze, and production cutover. ❌ Post Go-live Phase: Includes monitoring, incident handling, and stabilization post-launch.",
     "tags": [
-      "Adobe Official Documentation \u2013 AEM as a Cloud Service Migration Journey"
+      "Adobe Official Documentation – AEM as a Cloud Service Migration Journey"
     ],
     "domainConfidence": "high"
   },
@@ -2502,9 +2502,9 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Author tier and publish tier. In a typical AEM architecture, particularly at enterprise scale or in AEM as a Cloud Service (AEMaaCS), a load balancer plays a critical role in distributing traffic across nodes. \u2705 Publish Tier: Customer-facing traffic is routed through the Dispatcher (a caching and load balancing layer), and from there through the load balancer to multiple publish instances to ensure: High availability, Scalability under traffic spikes, Even resource distribution. \u2705 Author Tier: A load balancer may also be used internally by teams working in the authoring environment to distribute load among multiple author nodes (especially in large author setups). \u274c Dispatcher + Author Tier: Dispatcher is not a tier per se\u2014it's a reverse proxy. Customer traffic does not go directly to the author tier. \u274c Publish + Preview Tier: The preview tier is internal for validation and not typically load-balanced for public access. \u274c Dispatcher + Preview Tier: Again, preview is not for public traffic and dispatcher should only route to publish environments for end-users.",
+    "explanation": "The correct answer is Author tier and publish tier. In a typical AEM architecture, particularly at enterprise scale or in AEM as a Cloud Service (AEMaaCS), a load balancer plays a critical role in distributing traffic across nodes. ✅ Publish Tier: Customer-facing traffic is routed through the Dispatcher (a caching and load balancing layer), and from there through the load balancer to multiple publish instances to ensure: High availability, Scalability under traffic spikes, Even resource distribution. ✅ Author Tier: A load balancer may also be used internally by teams working in the authoring environment to distribute load among multiple author nodes (especially in large author setups). ❌ Dispatcher + Author Tier: Dispatcher is not a tier per se—it's a reverse proxy. Customer traffic does not go directly to the author tier. ❌ Publish + Preview Tier: The preview tier is internal for validation and not typically load-balanced for public access. ❌ Dispatcher + Preview Tier: Again, preview is not for public traffic and dispatcher should only route to publish environments for end-users.",
     "tags": [
-      "Adobe Official Documentation \u2013 AEM as a Cloud Service Architecture"
+      "Adobe Official Documentation – AEM as a Cloud Service Architecture"
     ],
     "domainConfidence": "medium"
   },
@@ -2525,7 +2525,7 @@
     ],
     "isMultipleChoice": false,
     "difficulty": "beginner",
-    "explanation": "The correct answer is Horizontal. In cloud-native platforms like AEM as a Cloud Service, horizontal scaling is used to meet performance and availability demands by: \u2705 Increasing the number of nodes (e.g., publish or author instances) when traffic increases, \u2705 Reducing nodes during low-demand periods to save resources. This happens per tenant, maintaining isolated configurations for each customer. \u274c Vertical Scaling: Increases resource capacity of a single node, such as upgrading to more CPU/RAM\u2014not what's described here. \u274c Diagonal Scaling: A hybrid of horizontal and vertical\u2014not relevant in this scenario. \u274c None of these: Incorrect because horizontal scaling is precisely what the scenario describes.",
+    "explanation": "The correct answer is Horizontal. In cloud-native platforms like AEM as a Cloud Service, horizontal scaling is used to meet performance and availability demands by: ✅ Increasing the number of nodes (e.g., publish or author instances) when traffic increases, ✅ Reducing nodes during low-demand periods to save resources. This happens per tenant, maintaining isolated configurations for each customer. ❌ Vertical Scaling: Increases resource capacity of a single node, such as upgrading to more CPU/RAM—not what's described here. ❌ Diagonal Scaling: A hybrid of horizontal and vertical—not relevant in this scenario. ❌ None of these: Incorrect because horizontal scaling is precisely what the scenario describes.",
     "tags": [],
     "domainConfidence": "high"
   },
@@ -2591,7 +2591,7 @@
     "legacyId": "q_104",
     "examId": "ad0-e128",
     "domain": "components-templates",
-    "question": "developer wants to print \u201cHello World\u201d in only edit mode. What should be the HTL?",
+    "question": "developer wants to print “Hello World” in only edit mode. What should be the HTL?",
     "options": [
       "data-sly-test=${wcm.edit}",
       "data-sly-test=${wcmmode.editor}",
@@ -2821,7 +2821,7 @@
     "id": "ad0-e128:0116",
     "legacyId": "q_116",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "While exporting the Experience Fragment to json what selector should be used?",
     "options": [
       "noCss",
@@ -2834,13 +2834,13 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0117",
     "legacyId": "q_117",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "Experience fragment accessed directly with URL, which selector to use:",
     "options": [
       "text",
@@ -2853,7 +2853,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0118",
@@ -2897,7 +2897,7 @@
     "id": "ad0-e128:0120",
     "legacyId": "q_120",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A Developer need to export Experience Fragment to adobe Target then what should be the format for exported exp. Frag.?",
     "options": [
       "HTML",
@@ -2910,7 +2910,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0121",
@@ -3247,7 +3247,7 @@
     "id": "ad0-e128:0138",
     "legacyId": "q_138",
     "examId": "ad0-e128",
-    "domain": "assets-msm-i18n",
+    "domain": "fragments-headless",
     "question": "content fragment Single Text Element paragraph options (choose 2)",
     "options": [
       "ParagraphHeading",
@@ -3262,7 +3262,7 @@
     "isMultipleChoice": true,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0139",
@@ -3288,7 +3288,7 @@
     "id": "ad0-e128:0140",
     "legacyId": "q_140",
     "examId": "ad0-e128",
-    "domain": "assets-msm-i18n",
+    "domain": "fragments-headless",
     "question": "How to create a CONTENT fragment from java",
     "options": [
       "resouce.adaptTo(Fragment);",
@@ -3307,7 +3307,7 @@
     "id": "ad0-e128:0141",
     "legacyId": "q_141",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "In what format will experience(?) fragments be exported to Adobe Campaign(?)",
     "options": [
       "XML",
@@ -3321,7 +3321,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "low"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0142",
@@ -3423,7 +3423,7 @@
     "id": "ad0-e128:0147",
     "legacyId": "q_147",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "With SPA, the FE noticed that there is a missing data in the HomePage, how to check if the Sling Model is providing all the expected data?",
     "options": [
       "<HOMEPAGE_PATH/model.json",
@@ -3436,7 +3436,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0148",
@@ -3481,7 +3481,7 @@
     "legacyId": "q_150",
     "examId": "ad0-e128",
     "domain": "content-jcr",
-    "question": "A developer wants to define a Lucene Property Index for the following query: select * from [nt:base] where [alias] = \u2018/admin\u2019    Which type of node needs to be created under oak:index node?",
+    "question": "A developer wants to define a Lucene Property Index for the following query: select * from [nt:base] where [alias] = ‘/admin’    Which type of node needs to be created under oak:index node?",
     "options": [
       "Oak:queryIndexDefinition",
       "oak:IndexPropertyDefinition",
@@ -3499,7 +3499,7 @@
     "id": "ad0-e128:0151",
     "legacyId": "q_151",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "And AEM consultant is creating website pages and wants to keep the header and footer of the website the same for all of the web pages of the website. Which approach is recommended?",
     "options": [
       "Create the header and footer, and then enable the same as Experience Fragment, to use again for every page",
@@ -3512,7 +3512,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0152",
@@ -3578,7 +3578,7 @@
     "legacyId": "q_155",
     "examId": "ad0-e128",
     "domain": "build-deploy-ops",
-    "question": "What is the AEM project archetypes \u201cfrontendModule\u201d property that will generate an optional SPA dedicated frontend module?",
+    "question": "What is the AEM project archetypes “frontendModule” property that will generate an optional SPA dedicated frontend module?",
     "options": [
       "spa",
       "general",
@@ -4160,7 +4160,7 @@
     "id": "ad0-e128:0184",
     "legacyId": "q_184",
     "examId": "ad0-e128",
-    "domain": "assets-msm-i18n",
+    "domain": "fragments-headless",
     "question": "An eCommerce Company wants to create or reuse product descriptions, specifications, and related articles across their website, mobile app and chatbot. Which AEM feature should be used to meet this goal. What is the option AEM provides?",
     "options": [
       "Experience Fragments",
@@ -4174,13 +4174,13 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0185",
     "legacyId": "q_185",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A team is designing a promotional landing page that includes a reusable banner, call-to-action buttons, and a product carousel. The design should be consistent across different marketing campaigns. Which AEM feature would be most effective for this purpose?",
     "options": [
       "Experience Fragments",
@@ -4194,7 +4194,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0186",
@@ -4338,7 +4338,7 @@
     "id": "ad0-e128:0193",
     "legacyId": "q_193",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "An outdoor gear retailer wants to create multiple experience themes based on various outdoor gears like Cycle, Tent, Grill, Rucksack etc. They have a need to reuse the themes across multiple channels. The developer decided to use Experience Fragment Features of AEM. What is a sub feature of experience fragments that helps to maintain consistency across Experience Fragments variations?",
     "options": [
       "Adaptive Image",
@@ -4352,7 +4352,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0194",
@@ -4397,7 +4397,7 @@
     "id": "ad0-e128:0196",
     "legacyId": "q_196",
     "examId": "ad0-e128",
-    "domain": "components-templates",
+    "domain": "fragments-headless",
     "question": "A developer has decided to use Experience Fragments in Adobe Experience Manager (AEM). What is the primary reason that a developer would make this choice?",
     "options": [
       "To create reusable content that can be used across different channels",
@@ -4411,7 +4411,7 @@
     "isMultipleChoice": false,
     "difficulty": "beginner",
     "tags": [],
-    "domainConfidence": "medium"
+    "domainConfidence": "high"
   },
   {
     "id": "ad0-e128:0197",
@@ -4496,7 +4496,7 @@
     "legacyId": "q_201",
     "examId": "ad0-e128",
     "domain": "build-deploy-ops",
-    "question": "Which plugin cleans the container project\u2019s target folder before Maven build?",
+    "question": "Which plugin cleans the container project’s target folder before Maven build?",
     "options": [
       "maven-clean-plugin",
       "mvn-clean-plugin",

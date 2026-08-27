@@ -5,9 +5,16 @@
  * at the top level and so could only ever serve one exam. Questions are loaded
  * per exam through the registry's dynamic import and cached per exam id.
  */
-import { getExam, type ExamManifest, type RawExamQuestion } from './exams';
+import {
+  getExam,
+  type ExamManifest,
+  type RawExamQuestion,
+  type QuestionReference,
+} from './exams';
 
 export type Pool = 'all' | 'with-explanation' | 'without-explanation';
+
+export type { QuestionReference };
 
 export interface Question {
   _id: string;
@@ -22,6 +29,7 @@ export interface Question {
   category: Category;
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   tags?: string[];
+  references?: QuestionReference[];
   taskStatement?: string;
   voteScore?: number;
   upvotes?: number;
@@ -57,6 +65,30 @@ function categoriesFor(exam: ExamManifest): Category[] {
   }));
 }
 
+/**
+ * The AEM pool overloaded `tags` with both plain strings and `{ text, url }`
+ * citation objects. Rendering the objects straight through printed
+ * "[object Object]" in the catalog, so split them apart here: strings stay
+ * tags, objects become references and keep their URL rather than being
+ * flattened to their label and losing it.
+ */
+function splitTags(raw: RawExamQuestion['tags']): {
+  tags: string[];
+  references?: QuestionReference[];
+} {
+  const tags: string[] = [];
+  const references: QuestionReference[] = [];
+  for (const entry of raw ?? []) {
+    if (typeof entry === 'string') {
+      const trimmed = entry.trim();
+      if (trimmed) tags.push(trimmed);
+    } else if (entry && typeof entry === 'object' && entry.text) {
+      references.push({ text: String(entry.text).trim(), url: entry.url });
+    }
+  }
+  return references.length ? { tags, references } : { tags };
+}
+
 function normalize(raw: RawExamQuestion, exam: ExamManifest, cats: Category[]): Question {
   const fallback = cats[0];
   const category = cats.find((c) => c.slug.current === raw.domain) ?? fallback;
@@ -73,7 +105,7 @@ function normalize(raw: RawExamQuestion, exam: ExamManifest, cats: Category[]): 
     explanation: raw.explanation?.trim() || undefined,
     category,
     difficulty: raw.difficulty ?? 'beginner',
-    tags: raw.tags ?? [],
+    ...splitTags(raw.tags),
     taskStatement: raw.taskStatement,
     upvotes: 0,
     downvotes: 0,

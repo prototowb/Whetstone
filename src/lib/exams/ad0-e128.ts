@@ -18,6 +18,7 @@ export const ad0e128: ExamManifest = {
   blurb: 'Component development, templates, dispatcher and the AEM authoring stack.',
   domains: [
     { id: 'components-templates', name: 'Components & Templates', color: '#3B82F6' },
+    { id: 'fragments-headless', name: 'Fragments & Headless Delivery', color: '#84CC16' },
     { id: 'osgi-services', name: 'OSGi & Sling Services', color: '#8B5CF6' },
     { id: 'content-jcr', name: 'Content & JCR', color: '#0EA5E9' },
     { id: 'dispatcher-caching', name: 'Dispatcher & Caching', color: '#10B981' },

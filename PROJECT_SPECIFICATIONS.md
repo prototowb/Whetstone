@@ -199,9 +199,12 @@ Ordered so that no step depends on a later one, and no step loses user data:
   AEM domains (currently untagged — needs a categorisation pass).
 - **Phase 3 — Exam-scoped API + routes.** Add `?exam=`, add `/[exam]/*`, redirect the
   flat routes.
-- **Phase 4 — Progress namespacing.** Move to `whetstone:progress:v2:<examId>` with a
-  one-time migration that reads `aem-ace-progress`, rewrites `q_N` → `ad0-e128:NNNN`,
-  and writes it into the AEM bucket. Keep the old key untouched for one release.
+- **Phase 4 — Progress namespacing.** Move to `whetstone:progress:v2:<examId>`.
+  Originally shipped with a one-time migration that read `aem-ace-progress` and
+  rewrote `q_N` → `ad0-e128:NNNN`; **that migration was removed on 2026-08-27** at
+  the owner's instruction — the app has a single user, who accepted discarding the
+  old bucket. Vote/session keys moved `aemace.*` → `whetstone:*` in the same pass,
+  also discarding prior votes.
 - **Phase 5 — CCA-F content.** Run the authoring pipeline; add the manifest.
 - **Phase 6 — Weighted generation.** Domain-weighted paper generation, used by CCA-F.
 - **Phase 7 — CMS + mobile.** Add an `exam` document type and `exam` references to

@@ -7,7 +7,6 @@ import {
   type QuestionAttempt,
 } from '../src/lib/progress';
 
-const LEGACY_KEY = 'aem-ace-progress';
 const AEM = 'whetstone:progress:v2:ad0-e128';
 const CCA = 'whetstone:progress:v2:cca-f';
 
@@ -37,59 +36,6 @@ function attempt(questionId: string, correct: boolean): QuestionAttempt {
   };
 }
 
-describe('legacy progress migration', () => {
-  it('remaps positional q_N ids onto the frozen ad0-e128 ids', () => {
-    // The pre-multi-exam adapter keyed progress by position in questions.js.
-    // Phase 0 minted ad0-e128:NNNN in that same order, so this must be exact.
-    const store = installStorage({
-      [LEGACY_KEY]: JSON.stringify({
-        questions: {
-          q_1: { questionId: 'q_1', totalAttempts: 3, correctCount: 3, incorrectCount: 0, lastAttemptAt: 'x', lastCorrect: true, mastery: 3 },
-          q_225: { questionId: 'q_225', totalAttempts: 1, correctCount: 0, incorrectCount: 1, lastAttemptAt: 'x', lastCorrect: false, mastery: 1 },
-        },
-        stats: { totalAttempts: 4, totalCorrect: 3, totalIncorrect: 1, streak: 0, bestStreak: 3, firstActivityAt: 'a', lastActivityAt: 'b' },
-      }),
-    });
-
-    const p = loadProgress('ad0-e128');
-    expect(Object.keys(p.questions).sort()).toEqual(['ad0-e128:0001', 'ad0-e128:0225']);
-    expect(p.questions['ad0-e128:0001'].questionId).toBe('ad0-e128:0001');
-    expect(p.questions['ad0-e128:0001'].correctCount).toBe(3);
-    expect(p.questions['ad0-e128:0225'].mastery).toBe(1);
-    expect(p.stats.bestStreak).toBe(3);
-
-    // Reversible: the legacy bucket is left in place for one release.
-    expect(store.get(LEGACY_KEY)).toBeTruthy();
-  });
-
-  it('does not migrate the legacy bucket into a different exam', () => {
-    installStorage({
-      [LEGACY_KEY]: JSON.stringify({
-        questions: { q_1: { questionId: 'q_1', totalAttempts: 1, correctCount: 1, incorrectCount: 0, lastAttemptAt: 'x', lastCorrect: true, mastery: 1 } },
-        stats: { totalAttempts: 1, totalCorrect: 1, totalIncorrect: 0, streak: 1, bestStreak: 1, firstActivityAt: 'a', lastActivityAt: 'b' },
-      }),
-    });
-    expect(loadProgress('cca-f').questions).toEqual({});
-    expect(loadProgress('cca-f').stats.totalAttempts).toBe(0);
-  });
-
-  it('does not clobber an already-migrated bucket', () => {
-    installStorage({
-      [LEGACY_KEY]: JSON.stringify({ questions: { q_1: { questionId: 'q_1', totalAttempts: 9, correctCount: 9, incorrectCount: 0, lastAttemptAt: 'x', lastCorrect: true, mastery: 3 } }, stats: getEmptyStats() }),
-      [AEM]: JSON.stringify({ questions: {}, stats: { ...getEmptyStats(), totalAttempts: 1 } }),
-    });
-    const p = loadProgress('ad0-e128');
-    expect(p.questions).toEqual({});
-    expect(p.stats.totalAttempts).toBe(1);
-  });
-
-  it('survives a corrupt legacy bucket', () => {
-    installStorage({ [LEGACY_KEY]: '{not json' });
-    expect(() => loadProgress('ad0-e128')).not.toThrow();
-    expect(loadProgress('ad0-e128').questions).toEqual({});
-  });
-});
-
 describe('per-exam isolation', () => {
   beforeEach(() => installStorage());
 
@@ -115,7 +61,7 @@ describe('per-exam isolation', () => {
     const store = installStorage();
     recordAttempts([attempt('cca-f:0001', true)], 'cca-f');
     expect(store.has(CCA)).toBe(true);
-    expect(store.has(LEGACY_KEY)).toBe(false);
+    expect(store.has(AEM)).toBe(false);
   });
 });
 

@@ -162,6 +162,22 @@
             {{ tag }}
           </span>
         </div>
+
+        <div v-if="question.references && question.references.length > 0" class="mt-3">
+          <h4 class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Further reading</h4>
+          <ul class="space-y-1">
+            <li v-for="ref in question.references" :key="ref.text" class="text-sm">
+              <a
+                v-if="ref.url"
+                :href="ref.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-primary hover:underline break-words"
+              >{{ ref.text }}</a>
+              <span v-else class="text-gray-600">{{ ref.text }}</span>
+            </li>
+          </ul>
+        </div>
       </div>
 
       <!-- No Results -->
@@ -209,7 +225,7 @@ const sessionId = ref<string>('');
 
 function loadStoredVotes() {
   try {
-    const raw = localStorage.getItem('aemace.votes');
+    const raw = localStorage.getItem('whetstone:votes');
     userVotes.value = raw ? JSON.parse(raw) : {};
   } catch {
     userVotes.value = {};
@@ -218,16 +234,16 @@ function loadStoredVotes() {
 
 function persistVotes() {
   try {
-    localStorage.setItem('aemace.votes', JSON.stringify(userVotes.value));
+    localStorage.setItem('whetstone:votes', JSON.stringify(userVotes.value));
   } catch {}
 }
 
 function getOrCreateSessionId(): string {
   try {
-    const stored = localStorage.getItem('aemace.sessionId');
+    const stored = localStorage.getItem('whetstone:sessionId');
     if (stored) return stored;
     const sid = (globalThis as any).crypto?.randomUUID?.() || `sess_${Math.random().toString(36).slice(2)}${Date.now()}`;
-    localStorage.setItem('aemace.sessionId', sid);
+    localStorage.setItem('whetstone:sessionId', sid);
     return sid;
   } catch {
     return `sess_${Date.now()}`;
