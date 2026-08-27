@@ -148,11 +148,26 @@ describe('tag / reference splitting', () => {
   });
 });
 
-describe('fragments & headless domain', () => {
-  it('files the fragment/SPA questions under their own domain', async () => {
+describe('fragments & headless domains', () => {
+  it('separates fragment authoring from SPA/headless delivery', async () => {
     const qs = await getQuestions('ad0-e128');
-    const frag = qs.filter((q) => q.category.slug.current === 'fragments-headless');
-    expect(frag.length).toBe(23);
+    const by = (slug: string) => qs.filter((q) => q.category.slug.current === slug);
+    // Split out of the interim `fragments-headless` bucket: Content/Experience
+    // Fragment authoring and reuse is a different study topic from the SPA
+    // Editor's JSON-model plumbing (MapTo, model.json, ComponentExporter).
+    expect(by('fragments').length).toBe(15);
+    expect(by('spa-headless').length).toBe(8);
+    expect(by('fragments-headless').length).toBe(0);
+  });
+
+  it('keeps every declared AEM domain non-empty', async () => {
+    // An empty domain is a dead filter in the UI — it offers the user a
+    // category that can never return a question.
+    const qs = await getQuestions('ad0-e128');
+    const used = new Set(qs.map((q) => q.category.slug.current));
+    for (const d of getExam('ad0-e128').domains) {
+      expect(used, `domain "${d.id}" has no questions`).toContain(d.id);
+    }
   });
 
   it('no longer leaves components-templates as an oversized catch-all', async () => {

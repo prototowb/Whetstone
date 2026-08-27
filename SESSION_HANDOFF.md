@@ -48,17 +48,24 @@ per-exam chunks separate (ad0-e128 202 KB, cca-f 169 KB).
   under a "choose two". `tests/pool-audit.test.ts` holds them as a baseline of
   5 — lower it when you fix one. Also 2 near-duplicate pairs (`0074`/`0107`
   are 100% identical) and 6 stems that ask nothing.
-- **Taxonomy gap: closed.** `fragments-headless` ("Fragments & Headless
-  Delivery") now holds 23 questions — 18 pulled out of components-templates and
-  5 out of assets-msm-i18n, all re-marked high confidence. That took
-  components-templates from 62/225 (28%, a de facto catch-all) down to 44.
+- **Taxonomy gap: closed, then split.** 23 questions were pulled out of
+  components-templates (18) and assets-msm-i18n (5), all re-marked high
+  confidence, and now sit in two domains:
+  `fragments` — "Content & Experience Fragments" (15): authoring, reuse,
+  variations, export selectors and Target/Campaign formats.
+  `spa-headless` — "SPA Editor & Headless Delivery" (8): `MapTo`,
+  `model.json`, PageModelManager, `ComponentExporter`, Sling Model Exporter.
+  The two were briefly one `fragments-headless` bucket; the split is the
+  useful cut because fragment authoring and SPA JSON plumbing are different
+  study topics that happen to share vocabulary.
+  That took components-templates from 62/225 (28%, a de facto catch-all) to 44.
   Judgment call worth knowing: 9 keyword matches were deliberately **left
   alone** because the fragment term only appears in a distractor or an aside —
   `0006` (Cypress; "headless" is a headless *browser*), `0009`, `0041`, `0064`,
-  `0172` (answer is Language Copies, not CF/XF), and the archetype trio
+  `0172` (answer is Language Copies, not CF/XF), and the archetype group
   `0038`/`0056`/`0155`/`0202`, which test build commands rather than SPA.
-  The bucket splits ~15 fragments / ~8 SPA-and-exporter if it ever needs
-  halving.
+  AEM now declares 11 domains, all non-empty (a test enforces that — an empty
+  domain is a dead filter in the UI).
 - **Pushed and PR'd**: https://github.com/prototowb/Whetstone/pull/18
   (`feature/WHET-001-multi-exam-whetstone` → `main`, 17 commits — 13 from
   WHET-001 plus 4 pre-existing local-`main` commits that had never been

@@ -281,7 +281,7 @@
     "id": "ad0-e128:0013",
     "legacyId": "q_13",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "When exporting an Experience Fragment to JSON, which selector should be used?",
     "options": [
       "long-text",
@@ -467,7 +467,7 @@
     "id": "ad0-e128:0021",
     "legacyId": "q_21",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "A developer needs to map a React image component to a corresponding AEM image component. Which code should the developer use?",
     "options": [
       "RefTo(Image, ImageEditConfig)('wknd-spa-react/components/image');",
@@ -514,7 +514,7 @@
     "id": "ad0-e128:0023",
     "legacyId": "q_23",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "A front-end developer working on an AEM SPA project is unable to see a property that should be exposed by a component added to the page. Which option would provide information on whether the required property is exposed by the Sling Model?",
     "options": [
       "[homepage-path]/sling.json",
@@ -742,7 +742,7 @@
     "id": "ad0-e128:0032",
     "legacyId": "q_32",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "An AEM developer wants to create a Content Fragment Model. The option to do so is not available. The developer wants to make sure the model stays local to the project. What does the developer need to do to have the option to create a Content Fragment model?",
     "options": [
       "Extend the ContentFragmentModels class",
@@ -793,7 +793,7 @@
     "id": "ad0-e128:0034",
     "legacyId": "q_34",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "An AEM SPA projects, the PageModelManager leverages the JSON Model Exporter. Which two meta fields are exposed through the exporter? (Choose two.)",
     "options": [
       "type",
@@ -850,7 +850,7 @@
     "id": "ad0-e128:0036",
     "legacyId": "q_36",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "When using a hybrid implementation, which format does the Sling Model Exporter support for rendering AEM content using custom business logic?",
     "options": [
       "JSON",
@@ -1080,7 +1080,7 @@
     "id": "ad0-e128:0044",
     "legacyId": "q_44",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "An AEM developer is creating a custom component and needs the Sling Model to be automatically recognized by the JSON Model API. Which interface should the developer implement to complete the missing part in this code? public interface CustomComponent extends ________ { public String getMessage(); }",
     "options": [
       "ComponentJson",
@@ -1166,7 +1166,7 @@
     "id": "ad0-e128:0047",
     "legacyId": "q_47",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "A developer is viewing this JSON code for a text component in AEM: { \"text\": \"<p>Text</p>\", \"richText\": true, \"type\": \"core/wcm/components/text/v2/text\" }. Which property value is used to map a SPA component to an AEM component?",
     "options": [
       ":type",
@@ -2066,7 +2066,7 @@
     "id": "ad0-e128:0081",
     "legacyId": "q_81",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "In the context of the AEM SPA Editor, what is the primary role of Sling Models?",
     "options": [
       "They enable the mapping of data from the JCR to Java variables.",
@@ -2183,7 +2183,7 @@
     "id": "ad0-e128:0086",
     "legacyId": "q_86",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "How can experience fragments be exposed or consumed in AEM?",
     "options": [
       "By directly exposing an experience fragment variation as Plain HTML",
@@ -2233,7 +2233,7 @@
     "id": "ad0-e128:0088",
     "legacyId": "q_88",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "How does incorporating visual assets into content fragments enhance the content's visual appeal and effectiveness?",
     "options": [
       "By automatically resizing and optimizing visual assets to fit the content fragment's dimensions, ensuring optimal display across all devices",
@@ -2821,7 +2821,7 @@
     "id": "ad0-e128:0116",
     "legacyId": "q_116",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "While exporting the Experience Fragment to json what selector should be used?",
     "options": [
       "noCss",
@@ -2840,7 +2840,7 @@
     "id": "ad0-e128:0117",
     "legacyId": "q_117",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "Experience fragment accessed directly with URL, which selector to use:",
     "options": [
       "text",
@@ -2897,7 +2897,7 @@
     "id": "ad0-e128:0120",
     "legacyId": "q_120",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "A Developer need to export Experience Fragment to adobe Target then what should be the format for exported exp. Frag.?",
     "options": [
       "HTML",
@@ -3247,7 +3247,7 @@
     "id": "ad0-e128:0138",
     "legacyId": "q_138",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "content fragment Single Text Element paragraph options (choose 2)",
     "options": [
       "ParagraphHeading",
@@ -3288,7 +3288,7 @@
     "id": "ad0-e128:0140",
     "legacyId": "q_140",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "How to create a CONTENT fragment from java",
     "options": [
       "resouce.adaptTo(Fragment);",
@@ -3307,7 +3307,7 @@
     "id": "ad0-e128:0141",
     "legacyId": "q_141",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "In what format will experience(?) fragments be exported to Adobe Campaign(?)",
     "options": [
       "XML",
@@ -3423,7 +3423,7 @@
     "id": "ad0-e128:0147",
     "legacyId": "q_147",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "spa-headless",
     "question": "With SPA, the FE noticed that there is a missing data in the HomePage, how to check if the Sling Model is providing all the expected data?",
     "options": [
       "<HOMEPAGE_PATH/model.json",
@@ -3499,7 +3499,7 @@
     "id": "ad0-e128:0151",
     "legacyId": "q_151",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "And AEM consultant is creating website pages and wants to keep the header and footer of the website the same for all of the web pages of the website. Which approach is recommended?",
     "options": [
       "Create the header and footer, and then enable the same as Experience Fragment, to use again for every page",
@@ -4160,7 +4160,7 @@
     "id": "ad0-e128:0184",
     "legacyId": "q_184",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "An eCommerce Company wants to create or reuse product descriptions, specifications, and related articles across their website, mobile app and chatbot. Which AEM feature should be used to meet this goal. What is the option AEM provides?",
     "options": [
       "Experience Fragments",
@@ -4180,7 +4180,7 @@
     "id": "ad0-e128:0185",
     "legacyId": "q_185",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "A team is designing a promotional landing page that includes a reusable banner, call-to-action buttons, and a product carousel. The design should be consistent across different marketing campaigns. Which AEM feature would be most effective for this purpose?",
     "options": [
       "Experience Fragments",
@@ -4338,7 +4338,7 @@
     "id": "ad0-e128:0193",
     "legacyId": "q_193",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "An outdoor gear retailer wants to create multiple experience themes based on various outdoor gears like Cycle, Tent, Grill, Rucksack etc. They have a need to reuse the themes across multiple channels. The developer decided to use Experience Fragment Features of AEM. What is a sub feature of experience fragments that helps to maintain consistency across Experience Fragments variations?",
     "options": [
       "Adaptive Image",
@@ -4397,7 +4397,7 @@
     "id": "ad0-e128:0196",
     "legacyId": "q_196",
     "examId": "ad0-e128",
-    "domain": "fragments-headless",
+    "domain": "fragments",
     "question": "A developer has decided to use Experience Fragments in Adobe Experience Manager (AEM). What is the primary reason that a developer would make this choice?",
     "options": [
       "To create reusable content that can be used across different channels",
