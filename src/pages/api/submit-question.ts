@@ -1,8 +1,11 @@
 
+import { DEFAULT_EXAM_ID, isExamId } from '../../lib/exams';
+
 export async function POST({ request }: { request: Request }) {
   try {
     const body = await request.json().catch(() => ({} as any));
     const {
+      examId,
       title,
       question,
       options,
@@ -29,6 +32,10 @@ export async function POST({ request }: { request: Request }) {
     if (Array.isArray(correctAnswers) && correctAnswers.some((i: any) => typeof i !== 'number' || i < 0 || i >= options.length)) errors.correctAnswers = 'Correct answer indices out of range';
     if (!categoryId || typeof categoryId !== 'string') errors.categoryId = 'Category is required';
     if (!['beginner','intermediate','advanced'].includes(difficulty)) errors.difficulty = 'Difficulty invalid';
+    // An unattributed submission cannot be routed to a pool. Older clients send
+    // none, so fall back rather than reject.
+    const submissionExamId = isExamId(examId) ? examId : DEFAULT_EXAM_ID;
+    if (examId && !isExamId(examId)) errors.examId = `Unknown exam "${examId}"`;
 
     if (Object.keys(errors).length) {
       return new Response(JSON.stringify({ message: 'Validation failed', errors }), { status: 400, headers: { 'Content-Type': 'application/json' } });
@@ -39,6 +46,7 @@ export async function POST({ request }: { request: Request }) {
     const id = `local_${(globalThis as any).crypto?.randomUUID?.() || Math.random().toString(36).slice(2)}`;
     return new Response(JSON.stringify({
       id,
+      examId: submissionExamId,
       status: 'accepted',
       normalizedCorrectAnswers,
       receivedAt: new Date().toISOString()

@@ -1,5 +1,56 @@
 // Sanity Schema Configuration for Whetstone
 // Copy this schema to your Sanity Studio project
+//
+// Multi-exam: every content document that belongs to a specific exam carries an
+// `exam` reference. Without it a question, category or frozen paper cannot be
+// attributed, and one exam's content could be served for another. The `exam.id`
+// values here must match the ids in src/lib/exams/.
+
+export const examSchema = {
+  name: 'exam',
+  title: 'Exam',
+  type: 'document',
+  fields: [
+    {
+      name: 'examId',
+      title: 'Exam ID',
+      type: 'string',
+      description: 'Must match the manifest id in src/lib/exams/ (e.g. "cca-f", "ad0-e128")',
+      validation: Rule => Rule.required()
+    },
+    { name: 'code', title: 'Exam Code', type: 'string', description: 'e.g. AD0-E128, CCA-F', validation: Rule => Rule.required() },
+    { name: 'name', title: 'Full Name', type: 'string', validation: Rule => Rule.required() },
+    { name: 'vendor', title: 'Vendor', type: 'string', description: 'e.g. Adobe, Anthropic' },
+    {
+      name: 'domains',
+      title: 'Domains',
+      type: 'array',
+      description: 'Blueprint domains. Leave weight empty when the vendor publishes no weighting — an invented weight silently skews generated papers.',
+      of: [{
+        type: 'object',
+        fields: [
+          { name: 'id', title: 'Domain ID', type: 'string', validation: Rule => Rule.required() },
+          { name: 'name', title: 'Name', type: 'string', validation: Rule => Rule.required() },
+          { name: 'weight', title: 'Weight (0-1)', type: 'number', validation: Rule => Rule.min(0).max(1) },
+          { name: 'color', title: 'Color', type: 'string' }
+        ]
+      }]
+    },
+    { name: 'examSize', title: 'Default Paper Size', type: 'number' },
+    { name: 'minutesPerQuestion', title: 'Minutes Per Question', type: 'number' },
+    { name: 'passingScore', title: 'Passing Score', type: 'number', description: 'Leave empty unless the vendor publishes it' }
+  ],
+  preview: { select: { title: 'name', subtitle: 'code' } }
+};
+
+const examReference = {
+  name: 'exam',
+  title: 'Exam',
+  type: 'reference',
+  to: [{ type: 'exam' }],
+  description: 'Which exam this belongs to',
+  validation: Rule => Rule.required()
+};
 
 export const categorySchema = {
   name: 'category',
@@ -22,6 +73,7 @@ export const categorySchema = {
       },
       validation: Rule => Rule.required()
     },
+    examReference,
     {
       name: 'description',
       title: 'Description',
@@ -47,6 +99,7 @@ export const questionSchema = {
   title: 'Exam Question', 
   type: 'document',
   fields: [
+    examReference,
     {
       name: 'title',
       title: 'Question Title',
@@ -123,6 +176,7 @@ export const questionSubmissionSchema = {
   title: 'Question Submission',
   type: 'document',
   fields: [
+    examReference,
     { name: 'title', title: 'Title', type: 'string', validation: Rule => Rule.required() },
     { name: 'question', title: 'Question', type: 'text', validation: Rule => Rule.required() },
     { name: 'options', title: 'Options', type: 'array', of: [{ type: 'string' }], validation: Rule => Rule.required().min(2).max(6) },
@@ -259,6 +313,7 @@ export const finalExamPaperSchema = {
   title: 'Final Exam Paper',
   type: 'document',
   fields: [
+    examReference,
     { name: 'title', title: 'Title', type: 'string' },
     {
       name: 'questions',
@@ -283,4 +338,4 @@ export const finalExamPaperSchema = {
 };
 
 // Export all schemas
-export const schemas = [categorySchema, questionSchema, blogPostSchema, questionSubmissionSchema, voteSchema, finalExamPaperSchema];
+export const schemas = [examSchema, categorySchema, questionSchema, blogPostSchema, questionSubmissionSchema, voteSchema, finalExamPaperSchema];
