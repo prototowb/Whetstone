@@ -1,11 +1,17 @@
 /** Shared exam-registry types. One manifest per exam; see ./index.ts. */
 
-/** A blueprint domain. `weight` drives domain-weighted exam generation. */
+/** A domain within an exam. `weight` drives domain-weighted exam generation. */
 export interface ExamDomain {
   id: string;
   name: string;
-  /** Share of the exam, 0..1. Weights across an exam should sum to ~1. */
-  weight: number;
+  /**
+   * Published share of the exam, 0..1, summing to ~1 across the exam.
+   *
+   * Optional on purpose: only exams with a published blueprint have real
+   * weights. An exam whose domains are a topical taxonomy leaves this unset
+   * rather than inventing numbers, and papers for it are drawn uniformly.
+   */
+  weight?: number;
   color?: string;
 }
 

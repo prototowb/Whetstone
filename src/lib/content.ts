@@ -169,12 +169,42 @@ export async function pickRandomQuestions(
 }
 
 /**
- * Draw a paper that mirrors the exam blueprint: round(weight x size) per domain.
+ * Split `size` across `weights` by cumulative rounding.
  *
- * The old `balanced` flag split evenly across categories, which was meaningless
- * while every question sat in one fake category. Domains short of their quota
- * give their remainder back to a global top-up so the paper still reaches
- * `size` whenever the pool is large enough.
+ * Rounding each quota independently does not work: for CCA-F's 27/18/20/20/15
+ * at size 50 the rounded quotas sum to 51, so the old code silently dropped a
+ * question from whichever domain landed last. Rounding the *cumulative* weight
+ * and taking differences makes the quotas sum to exactly `size` by
+ * construction — no leftover-seat pass, no tie-breaking, and identical output
+ * for identical input.
+ *
+ * Weights are normalised first, so a manifest whose weights sum to 0.99 (or to
+ * something else entirely) still gets a paper of exactly `size` questions.
+ */
+export function apportion(weights: number[], size: number): number[] {
+  const total = weights.reduce((a, b) => a + b, 0);
+  if (weights.length === 0 || size <= 0 || total <= 0) return weights.map(() => 0);
+
+  const quotas: number[] = [];
+  let cumulativeWeight = 0;
+  let allocated = 0;
+  for (const w of weights) {
+    cumulativeWeight += w / total;
+    const upTo = Math.round(cumulativeWeight * size);
+    quotas.push(upTo - allocated);
+    allocated = upTo;
+  }
+  return quotas;
+}
+
+/**
+ * Draw a paper that mirrors the exam blueprint.
+ *
+ * Replaces a `balanced` flag that split evenly across categories — meaningless
+ * while every question sat in one fake category. Falls back to a uniform draw
+ * when the exam has one domain or publishes no weights, rather than inventing a
+ * distribution. Domains short of their quota give the remainder to a global
+ * top-up so the paper still reaches `size` when the pool allows.
  */
 export async function pickWeightedQuestions(
   examId: string,
@@ -183,28 +213,31 @@ export async function pickWeightedQuestions(
 ): Promise<Question[]> {
   const exam = getExam(examId);
   const all = byPool(await getQuestions(examId), pool);
-  if (exam.domains.length <= 1) return shuffled(all).slice(0, Math.max(0, size));
+  const target = Math.max(0, size);
 
+  const weights = exam.domains.map((d) => d.weight);
+  const unweighted = exam.domains.length <= 1 || weights.some((w) => typeof w !== 'number');
+  if (unweighted) return shuffled(all).slice(0, target);
+
+  const quotas = apportion(weights as number[], target);
   const picked: Question[] = [];
   const taken = new Set<string>();
 
-  for (const domain of exam.domains) {
-    const quota = Math.round(domain.weight * size);
+  exam.domains.forEach((domain, i) => {
     const cat = categoryId(exam.id, domain.id);
-    for (const q of shuffled(all.filter((x) => x.category._id === cat)).slice(0, quota)) {
+    for (const q of shuffled(all.filter((x) => x.category._id === cat)).slice(0, quotas[i])) {
       picked.push(q);
       taken.add(q._id);
     }
-  }
+  });
 
-  // Top up from anywhere if some domain was short (or rounding lost one).
-  if (picked.length < size) {
+  if (picked.length < target) {
     for (const q of shuffled(all.filter((x) => !taken.has(x._id)))) {
-      if (picked.length >= size) break;
+      if (picked.length >= target) break;
       picked.push(q);
       taken.add(q._id);
     }
   }
 
-  return shuffled(picked).slice(0, Math.max(0, size));
+  return shuffled(picked).slice(0, target);
 }

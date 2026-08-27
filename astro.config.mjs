@@ -40,7 +40,8 @@ export default defineConfig({
   ...(isMobile ? { build: { format: 'file' }, trailingSlash: 'never' } : {}),
   // Only use adapter for production web builds
   adapter: (!isMobile && isProduction) ? vercel({
-    functionPerRoute: false,
+    // functionPerRoute was removed in @astrojs/vercel v8 — it was silently
+    // ignored at runtime and is the repo's only tsc error.
     maxDuration: 60,
     webAnalytics: {
       enabled: true
