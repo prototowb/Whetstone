@@ -71,10 +71,11 @@ per-exam chunks separate (ad0-e128 202 KB, cca-f 169 KB).
    sources. The manifest mirrors the AEM convention and omits `passingScore`.
 2. Domain 2's 18% weight is inferred by subtraction; confirm against the
    official guide.
-3. Repo/Vercel/directory still named AEM-Ace, so the generated agent context
-   reads "AEM-Ace". Renaming is owner-only.
-4. Should the 225 AEM questions be domain-tagged, or stay single-category while
-   only CCA-F is weighted?
+3. Vercel project is still named `AEM-Ace`. Renaming it changes the default
+   `*.vercel.app` URL, so it is a dashboard decision, not a code change. The
+   GitHub repo (`prototowb/Whetstone`) and the working directory are renamed;
+   `/Users/2049576/nc-projects/AEM-Ace` is a symlink kept only so in-flight
+   tooling keeps resolving — delete it once nothing points at the old path.
 
 ---
 *Agent-maintained. Replace entirely at session end.*

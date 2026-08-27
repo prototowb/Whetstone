@@ -1,7 +1,7 @@
 <!-- proto-gear:agent-context begin -->
 <!-- proto-gear | role: agent-context | regenerate: pg sync-context -->
 
-# Agent Context — AEM-Ace
+# Agent Context — Whetstone
 
 > Auto-generated index every agent should read on session start.
 > Regenerate with `pg sync-context`. **Do not hand-edit** between the BEGIN/END markers — your changes will be overwritten.
@@ -77,11 +77,11 @@ keyword match. Each is optional; skip any that doesn't earn its place.
 
 ## 🌐 Project
 
-- **Project**: AEM-Ace
+- **Project**: Whetstone
 - **Tech / type**: Unknown
 - **Proto Gear version**: n/a
 - **Last release**: n/a
 - **Capabilities installed**: 7 skills, 17 workflows, 4 commands
-- **Generated**: 2026-08-27 02:18
+- **Generated**: 2026-08-27 07:54
 
 <!-- proto-gear:agent-context end -->

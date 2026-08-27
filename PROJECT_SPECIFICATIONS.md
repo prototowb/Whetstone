@@ -259,9 +259,10 @@ Ordered so that no step depends on a later one, and no step loses user data:
 
 1. ~~**Rebrand?**~~ **Resolved: Whetstone** ("sharpen your edge before the exam").
    Applied to UI, `package.json`, PWA manifest, Capacitor `appId`/`appName`, docs and
-   the `WHET` ticket prefix. Still outstanding and owner-only: the GitHub repo name,
-   the Vercel project/domain, and the working directory name (proto-gear derives the
-   agent-context project name from it, so it still reads `AEM-Ace`).
+   the `WHET` ticket prefix. The GitHub repo is now `prototowb/Whetstone` (GitHub
+   redirects the old name) and the working directory is `nc-projects/Whetstone`, so
+   the generated agent context reads `Whetstone`. Still outstanding: the Vercel
+   project/domain, which is dashboard-only and changes the default deploy URL.
 2. **CCA-F exam format** — question count, duration and passing score are *not* stated
    in `sources/`. The manifest currently mirrors the AEM convention (50 questions,
    2 min each) and omits `passingScore` rather than invent one. Still needs the

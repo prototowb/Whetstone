@@ -49,3 +49,6 @@ capacitor-cordova-ios-plugins/
 *.apk
 *.aab
 *.ipa
+
+# stale dev server log
+dev.log
