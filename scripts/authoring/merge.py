@@ -70,10 +70,25 @@ def main() -> int:
         print("error: no authored questions found under build/", file=sys.stderr)
         return 1
 
+    # The shipped pool is authoritative and append-only. Ids are frozen because
+    # user progress keys on them, so a re-run may only ADD — never renumber.
+    shipped: list[dict] = []
+    if DEST.exists():
+        shipped = json.loads(DEST.read_text(encoding="utf-8"))
+    next_id = 1 + max(
+        (int(q["id"].split(":")[1]) for q in shipped if str(q.get("id", "")).startswith("cca-f:")),
+        default=0,
+    )
+    if shipped:
+        print(f"shipped pool: {len(shipped)} questions, next free id cca-f:{next_id:04d}")
+
     accepted: list[dict] = []
     rejects: Counter[str] = Counter()
     detail: list[str] = []
-    seen_norm: set[str] = set()
+    # Seed the dedup set from the shipped pool: a candidate that merely reworders
+    # an existing question is a duplicate even though it is new to this batch.
+    seen_norm: set[str] = {" ".join(norm(q["question"])) for q in shipped}
+    shipped_shingles = [(q["id"], shingles(norm(q["question"]), 3)) for q in shipped]
 
     for path in files:
         try:
@@ -122,17 +137,29 @@ def main() -> int:
             if shingles(norm(text)) & src_index:
                 bad("verbatim-overlap"); continue
 
+            # near-dup against the shipped pool: trigram Jaccard >= 0.8
+            cand_tri = shingles(norm(question), 3)
+            near = None
+            for sid, tri in shipped_shingles:
+                union = len(cand_tri | tri)
+                if union and len(cand_tri & tri) / union >= 0.8:
+                    near = sid
+                    break
+            if near:
+                bad(f"near-dup-of-{near}"); continue
+
             seen_norm.add(key)
+            shipped_shingles.append((f"new#{len(accepted)}", cand_tri))
             accepted.append(q)
 
-    # mint ids: domain order, stable within domain
+    # mint ids: domain order, stable within domain, continuing after the shipped pool
     accepted.sort(key=lambda q: (DOMAINS[q["domain"]][0], str(q.get("taskStatement") or "")))
-    for i, q in enumerate(accepted, 1):
+    for i, q in enumerate(accepted, next_id):
         q["id"] = f"cca-f:{i:04d}"
         q["examId"] = "cca-f"
 
     # ---- report ----
-    print(f"accepted {len(accepted)}   rejected {sum(rejects.values())}")
+    print(f"\naccepted {len(accepted)} new   rejected {sum(rejects.values())}")
     if rejects:
         print("\nrejections:")
         for reason, n in rejects.most_common():
@@ -142,20 +169,23 @@ def main() -> int:
         if len(detail) > 12:
             print(f"  ... {len(detail) - 12} more")
 
-    print("\nper domain (target = blueprint weight x 100):")
+    print("\nper domain (target = blueprint weight x 300):")
     by_domain: dict[str, list[dict]] = defaultdict(list)
-    for q in accepted:
+    for q in shipped + accepted:
         by_domain[q["domain"]].append(q)
     for name, (n, weight) in sorted(DOMAINS.items(), key=lambda kv: kv[1][0]):
         got = len(by_domain.get(name, []))
-        share = 100 * got / len(accepted) if accepted else 0
-        print(f"  D{n} {name:24} {got:3}  target {round(weight*100):3}   actual share {share:4.1f}%")
+        pool = len(shipped) + len(accepted)
+        share = 100 * got / pool if pool else 0
+        target = round(weight * 300)
+        print(f"  D{n} {name:24} {got:3}/{target:3}  weight {round(weight*100):2}%"
+              f"   actual share {share:4.1f}%")
 
-    ts = Counter(str(q.get("taskStatement") or "?") for q in accepted)
+    ts = Counter(str(q.get("taskStatement") or "?") for q in shipped + accepted)
     print(f"\ntask statements covered: {len(ts)}")
-    thin = [k for k, v in sorted(ts.items()) if v < 2]
+    thin = [f"{k}({v})" for k, v in sorted(ts.items()) if v < 7]
     if thin:
-        print(f"  thin (<2 questions): {', '.join(thin)}")
+        print(f"  under the 7-per-statement floor: {', '.join(thin)}")
 
     pos = Counter(q["correctAnswers"][0] for q in accepted if q["correctAnswers"])
     total = sum(pos.values()) or 1
@@ -163,14 +193,42 @@ def main() -> int:
     for idx in sorted(pos):
         print(f"  index {idx}: {pos[idx]:3}  {100*pos[idx]/total:4.1f}%")
 
-    diff = Counter(q["difficulty"] for q in accepted)
+    diff = Counter(q["difficulty"] for q in shipped + accepted)
     print(f"\ndifficulty: {dict(diff)}")
 
+    # ---- answer-position bias (chi-square, uniform expectation) ----
+    # Position bias was a real defect last round; the plan called for this check
+    # and the code did not have it.
+    combined = shipped + accepted
+    pos_all = Counter(q["correctAnswers"][0] for q in combined if q.get("correctAnswers"))
+    if pos_all:
+        k = max(pos_all) + 1
+        expected = sum(pos_all.values()) / k
+        chi2 = sum((pos_all.get(i, 0) - expected) ** 2 / expected for i in range(k))
+        # df = k-1; 0.01 critical values for df 1..5
+        crit = {1: 6.63, 2: 9.21, 3: 11.34, 4: 13.28, 5: 15.09}.get(k - 1, 15.09)
+        verdict = "BIASED" if chi2 > crit else "ok"
+        print(f"\npooled answer-position chi2 = {chi2:.2f} (crit {crit} at p=0.01) -> {verdict}")
+        if verdict == "BIASED":
+            print("  correct answers are not uniformly placed — reshuffle before shipping")
+
     if write:
-        DEST.write_text(json.dumps(accepted, indent=2) + "\n", encoding="utf-8")
-        print(f"\nwrote {len(accepted)} questions -> {DEST.relative_to(ROOT)}")
+        before = {q["id"]: q for q in shipped}
+        DEST.write_text(json.dumps(combined, indent=2) + "\n", encoding="utf-8")
+
+        # Verify the append-only guarantee rather than trusting it: every
+        # previously shipped record must come back byte-identical.
+        after = {q["id"]: q for q in json.loads(DEST.read_text(encoding="utf-8"))}
+        moved = [i for i, q in before.items() if after.get(i) != q]
+        if moved:
+            print(f"\nFATAL: {len(moved)} frozen ids changed: {moved[:5]}", file=sys.stderr)
+            return 1
+        print(f"\nwrote {len(combined)} questions ({len(shipped)} kept + {len(accepted)} new)"
+              f" -> {DEST.relative_to(ROOT)}")
+        print(f"  frozen-id check: {len(before)} pre-existing records byte-identical")
     else:
-        print("\n(dry run — pass --write to emit src/content/questions/cca-f.json)")
+        print(f"\n(dry run — would write {len(shipped)} + {len(accepted)} = {len(combined)};"
+              " pass --write to emit)")
     return 0
 
 

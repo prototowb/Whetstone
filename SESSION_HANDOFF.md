@@ -42,30 +42,28 @@ per-exam chunks separate (ad0-e128 202 KB, cca-f 169 KB).
   (`cca-f:0049` on `/memory`, `cca-f:0082` on the Batch API 24-hour
   "guarantee", `cca-f:0040` on project `.mcp.json` activation). Still no human
   review; WHET-001 stays IN_PROGRESS.
-- **5 blocking defects in the AEM pool**, inherited from the original dumps:
-  `0134`, `0135`, `0140`, `0168` have literal placeholder options
-  ("another...", "One other option"); `0207` has two byte-identical options
-  under a "choose two". `tests/pool-audit.test.ts` holds them as a baseline of
-  5 — lower it when you fix one. Also 2 near-duplicate pairs (`0074`/`0107`
-  are 100% identical) and 6 stems that ask nothing.
-- **Taxonomy gap: closed, then split.** 23 questions were pulled out of
-  components-templates (18) and assets-msm-i18n (5), all re-marked high
-  confidence, and now sit in two domains:
-  `fragments` — "Content & Experience Fragments" (15): authoring, reuse,
-  variations, export selectors and Target/Campaign formats.
-  `spa-headless` — "SPA Editor & Headless Delivery" (8): `MapTo`,
-  `model.json`, PageModelManager, `ComponentExporter`, Sling Model Exporter.
-  The two were briefly one `fragments-headless` bucket; the split is the
-  useful cut because fragment authoring and SPA JSON plumbing are different
-  study topics that happen to share vocabulary.
-  That took components-templates from 62/225 (28%, a de facto catch-all) to 44.
-  Judgment call worth knowing: 9 keyword matches were deliberately **left
-  alone** because the fragment term only appears in a distractor or an aside —
-  `0006` (Cypress; "headless" is a headless *browser*), `0009`, `0041`, `0064`,
-  `0172` (answer is Language Copies, not CF/XF), and the archetype group
-  `0038`/`0056`/`0155`/`0202`, which test build commands rather than SPA.
-  AEM now declares 11 domains, all non-empty (a test enforces that — an empty
-  domain is a dead filter in the UI).
+- **AEM exam retired (2026-08-27, owner's call).** `ad0-e128` is out of the
+  registry; removed: `src/lib/exams/ad0-e128.ts`,
+  `src/content/questions/ad0-e128.json`, `questions.js`, `data123.js`,
+  `data128.js`, `scripts/authoring/apply-aem-tags.py`,
+  `scripts/authoring/freeze-aem-ids.mjs`. Flat routes now redirect to
+  `/cca-f/*`, `DEFAULT_EXAM_ID` is `cca-f`.
+  Two consequences worth holding onto:
+  1. **The pool-audit ratchet is now 0 and asserted exact** (`toBe(0)`, not
+     `<=`). It was 5 purely because of inherited AEM dumps — 4 placeholder
+     options plus `0207`'s duplicate options under a "choose two". Those, the
+     2 near-duplicate pairs and the 6 dead stems all left with the pool. Every
+     remaining question is machine-authored, so a blocking defect now means
+     the authoring gates leaked and must be fixed, never ratcheted up.
+  2. **The app's entire content is now the unreviewed pool.** Retiring AEM
+     removed the human-curated half. `docs/REVIEW_QUEUE.md`'s 52-of-100 is no
+     longer "half the content" — it is *all* the content. Human review got more
+     urgent, not less.
+  `whetstone:progress:v2:ad0-e128` is left orphaned in localStorage by design;
+  the owner accepted discarding progress.
+  The interim AEM taxonomy work (10 domains, then 11 after splitting
+  `fragments` / `spa-headless`) is gone with the pool. It is in git history at
+  `6f66985` if an AEM pool ever returns.
 - **Pushed and PR'd**: https://github.com/prototowb/Whetstone/pull/18
   (`feature/WHET-001-multi-exam-whetstone` → `main`, 17 commits — 13 from
   WHET-001 plus 4 pre-existing local-`main` commits that had never been

@@ -118,11 +118,11 @@ describe('paper generation', () => {
 
 describe('tag / reference splitting', () => {
   it('never leaks a non-string into tags', async () => {
-    // The AEM pool overloaded `tags` with `{ text, url }` citation objects.
-    // Rendering those straight through printed "[object Object]" in the
-    // catalog, so normalize() must partition them out.
-    for (const examId of ['ad0-e128', 'cca-f']) {
-      const qs = await getQuestions(examId);
+    // An imported pool may carry `{ text, url }` citation objects in `tags`
+    // (the retired AEM pool did). Rendering those straight through printed
+    // "[object Object]" in the catalog, so normalize() must partition them out.
+    for (const exam of EXAMS) {
+      const qs = await getQuestions(exam.id);
       for (const q of qs) {
         for (const tag of q.tags ?? []) {
           expect(typeof tag).toBe('string');
@@ -131,53 +131,43 @@ describe('tag / reference splitting', () => {
     }
   });
 
-  it('recovers the citation urls instead of discarding them', async () => {
-    const qs = await getQuestions('ad0-e128');
-    const withRefs = qs.filter((q) => (q.references?.length ?? 0) > 0);
-    // Regression floor: the pool ships 69 citations across 49 questions. If a
-    // future re-ingest drops them, this fails rather than silently losing the
-    // only provenance the pool has.
-    expect(withRefs.length).toBeGreaterThanOrEqual(49);
-    expect(withRefs.flatMap((q) => q.references!).length).toBeGreaterThanOrEqual(69);
-    for (const q of withRefs) {
-      for (const ref of q.references!) {
-        expect(ref.text).toBeTruthy();
-        expect(typeof ref.text).toBe('string');
+  it('keeps any recovered citation well-formed', async () => {
+    // CCA-F carries provenance in `sources`, not `tags`, so there is nothing to
+    // split today. This asserts the shape holds if a pool ever does arrive that
+    // way, rather than asserting a count that is currently zero.
+    for (const exam of EXAMS) {
+      const qs = await getQuestions(exam.id);
+      for (const q of qs) {
+        for (const ref of q.references ?? []) {
+          expect(ref.text).toBeTruthy();
+          expect(typeof ref.text).toBe('string');
+        }
       }
     }
   });
 });
 
-describe('fragments & headless domains', () => {
-  it('separates fragment authoring from SPA/headless delivery', async () => {
-    const qs = await getQuestions('ad0-e128');
-    const by = (slug: string) => qs.filter((q) => q.category.slug.current === slug);
-    // Split out of the interim `fragments-headless` bucket: Content/Experience
-    // Fragment authoring and reuse is a different study topic from the SPA
-    // Editor's JSON-model plumbing (MapTo, model.json, ComponentExporter).
-    expect(by('fragments').length).toBe(15);
-    expect(by('spa-headless').length).toBe(8);
-    expect(by('fragments-headless').length).toBe(0);
-  });
-
-  it('keeps every declared AEM domain non-empty', async () => {
+describe('domain taxonomy', () => {
+  it('keeps every declared domain non-empty', async () => {
     // An empty domain is a dead filter in the UI — it offers the user a
     // category that can never return a question.
-    const qs = await getQuestions('ad0-e128');
-    const used = new Set(qs.map((q) => q.category.slug.current));
-    for (const d of getExam('ad0-e128').domains) {
-      expect(used, `domain "${d.id}" has no questions`).toContain(d.id);
+    for (const exam of EXAMS) {
+      const qs = await getQuestions(exam.id);
+      const used = new Set(qs.map((q) => q.category.slug.current));
+      for (const d of exam.domains) {
+        expect(used, `${exam.id} domain "${d.id}" has no questions`).toContain(d.id);
+      }
     }
   });
 
-  it('no longer leaves components-templates as an oversized catch-all', async () => {
-    const qs = await getQuestions('ad0-e128');
-    const counts = new Map<string, number>();
-    for (const q of qs) {
-      const slug = q.category.slug.current;
-      counts.set(slug, (counts.get(slug) ?? 0) + 1);
+  it('files no question under a domain the manifest does not declare', async () => {
+    for (const exam of EXAMS) {
+      const declared = new Set(exam.domains.map((d) => d.id));
+      const qs = await getQuestions(exam.id);
+      for (const q of qs) {
+        expect(declared, `${q._id} claims domain "${q.category.slug.current}"`)
+          .toContain(q.category.slug.current);
+      }
     }
-    // Before the re-tag, components-templates held 62 of 225 (28%).
-    expect(counts.get('components-templates')).toBeLessThan(50);
   });
 });

@@ -66,11 +66,12 @@ function categoriesFor(exam: ExamManifest): Category[] {
 }
 
 /**
- * The AEM pool overloaded `tags` with both plain strings and `{ text, url }`
- * citation objects. Rendering the objects straight through printed
- * "[object Object]" in the catalog, so split them apart here: strings stay
- * tags, objects become references and keep their URL rather than being
- * flattened to their label and losing it.
+ * `tags` has historically carried both plain strings and `{ text, url }`
+ * citation objects (the retired AEM pool did this). Rendering the objects
+ * straight through printed "[object Object]" in the catalog, so split them
+ * apart here: strings stay tags, objects become references and keep their URL
+ * rather than being flattened to their label and losing it. Kept as a guard —
+ * any future imported pool may arrive in the same shape.
  */
 function splitTags(raw: RawExamQuestion['tags']): {
   tags: string[];

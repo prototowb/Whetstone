@@ -15,10 +15,10 @@ export const examSchema = {
       name: 'examId',
       title: 'Exam ID',
       type: 'string',
-      description: 'Must match the manifest id in src/lib/exams/ (e.g. "cca-f", "ad0-e128")',
+      description: 'Must match the manifest id in src/lib/exams/ (e.g. "cca-f")',
       validation: Rule => Rule.required()
     },
-    { name: 'code', title: 'Exam Code', type: 'string', description: 'e.g. AD0-E128, CCA-F', validation: Rule => Rule.required() },
+    { name: 'code', title: 'Exam Code', type: 'string', description: 'e.g. CCA-F', validation: Rule => Rule.required() },
     { name: 'name', title: 'Full Name', type: 'string', validation: Rule => Rule.required() },
     { name: 'vendor', title: 'Vendor', type: 'string', description: 'e.g. Adobe, Anthropic' },
     {

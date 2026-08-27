@@ -9,17 +9,16 @@ import { describe, expect, it } from 'vitest';
  * count never grows, so inherited defects are recorded honestly while new ones
  * fail the build.
  *
- * KNOWN BLOCKING DEFECTS (5), all inherited from the original AEM question
- * dumps, all needing a human with the source material to repair:
- *   ad0-e128:0134  option is literally "another..."
- *   ad0-e128:0135  option is literally "One other option"
- *   ad0-e128:0140  option is literally "Other option"
- *   ad0-e128:0168  option is literally "another option"
- *   ad0-e128:0207  two options are byte-identical, so a "choose two" is unanswerable
+ * The baseline is ZERO and must stay there. It was 5 while the AEM pool was in
+ * tree — 4 questions with literal placeholder options and one whose duplicate
+ * options made a "choose two" unanswerable. That pool has been retired, so
+ * every remaining question is machine-authored under the gates in
+ * scripts/authoring/merge.py, and a placeholder option or duplicated option
+ * text now means the pipeline let a defect through.
  *
- * Fix one? Lower the baseline in the same commit.
+ * Do not raise this to accommodate a new defect — fix the defect.
  */
-const BASELINE_BLOCKING = 5;
+const BASELINE_BLOCKING = 0;
 
 function runAudit(): string {
   try {
@@ -45,15 +44,18 @@ describe('question pool audit', () => {
     expect(found).not.toBeNaN();
     expect(
       found,
-      `Blocking defects went from ${BASELINE_BLOCKING} to ${found}. A blocking defect ` +
-        `means a question cannot be answered correctly as written. See the audit output ` +
-        `above, and lower BASELINE_BLOCKING only when you have actually fixed one.`,
-    ).toBeLessThanOrEqual(BASELINE_BLOCKING);
+      `${found} blocking defect(s). A blocking defect means a question cannot be ` +
+        `answered correctly as written — a placeholder option, or duplicate option ` +
+        `text under a "choose two". Every question in the pool is machine-authored, ` +
+        `so this is a bug in scripts/authoring/merge.py's gates, not inherited data. ` +
+        `Fix the gate and the question; do not raise BASELINE_BLOCKING.`,
+    ).toBe(BASELINE_BLOCKING);
   });
 
-  it('keeps the machine-authored CCA-F pool free of them entirely', () => {
-    // The authoring pipeline gates on these, so any defect here is a pipeline bug.
+  it('reports on the CCA-F pool specifically', () => {
+    // Guards against the audit silently finding no pools to audit and passing.
     const ccaSection = output.slice(output.indexOf('=== cca-f'));
     expect(ccaSection).toMatch(/BLOCKING 0/);
+    expect(ccaSection).toMatch(/\d+ questions/);
   });
 });

@@ -17,7 +17,7 @@ type FinalExamPaper = {
   questions: Question[];
 };
 
-/** Frozen papers, one per exam — a paper for AEM must never be served for CCA-F. */
+/** Frozen papers, one per exam — one exam's paper must never be served for another. */
 const cachedPapers = new Map<string, FinalExamPaper>();
 
 function resolve(value: unknown): string {

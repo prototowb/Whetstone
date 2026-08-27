@@ -31,10 +31,10 @@ export default defineConfig({
   // links and the installed PWA keep working. Must match DEFAULT_EXAM_ID in
   // src/lib/exams/index.ts.
   redirects: {
-    '/quiz': '/ad0-e128/quiz',
-    '/catalog': '/ad0-e128/catalog',
-    '/final-exam': '/ad0-e128/final-exam',
-    '/submit': '/ad0-e128/submit',
+    '/quiz': '/cca-f/quiz',
+    '/catalog': '/cca-f/catalog',
+    '/final-exam': '/cca-f/final-exam',
+    '/submit': '/cca-f/submit',
   },
   // For mobile: output quiz.html (not quiz/index.html) so Capacitor WebView resolves correctly
   ...(isMobile ? { build: { format: 'file' }, trailingSlash: 'never' } : {}),

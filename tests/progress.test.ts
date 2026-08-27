@@ -7,8 +7,16 @@ import {
   type QuestionAttempt,
 } from '../src/lib/progress';
 
-const AEM = 'whetstone:progress:v2:ad0-e128';
 const CCA = 'whetstone:progress:v2:cca-f';
+/**
+ * A second, deliberately unregistered exam id. Only CCA-F ships today, but
+ * bucket isolation is the invariant that lets a second exam be added without
+ * corrupting the first, so it must keep being tested. progress.ts keys on the
+ * string it is given and does not consult the registry — that is intentional,
+ * and this exercises it.
+ */
+const OTHER = 'future-exam';
+const OTHER_KEY = `whetstone:progress:v2:${OTHER}`;
 
 /** Minimal localStorage so the module under test can run outside a browser. */
 function installStorage(seed: Record<string, string> = {}) {
@@ -42,26 +50,26 @@ describe('per-exam isolation', () => {
   it('keeps one exam out of another exam bucket', () => {
     recordAttempts([attempt('cca-f:0001', true)], 'cca-f');
     expect(getStats('cca-f').totalAttempts).toBe(1);
-    expect(getStats('ad0-e128').totalAttempts).toBe(0);
+    expect(getStats(OTHER).totalAttempts).toBe(0);
 
-    recordAttempts([attempt('ad0-e128:0001', false)], 'ad0-e128');
+    recordAttempts([attempt(`${OTHER}:0001`, false)], OTHER);
     expect(getStats('cca-f').totalCorrect).toBe(1);
-    expect(getStats('ad0-e128').totalIncorrect).toBe(1);
+    expect(getStats(OTHER).totalIncorrect).toBe(1);
   });
 
   it('resets only the exam asked for', () => {
     recordAttempts([attempt('cca-f:0001', true)], 'cca-f');
-    recordAttempts([attempt('ad0-e128:0001', true)], 'ad0-e128');
+    recordAttempts([attempt(`${OTHER}:0001`, true)], OTHER);
     resetProgress('cca-f');
     expect(getStats('cca-f').totalAttempts).toBe(0);
-    expect(getStats('ad0-e128').totalAttempts).toBe(1);
+    expect(getStats(OTHER).totalAttempts).toBe(1);
   });
 
   it('writes to a namespaced key', () => {
     const store = installStorage();
     recordAttempts([attempt('cca-f:0001', true)], 'cca-f');
     expect(store.has(CCA)).toBe(true);
-    expect(store.has(AEM)).toBe(false);
+    expect(store.has(OTHER_KEY)).toBe(false);
   });
 });
 

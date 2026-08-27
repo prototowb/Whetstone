@@ -43,10 +43,10 @@ export interface RawExamQuestion {
   difficulty?: 'beginner' | 'intermediate' | 'advanced';
   explanation?: string;
   /**
-   * Free-text tags. Historically the AEM pool also stuffed source links into
-   * this field as `{ text, url }` objects, so the raw type admits both and
-   * `normalize()` splits them out into `references`. Do not write objects here
-   * in new data — use a dedicated references field upstream.
+   * Free-text tags. An imported pool may stuff source links into this field as
+   * `{ text, url }` objects (the retired AEM pool did), so the raw type admits
+   * both and `normalize()` splits them out into `references`. Do not write
+   * objects here in new data — use a dedicated references field upstream.
    */
   tags?: Array<string | QuestionReference>;
   taskStatement?: string;

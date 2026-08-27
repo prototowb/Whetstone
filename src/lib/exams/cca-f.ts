@@ -7,7 +7,7 @@ import type { ExamManifest, RawExamQuestion } from './types';
  * verbatim; domain 2's 18% is inferred by subtraction and still needs
  * confirming against the official guide. `format.passingScore` and the real
  * question count/duration are not published in the sources, so examSize and
- * minutesPerQuestion mirror the AEM convention rather than claiming to be the
+ * minutesPerQuestion follow a conventional default rather than claiming to be the
  * blueprint.
  */
 export const ccaF: ExamManifest = {

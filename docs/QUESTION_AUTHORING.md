@@ -6,11 +6,16 @@ the first pass actually produced.
 
 ## Why this document exists
 
-The AEM pool didn't need authoring — it arrived as ready-made Q&A dumps
-(`data123.js` + `data128.js`, merged into `questions.js`: **225 questions**, 100 with
-explanations). CCA-F has **no question bank at all**. Its sources are theory, labs and
-workbooks. So every CCA-F question has to be *written*, which makes this a content
-workstream running alongside the multi-exam refactor — not a step inside it.
+CCA-F has **no question bank at all**. Its sources are theory, labs and workbooks,
+so every question has to be *written*. That made authoring a content workstream
+running alongside the multi-exam refactor rather than a step inside it.
+
+The contrast that motivated this document has since gone away: the AEM pool
+arrived as ready-made Q&A dumps needing no authoring (225 questions from
+`data123.js` + `data128.js`), and that exam was **retired on 2026-08-27**. CCA-F
+is now the only pool, which means *every question the app ships is
+machine-authored* and this pipeline is the only thing standing between the
+sources and the user. Treat its gates accordingly.
 
 ## Corpus inventory
 

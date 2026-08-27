@@ -9,6 +9,16 @@ time-boxed final exam generated from the curated pool — plus anonymous vote-ba
 question curation and local progress tracking. It runs as an Astro SSR web app on
 Vercel and as an offline-capable Capacitor Android app from the same codebase.
 
+> **Status note (2026-08-27, later the same day):** the AEM exam has since been
+> **retired at the owner's request** — `ad0-e128` is gone from the registry, along
+> with `questions.js`, `data123.js`, `data128.js`,
+> `src/content/questions/ad0-e128.json` and the AEM-only authoring scripts. CCA-F
+> is now the only registered exam and the default. Everything below describing
+> AEM as live is **historical**: it records why the multi-exam architecture was
+> built and what it had to unpick, which is still the rationale for the current
+> shape. The architecture itself is unchanged and still multi-exam — one
+> registered exam is a special case, not a regression to the old coupling.
+
 The platform began as a single-exam app for the Adobe AEM Sites Developer exam
 (AD0-E128) and is now becoming **multi-exam**. The first additional exam is the
 **Claude Certified Architect — Foundations (CCA-F)** exam, whose study material lives

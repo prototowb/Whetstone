@@ -52,7 +52,10 @@ describe('resolveExamId', () => {
   it('reads the exam from the first path segment', () => {
     expect(resolveExamId('/cca-f/quiz')).toBe('cca-f');
     expect(resolveExamId('/cca-f')).toBe('cca-f');
-    expect(resolveExamId('/ad0-e128/catalog')).toBe('ad0-e128');
+    // Every registered exam resolves from its own segment — not just the default.
+    for (const exam of EXAMS) {
+      expect(resolveExamId(`/${exam.id}/catalog`)).toBe(exam.id);
+    }
   });
 
   it('tolerates the .html suffix the mobile build produces', () => {
@@ -67,6 +70,8 @@ describe('resolveExamId', () => {
     expect(resolveExamId('/')).toBe(DEFAULT_EXAM_ID);
     expect(resolveExamId('')).toBe(DEFAULT_EXAM_ID);
     expect(resolveExamId('/not-an-exam/quiz')).toBe(DEFAULT_EXAM_ID);
+    // ad0-e128 was retired; its old URLs must degrade to the default, not 404.
+    expect(resolveExamId('/ad0-e128/catalog')).toBe(DEFAULT_EXAM_ID);
   });
 });
 

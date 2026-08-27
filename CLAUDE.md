@@ -422,7 +422,7 @@ cp .env.example .env.local
 ## 🤝 Collaboration Notes
 
 ### For Claude AI Assistance
-- **Project Goal**: Help developers pass AEM certification exams
+- **Project Goal**: Help developers pass certification exams (currently Claude Certified Architect — Foundations)
 - **Code Style**: Modern TypeScript with Vue 3 Composition API
 - **Priority**: Performance, accessibility, and user experience
 - **Constraints**: Static site generation, mobile-first design

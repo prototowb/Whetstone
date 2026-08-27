@@ -5,7 +5,6 @@
  * src/content/questions/. No component or route should need to change.
  */
 import type { ExamManifest } from './types';
-import { ad0e128 } from './ad0-e128';
 import { ccaF } from './cca-f';
 
 export type {
@@ -17,10 +16,10 @@ export type {
 } from './types';
 
 /** Registration order is display order. */
-export const EXAMS: ExamManifest[] = [ad0e128, ccaF];
+export const EXAMS: ExamManifest[] = [ccaF];
 
 /** The exam legacy (un-prefixed) routes and un-scoped API calls fall back to. */
-export const DEFAULT_EXAM_ID = ad0e128.id;
+export const DEFAULT_EXAM_ID = ccaF.id;
 
 const BY_ID = new Map(EXAMS.map((e) => [e.id, e]));
 
